@@ -1,6 +1,9 @@
 // מנוע הכללים — גרסה 2. ראה ALGORITHM.md לניסוח המלא של הכללים.
 import { DEFAULT_STATE } from './config.js';
 
+const NEAR_EXIT_PCT = 1;
+const NEAR_EXIT_MAX_QUOTE_AGE_MS = 25 * 60 * 1000;
+
 export const IN_EXTENSION = typeof chrome !== 'undefined' && !!chrome.storage?.local;
 // סביבות: ext = תוסף Chrome · local = server.py במחשב · node = GitHub Actions · static = GitHub Pages
 export const ENV = IN_EXTENSION ? 'ext'
@@ -226,6 +229,7 @@ export function evaluate(st, data) {
   const fxD = data[MACRO.fx];
   const fx = ok(fxD) ? fxD.price : null;
   const today = todayISO();
+  const now = Date.now();
   const tax = S.taxRate / 100;
   const alerts = [];
   const add = (level, key, sym, title, text, notify = true) => alerts.push({ level, key, sym, title, text, notify });
@@ -357,6 +361,10 @@ export function evaluate(st, data) {
       } else r.flags.push({ level: 'info', text: `דוח בעוד ${r.daysToEarn} ימים` });
     }
 
+    const quoteAge = now - d.time * 1000;
+    const notifyProximity = d.sessionOpen === true && d.staleFrom == null && d.time > 0 &&
+      quoteAge >= 0 && quoteAge <= NEAR_EXIT_MAX_QUOTE_AGE_MS;
+
     // --- טריגרים ---
     if (x.thesisBroken) {
       r.flags.push({ level: 'danger', text: 'תזה נפגעה' });
@@ -381,12 +389,12 @@ export function evaluate(st, data) {
     } else if (r.plan === 'single' && price >= x.t1) {
       r.flags.push({ level: 'success', text: 'יעד: מכור הכול' });
       add('success', `t1:${x.sym}`, x.sym, `${x.sym}: הגיע ליעד`, `1) בטל את ה־Stop MKT. 2) מכור את כל ${x.qty} המניות (פוזיציה קטנה מ־$${S.splitMinUSD}).`);
-    } else if (r.nextTarget && price >= r.nextTarget.trigger * (1 - S.nearTargetPct / 100)) {
+    } else if (r.nextTarget && r.nextTarget.trigger > price && r.nextTarget.trigger <= price * (1 + NEAR_EXIT_PCT / 100)) {
       // מתקרב ליעד: מאחר שאין Take Profit עומד, ההתראה המוקדמת מחליפה אותו
       const gapPct = (r.nextTarget.trigger - price) / price * 100;
       r.flags.push({ level: 'info', text: `${gapPct.toFixed(1)}% מהיעד` });
       add('info', `near:${x.sym}:${r.nextTarget.trigger}`, x.sym, `${x.sym}: מתקרב ליעד ${r.nextTarget.trigger}`,
-        `${gapPct.toFixed(1)}% מהיעד. היה זמין להחלפת ה־Stop MKT במכירה של ${r.nextTarget.qty} מניות.`);
+        `${gapPct.toFixed(1)}% מהיעד הבא לפי המחיר האחרון בדשבורד. זו התראה בלבד.`, notifyProximity);
     }
     if (r.trailActive && r.raiseBy > 0.0001 && !(r.calcStop >= price)) {
       const big = r.raiseBy >= price * S.raiseMinPct / 100;
@@ -404,7 +412,12 @@ export function evaluate(st, data) {
       r.flags.push({ level: 'warn', text: `סיכון מעל ${r.maxRisk}%` });
     }
     if (r.inNoise && !r.stopHit) r.flags.push({ level: 'muted', text: 'סטופ בתוך הרעש היומי' });
-    if (!r.stopHit && r.distStop < S.nearStopPct) r.near = true;
+    if (Number.isFinite(x.stop) && x.stop > 0 && price > x.stop && x.stop >= price * (1 - NEAR_EXIT_PCT / 100)) {
+      r.near = true;
+      r.flags.push({ level: 'warn', text: 'עד 1% מהסטופ הפעיל' });
+      add('warn', `near-stop:${x.sym}:${x.stop}`, x.sym, `${x.sym}: עד 1% מהסטופ הפעיל`,
+        'לפי המחיר האחרון בדשבורד. בדוק את הפקודה בברוקר; אין צורך לשנות אותה בגלל ההתראה בלבד.', notifyProximity);
+    }
     if (!r.flags.length) r.flags.push({ level: 'ok', text: 'תקין' });
     return r;
   });
