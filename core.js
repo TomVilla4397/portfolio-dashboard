@@ -1,6 +1,9 @@
 // מנוע הכללים — גרסה 2. ראה ALGORITHM.md לניסוח המלא של הכללים.
 import { DEFAULT_STATE } from './config.js';
 
+const NEAR_STOP_PCT = 1;
+const NEAR_STOP_MAX_QUOTE_AGE_MS = 25 * 60 * 1000;
+
 export const IN_EXTENSION = typeof chrome !== 'undefined' && !!chrome.storage?.local;
 // סביבות: ext = תוסף Chrome · local = server.py במחשב · node = GitHub Actions · static = GitHub Pages
 export const ENV = IN_EXTENSION ? 'ext'
@@ -226,6 +229,7 @@ export function evaluate(st, data) {
   const fxD = data[MACRO.fx];
   const fx = ok(fxD) ? fxD.price : null;
   const today = todayISO();
+  const now = Date.now();
   const tax = S.taxRate / 100;
   const alerts = [];
   const add = (level, key, sym, title, text, notify = true) => alerts.push({ level, key, sym, title, text, notify });
@@ -404,7 +408,15 @@ export function evaluate(st, data) {
       r.flags.push({ level: 'warn', text: `סיכון מעל ${r.maxRisk}%` });
     }
     if (r.inNoise && !r.stopHit) r.flags.push({ level: 'muted', text: 'סטופ בתוך הרעש היומי' });
-    if (!r.stopHit && r.distStop < S.nearStopPct) r.near = true;
+    if (Number.isFinite(x.stop) && x.stop > 0 && price > x.stop && x.stop > price * (1 - NEAR_STOP_PCT / 100)) {
+      r.near = true;
+      r.flags.push({ level: 'warn', text: 'פחות מ־1% מהסטופ הפעיל' });
+      const quoteAge = now - d.time * 1000;
+      const notify = d.sessionOpen === true && d.staleFrom == null && d.time > 0 &&
+        quoteAge >= 0 && quoteAge <= NEAR_STOP_MAX_QUOTE_AGE_MS;
+      add('warn', `near-stop:${x.sym}:${x.stop}`, x.sym, `${x.sym}: פחות מ־1% מהסטופ הפעיל`,
+        'לפי המחיר האחרון בדשבורד. בדוק את הפקודה בברוקר; אין צורך לשנות אותה בגלל ההתראה בלבד.', notify);
+    }
     if (!r.flags.length) r.flags.push({ level: 'ok', text: 'תקין' });
     return r;
   });
