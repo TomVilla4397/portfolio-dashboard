@@ -67,7 +67,7 @@ async function notify(a) {
   // On the hosted notification channel, keep proximity warnings free of holding data.
   const nearStop = a.key.startsWith('near-stop:');
   const nearTarget = a.key.startsWith('near:');
-  const title = nearStop ? 'עד 3% מהסטופ הפעיל' : nearTarget ? 'עד 3% מיעד המימוש' : a.title;
+  const title = nearStop ? 'עד 1% מהסטופ הפעיל' : nearTarget ? 'עד 1% מיעד המימוש' : a.title;
   const message = nearStop || nearTarget ? 'פתח את הדשבורד לפרטים. זו התראה בלבד.' : a.text;
   const r = await fetch('https://ntfy.sh/', {
     method: 'POST',

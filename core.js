@@ -1,7 +1,7 @@
 // מנוע הכללים — גרסה 2. ראה ALGORITHM.md לניסוח המלא של הכללים.
 import { DEFAULT_STATE } from './config.js';
 
-const NEAR_EXIT_PCT = 3;
+const NEAR_EXIT_PCT = 1;
 const NEAR_EXIT_MAX_QUOTE_AGE_MS = 25 * 60 * 1000;
 
 export const IN_EXTENSION = typeof chrome !== 'undefined' && !!chrome.storage?.local;
@@ -414,8 +414,8 @@ export function evaluate(st, data) {
     if (r.inNoise && !r.stopHit) r.flags.push({ level: 'muted', text: 'סטופ בתוך הרעש היומי' });
     if (Number.isFinite(x.stop) && x.stop > 0 && price > x.stop && x.stop >= price * (1 - NEAR_EXIT_PCT / 100)) {
       r.near = true;
-      r.flags.push({ level: 'warn', text: 'עד 3% מהסטופ הפעיל' });
-      add('warn', `near-stop:${x.sym}:${x.stop}`, x.sym, `${x.sym}: עד 3% מהסטופ הפעיל`,
+      r.flags.push({ level: 'warn', text: 'עד 1% מהסטופ הפעיל' });
+      add('warn', `near-stop:${x.sym}:${x.stop}`, x.sym, `${x.sym}: עד 1% מהסטופ הפעיל`,
         'לפי המחיר האחרון בדשבורד. בדוק את הפקודה בברוקר; אין צורך לשנות אותה בגלל ההתראה בלבד.', notifyProximity);
     }
     if (!r.flags.length) r.flags.push({ level: 'ok', text: 'תקין' });
