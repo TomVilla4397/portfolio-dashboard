@@ -64,10 +64,11 @@ const TAGS = { danger: ['rotating_light'], warn: ['warning'], success: ['moneyba
 async function notify(a) {
   const topic = process.env.NTFY_TOPIC;
   if (DRY || !topic) { console.log('שליחת התראה דולגה (בדיקה או ערוץ חסר).'); return; }
-  // On the hosted notification channel, keep the new warning free of holding data.
+  // On the hosted notification channel, keep proximity warnings free of holding data.
   const nearStop = a.key.startsWith('near-stop:');
-  const title = nearStop ? 'פחות מ־1% מהסטופ הפעיל' : a.title;
-  const message = nearStop ? 'פתח את הדשבורד כדי לראות איזו פוזיציה קרובה לסטופ.' : a.text;
+  const nearTarget = a.key.startsWith('near:');
+  const title = nearStop ? 'עד 3% מהסטופ הפעיל' : nearTarget ? 'עד 3% מיעד המימוש' : a.title;
+  const message = nearStop || nearTarget ? 'פתח את הדשבורד לפרטים. זו התראה בלבד.' : a.text;
   const r = await fetch('https://ntfy.sh/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

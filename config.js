@@ -21,7 +21,6 @@ export const DEFAULT_STATE = {
     gapRiskCap: 0.35,           // % מהתיק: סיכון פער מקסימלי לפני דוח
     earnWarnDays: 7,
     raiseMinPct: 0.5,
-    nearTargetPct: 2,           // התראה מוקדמת: המחיר במרחק עד % זה מהיעד (אין Take Profit עומד)
     analysisDate: '2026-11-19', baselineDate: '2026-11-20',
     reviewDate: '2027-11-20', killLagPct: 2,
     usEstateLimit: 60000,

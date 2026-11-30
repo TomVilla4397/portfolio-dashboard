@@ -264,7 +264,7 @@ const SETTINGS_FIELDS = [
   ['riskCapStock', 'סיכון למניה (%)'], ['riskCapStockVol', 'סיכון למניה תנודתית (%)'],
   ['weightCapStock', 'משקל מקס׳ למניה (%)'], ['weightCapStockVol', 'משקל מקס׳ תנודתית (%)'],
   ['splitMinUSD', 'פיצול יציאה מעל ($)'], ['gapPctVol', 'פער דוח, תנודתית (%)'], ['gapPct', 'פער דוח, רגילה (%)'], ['gapRiskCap', 'סיכון פער מקס׳ לפני דוח (%)'],
-  ['raiseMinPct', 'סף התראה להעלאת סטופ (%)'], ['nearTargetPct', 'התראה מוקדמת לפני יעד (%)'], ['cashRate', 'ריבית פיקדון להשוואה (%)'], ['divTargetPct', 'יעד דיבידנד מרכיב המדדים (%)'],
+  ['raiseMinPct', 'סף התראה להעלאת סטופ (%)'], ['cashRate', 'ריבית פיקדון להשוואה (%)'], ['divTargetPct', 'יעד דיבידנד מרכיב המדדים (%)'],
   ['reviewDate', 'תאריך בדיקת כלל עצירה', 'date'], ['killLagPct', 'פיגור מותר מ־SPY (%)'], ['refreshMinutes', 'רענון ברקע (דקות)']
 ];
 function renderSettings() {
