@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>דשבורד תיק — סטופים ויעדים</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="icon" href="icons/32.png">
+  <script src="boot.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top__title">
+      <h1>התיק שלי</h1>
+      <p class="muted" id="updated" aria-live="polite">טוען נתונים…</p>
+    </div>
+    <div class="top__actions">
+      <span class="chip" id="market"></span>
+      <button class="btn btn--primary" id="refresh" type="button">רענון</button>
+    </div>
+  </header>
+
+  <div class="boot-error card" id="boot-error" hidden role="alert"></div>
+
+  <main id="main">
+    <section aria-labelledby="h-onboard" class="card" id="onboard" hidden>
+      <h2 id="h-onboard">טעינת התיק</h2>
+      <p>ההחזקות שלך לא שמורות באתר, כי הקוד ציבורי. טען את קובץ התיק (<code>portfolio.json</code>, או קובץ שייצאת מהדשבורד). הוא נשמר רק בדפדפן הזה.</p>
+      <label class="btn btn--primary" for="import-first">בחירת קובץ תיק</label>
+      <input id="import-first" type="file" accept="application/json,.json" hidden>
+    </section>
+
+    <section aria-labelledby="h-actions" class="card">
+      <h2 id="h-actions">מה צריך לעשות עכשיו</h2>
+      <ul class="alerts" id="alerts"><li class="skeleton">בודק את הכללים…</li></ul>
+    </section>
+
+    <section aria-label="מדדי תיק" class="kpis" id="kpis"></section>
+
+    <section aria-labelledby="h-pos" class="card">
+      <div class="card__head">
+        <h2 id="h-pos">מניות בודדות: מחירי יציאה</h2>
+        <button class="btn btn--ghost" id="add-stock" type="button">הוספת מניה</button>
+      </div>
+      <p class="muted small">סטופ מוצע = הגבוה מבין הסטופ הפעיל לבין שיא הסגירה מאז ההפעלה פחות 2×ATR(14, Wilder). מחושב מסגירות שהושלמו בלבד. סטופ פעיל לא יורד לעולם.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="טבלת מניות">
+        <table class="tbl" id="positions">
+          <thead><tr>
+            <th scope="col">מניה</th>
+            <th scope="col" class="num">מחיר</th>
+            <th scope="col" class="num">יומי</th>
+            <th scope="col" class="num">סטופ פעיל</th>
+            <th scope="col" class="num">סטופ מוצע</th>
+            <th scope="col" class="num">מרחק לסטופ</th>
+            <th scope="col" class="num">יעד 1</th>
+            <th scope="col" class="num">יעד 2</th>
+            <th scope="col" class="track-col" title="אדום: סטופ · כתום: סטופ מוצע · ירוק: יעדים · נקודה: מחיר">מיקום בין סטופ ליעדים</th>
+            <th scope="col" class="num">רווח ₪ / מס</th>
+            <th scope="col" class="num">משקל</th>
+            <th scope="col" class="num">סיכון</th>
+            <th scope="col">סטטוס</th>
+            <th scope="col"><span class="sr-only">פעולות</span></th>
+          </tr></thead>
+          <tbody><tr><td colspan="14" class="skeleton">טוען…</td></tr></tbody>
+        </table>
+      </div>
+      <div id="sold-wrap" hidden>
+        <h3>מניות שנמכרו: מעקב חזרה</h3>
+        <div class="table-wrap"><table class="tbl" id="sold"><thead><tr>
+          <th scope="col">מניה</th><th scope="col" class="num">מחיר</th><th scope="col" class="num">רמת חזרה</th>
+          <th scope="col" class="num">ימי מסחר מאז המכירה</th><th scope="col">סטטוס</th><th scope="col"><span class="sr-only">פעולות</span></th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-orders" class="card">
+      <h2 id="h-orders">פקודה עומדת בברוקר ורמות מימוש</h2>
+      <p class="muted small">הברוקר מאפשר פקודת מכירה אחת על אותן מניות. לכן הפקודה העומדת היא תמיד <b>Stop MKT</b> (GTC) על כל הכמות. Stop LMT עלול לא להתבצע בפער פתיחה.
+        היעדים אינם פקודות: הדשבורד מתריע כשהמחיר במרחק 2% מהיעד וכשהוא מגיע אליו. אז מבטלים את ה־Stop MKT, מוכרים, ומציבים Stop MKT חדש על היתרה. בדיקה ברקע כל 5 דקות.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="פקודות לברוקר">
+        <table class="tbl" id="orders"><thead><tr>
+          <th scope="col" rowspan="2">מניה</th>
+          <th scope="col" colspan="2" class="grp grp--stop">פקודה עומדת: Stop MKT</th>
+          <th scope="col" colspan="2" class="grp grp--tp">התראה: יעד 1</th>
+          <th scope="col" colspan="2" class="grp grp--tp">התראה: יעד 2</th>
+          <th scope="col" rowspan="2">הערה</th></tr><tr>
+          <th scope="col" class="num">טריגר</th><th scope="col" class="num">כמות</th>
+          <th scope="col" class="num">טריגר</th><th scope="col" class="num">כמות</th>
+          <th scope="col" class="num">טריגר</th><th scope="col" class="num">כמות</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-glide" class="card">
+      <h2 id="h-glide">תוכנית ירידה ל־20% מניות בודדות</h2>
+      <p class="muted small" id="glide-sub"></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="תוכנית ירידה">
+        <table class="tbl" id="glide"><thead><tr>
+          <th scope="col">מניה</th><th scope="col" class="num">כמות למכירה</th><th scope="col" class="num">סכום ₪</th><th scope="col" class="num">רווח ממומש ₪</th><th scope="col" class="num">מס משוער ₪</th><th scope="col">סיבה</th><th scope="col"><span class="sr-only">פעולות</span></th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <div class="grid2">
+      <section aria-labelledby="h-vix" class="card">
+        <h2 id="h-vix">VIX ותקציב לכסף פנוי</h2>
+        <div id="vix"></div>
+        <div class="field">
+          <label for="cash">מזומן זמין בחשבון (₪)</label>
+          <input id="cash" type="number" inputmode="decimal" min="0" step="100">
+        </div>
+        <div id="budget"></div>
+      </section>
+
+      <section aria-labelledby="h-div" class="card">
+        <h2 id="h-div">אות קרן דיבידנד</h2>
+        <div id="div"></div>
+      </section>
+    </div>
+
+    <section aria-labelledby="h-idx" class="card">
+      <h2 id="h-idx">מדדים וקרנות: כללי יציאה</h2>
+      <p class="muted small">ת״א־35 ובנקים מתעדכנים אוטומטית לפי המדד שהם עוקבים אחריו. קרנות פעילות ולונג/שורט מתעדכנות ידנית: הזן את המחיר באגורות מדף הברוקר. ההשוואה היא לת״א־125, מדד מחיר ללא דיבידנדים, ולכן מקלה עם הקרנות.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="מדדים וקרנות">
+        <table class="tbl" id="funds"><thead><tr>
+          <th scope="col">נייר</th><th scope="col" class="num">שווי ₪</th><th scope="col" class="num">משקל</th><th scope="col" class="num">רווח</th>
+          <th scope="col" class="num">מחיר (אג׳)</th><th scope="col">תאריך קנייה</th><th scope="col" class="num">שנתי מול מדד</th><th scope="col">כלל</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+      <p class="muted small" id="fund-caps"></p>
+    </section>
+
+    <section aria-labelledby="h-journal" class="card">
+      <h2 id="h-journal">יומן עסקאות ומדידה</h2>
+      <div id="journal-stats" class="kpis kpis--inner"></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="יומן">
+        <table class="tbl" id="journal"><thead><tr>
+          <th scope="col">תאריך</th><th scope="col">מניה</th><th scope="col">פעולה</th><th scope="col" class="num">כמות</th><th scope="col" class="num">מחיר</th>
+          <th scope="col" class="num">R</th><th scope="col" class="num">רווח ממומש ₪</th><th scope="col">סיבה</th><th scope="col"><span class="sr-only">מחיקה</span></th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <details class="card settings">
+      <summary><h2>הגדרות וגיבוי</h2></summary>
+      <form id="settings-form" class="settings__grid"></form>
+      <div class="settings__actions">
+        <button class="btn btn--ghost" id="export" type="button">ייצוא JSON</button>
+        <label class="btn btn--ghost" for="import">ייבוא JSON</label>
+        <input id="import" type="file" accept="application/json" hidden>
+        <button class="btn btn--danger-ghost" id="reset" type="button">איפוס לברירת המחדל</button>
+      </div>
+      <p class="muted small">הנתונים נשמרים רק בדפדפן הזה. מחירים מ־Yahoo Finance, מחיר המסחר הרגיל. הכלי מבצע את הכללים שהגדרת. הוא אינו ייעוץ השקעות ואינו ייעוץ מס.</p>
+    </details>
+  </main>
+
+  <dialog id="edit" aria-labelledby="edit-title">
+    <form method="dialog" id="edit-form">
+      <h2 id="edit-title">עריכת מניה</h2>
+      <div class="edit__grid" id="edit-fields"></div>
+      <div class="edit__actions">
+        <button class="btn btn--ghost" value="cancel" type="submit">ביטול</button>
+        <button class="btn btn--danger-ghost" id="edit-delete" value="delete" type="submit">מחיקה</button>
+        <button class="btn btn--primary" value="save" type="submit">שמירה</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="trade" aria-labelledby="trade-title">
+    <form method="dialog" id="trade-form">
+      <h2 id="trade-title">רישום עסקה</h2>
+      <div class="edit__grid" id="trade-fields"></div>
+      <div class="edit__actions">
+        <button class="btn btn--ghost" value="cancel" type="submit">ביטול</button>
+        <button class="btn btn--primary" value="save" type="submit">רישום</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

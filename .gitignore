@@ -1,0 +1,8 @@
+# ההחזקות האישיות לא עולות ל־GitHub
+portfolio.json
+portfolio-*.json
+*.local.*
+.cache/
+build-site/
+__pycache__/
+.DS_Store
