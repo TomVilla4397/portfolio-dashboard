@@ -38,8 +38,8 @@ async function main() {
     await store.set('discoveries', disc);
   }
 
-  const failed = Object.values(data).filter(d => d && d.error).map(d => d.sym);
-  console.log(`תיק ₪${Math.round(ev.pvILS || 0)} · מניות ${ev.sleevePct?.toFixed(1)}% · התראות ${ev.alerts.length} · חסרים: ${failed.join(', ') || 'אין'}`);
+  const failedCount = Object.values(data).filter(d => d && d.error).length;
+  console.log(`Market fetch completed; unavailable quotes: ${failedCount}`);
 
   // --- התראות: רק אירועים חדשים מאז הריצה הקודמת ---
   const seen = (await store.get('seen')) || [];
@@ -63,14 +63,14 @@ const PRIORITY = { danger: 5, warn: 4, success: 4, info: 3 };
 const TAGS = { danger: ['rotating_light'], warn: ['warning'], success: ['moneybag'], info: ['eyes'] };
 async function notify(a) {
   const topic = process.env.NTFY_TOPIC;
-  if (DRY || !topic) { console.log(`[התראה] ${a.title} — ${a.text}`); return; }
+  if (DRY || !topic) { console.log('Phone delivery skipped (dry run or not configured)'); return; }
   const r = await fetch('https://ntfy.sh/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ topic, title: a.title, message: a.text, priority: PRIORITY[a.level] || 3, tags: TAGS[a.level] || [],
                            ...(SITE_URL ? { click: SITE_URL } : {}) })
   });
-  if (!r.ok) console.error('ntfy נכשל', r.status, await r.text());
+  if (!r.ok) console.error('Phone delivery rejected; HTTP status:', r.status);
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+main().catch(e => { console.error('Cloud refresh failed:', e instanceof Error ? e.name : 'UnknownError'); process.exit(1); });
