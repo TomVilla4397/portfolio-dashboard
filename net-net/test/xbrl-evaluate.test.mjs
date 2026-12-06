@@ -125,6 +125,18 @@ test('splits: unknown split history with a large SEC/aggregator disagreement giv
   assert.deepEqual([m.cap.lo, m.cap.hi], [100e6, 1000e6]);
 });
 
+test('splits known but SEC cap far below the aggregator (stale count after offerings): range, never a pass on the low value', () => {
+  // The MLGO/CISS pattern from the first real scan: a cover-page count from before large issuances gives a near-zero cap.
+  const cf = domestic({ shares: 20e3, sharesAsOf: '2026-03-01' });
+  const r = run(cf, { quotes: { XYZ: { price: 10, marketCap: 150e6 } }, splits: { XYZ: [] } });
+  assert.equal(r.marketCap.basis, 'conflict_range');
+  assert.deepEqual([r.marketCap.lo, r.marketCap.hi], [200e3, 150e6]);
+  assert.ok(r.blockers.includes('MARKET_CAP_CONFLICT_SEC_VS_AGGREGATOR'));
+  // Discount and FCF are judged on the high end of the range: 3 × 150m > 2 × 180m, so the discount cannot pass.
+  assert.notEqual(r.conditions.discount.state, S.PASS);
+  assert.notEqual(r.status, 'CONFIRMED');
+});
+
 test('ADS: company cap uses the verified ordinary-per-ADS ratio; without it the cap is not primary', () => {
   const cf = domestic({ shares: 100e6 }); // ordinary shares
   const ads = [{ symbol: 'XYZ', type: 'ads' }];

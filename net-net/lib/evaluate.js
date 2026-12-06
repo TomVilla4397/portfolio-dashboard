@@ -56,9 +56,11 @@ export function marketCap({ securities, quotes, fundamentals, adsRatios, splits,
     if (agg) {
       const ratio = sec.hi / agg.hi;
       if (Math.abs(Math.log(ratio)) > Math.log(1 + CAP_CONFLICT_TOLERANCE)) {
+        // Neither source is trusted on its own: a stale cover-page count misses offerings and reverse splits, and an
+        // aggregator can lag a corporate action. The cap becomes the span of both, so a condition passes only if it
+        // passes on every source, even when the split history is known.
         blockers.push('MARKET_CAP_CONFLICT_SEC_VS_AGGREGATOR');
-        const splitKnown = priced.every(s => splits?.[s.symbol]);
-        if (!splitKnown) return { cap: { lo: Math.min(sec.lo, agg.lo), hi: Math.max(sec.hi, agg.hi) }, basis: 'conflict_range', flags, blockers, sec, agg, secDetail };
+        return { cap: { lo: Math.min(sec.lo, agg.lo), hi: Math.max(sec.hi, agg.hi) }, basis: 'conflict_range', flags, blockers, sec, agg, secDetail };
       }
     }
     return { cap: sec, basis: 'primary', flags, blockers, sec, agg, secDetail };

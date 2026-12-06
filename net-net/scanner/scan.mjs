@@ -184,7 +184,23 @@ export async function runScan({ src, cacheDir, mode = 'full', now = new Date(), 
 // ---- CLI ----
 // Markdown table of every non-FAIL row (CONFIRMED, PROVISIONAL, UNRESOLVED), printed to the job log and the run summary
 // so a scan can be reviewed without downloading the artifact. Market and SEC data only.
-export function candidateSummary({ meta, rows }) {
+export function candidateSummary({ meta, rows, details = {} }) {
+  return candidateTable({ meta, rows }) + '\n\n' + auditTail({ meta, rows, details });
+}
+
+// Fail-reason breakdown, earnings-source conflicts (quote P/E vs primary earnings) and fetch failures.
+function auditTail({ meta, rows, details }) {
+  const reasons = Object.entries(rows.reduce((m, r) => (m[r.reason] = (m[r.reason] || 0) + 1, m), {})).sort((a, z) => z[1] - a[1]);
+  // The GDHG pattern: a quote P/E that would pass (0 < P/E < 10) while primary earnings to ordinary are not positive.
+  const conflicts = rows.filter(r => (details[r.issuerKey]?.flags || []).includes('CONFLICT_QUOTE_PE_POSITIVE_PRIMARY_EARNINGS_NONPOSITIVE')
+      && isNum(r.peQuote) && r.peQuote < 10 && isNum(r.capLo) && r.capLo <= 250e6)
+    .map(r => `${r.symbol} ${r.status}/${r.reason} quotePE ${r.peQuote ?? '?'} E ${r.earnings == null ? '?' : (r.earnings / 1e6).toFixed(1) + 'm'}`);
+  return [`Reasons (securities): ${reasons.map(([k, v]) => `${k} ${v}`).join(' · ')}`,
+    `Quote P/E in 0–10 but primary earnings ≤ 0 (cap ≤ 250m, ${conflicts.length}): ${conflicts.join(' | ') || 'none'}`,
+    `Fetch failures: ${(meta.fetchFailures || []).map(f => `${f.label}: ${f.error}`).join(' | ') || 'none'}`].join('\n\n');
+}
+
+function candidateTable({ meta, rows }) {
   const m = (v) => (v == null ? '?' : `${(v / 1e6).toFixed(1)}m`);
   const b = (lo, hi) => (lo == null && hi == null ? '?' : lo === hi ? m(lo) : `${m(lo)}…${m(hi)}`);
   const order = { CONFIRMED: 0, PROVISIONAL: 1, UNRESOLVED: 2 };
