@@ -2,5 +2,10 @@
   "name": "portfolio-dashboard",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node --test net-net/test/*.test.mjs",
+    "netnet:scan": "node net-net/scanner/scan.mjs --out netnet-data --cache .cache/netnet",
+    "netnet:site": "node net-net/scanner/build-site.mjs --out build-site --data netnet-data"
+  },
   "description": "Portfolio exit-rules dashboard: Chrome extension, local server, and GitHub Actions + Pages."
 }

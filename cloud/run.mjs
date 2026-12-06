@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { configure, normalize, fetchAll, evaluate, persistDiscoveries } from '../core.js';
+import { copyNetNet } from '../net-net/scanner/build-site.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = path.join(ROOT, '.cache');
@@ -57,6 +58,8 @@ async function main() {
   await fs.writeFile(path.join(SITE, 'index.html'), '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=dashboard.html"><title>תיק</title>');
   await fs.writeFile(path.join(SITE, '.nojekyll'), '');
   await fs.writeFile(path.join(SITE, 'data', 'market.json'), JSON.stringify({ generatedAt: new Date().toISOString(), data }));
+  // /net-net/ section: static app only; it reads its snapshots from the netnet-data branch (see net-net/docs/PIPELINE.md).
+  await copyNetNet(path.join(SITE, 'net-net'));
 }
 
 const PRIORITY = { danger: 5, warn: 4, success: 4, info: 3 };

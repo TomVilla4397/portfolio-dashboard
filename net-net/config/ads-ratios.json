@@ -1,0 +1,5 @@
+{
+  "_doc": "Verified ordinary-shares-per-ADS ratios. Add an entry only from a primary source (20-F cover page, F-6 / deposit agreement, depositary bank notice). Without an entry an ADS issuer's company market cap is UNKNOWN on a primary basis.",
+  "_example": { "XYZ": { "ordinaryPerAds": 10, "source": "https://www.sec.gov/Archives/edgar/data/0000000/000000000000000000/form20f.htm", "verifiedAt": "2026-12-06", "note": "Cover page: each ADS represents ten Class A ordinary shares" } },
+  "ratios": {}
+}

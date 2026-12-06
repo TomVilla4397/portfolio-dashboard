@@ -6,3 +6,4 @@ portfolio-*.json
 build-site/
 __pycache__/
 .DS_Store
+netnet-data/

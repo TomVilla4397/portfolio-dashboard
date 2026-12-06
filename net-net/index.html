@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>סורק Net-Net · נאסד״ק</title>
+  <script>
+    // Apply the saved theme before first paint.
+    (function () { try { var t = localStorage.getItem('netnet.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip" href="#main">דילוג לתוכן</a>
+  <header class="top">
+    <div class="top__title">
+      <h1>סורק Net-Net · נאסד״ק</h1>
+      <p class="muted small" id="snap-line" aria-live="polite">טוען תמונת מצב…</p>
+    </div>
+    <div class="top__actions">
+      <button class="btn btn--primary" id="reload" type="button" title="טוען שוב את תמונת המצב האחרונה שנוצרה. לא מריץ סריקה.">טעינת תמונת מצב</button>
+      <a class="btn" id="run-scan" target="_blank" rel="noopener" title="פותח את מסך הרצת ה־workflow ב־GitHub (נדרשת התחברות עם הרשאה)">הרצת סריקה מלאה ↗</a>
+      <button class="btn btn--icon" id="theme" type="button" aria-label="החלפת ערכת צבעים (בהיר/כהה)" title="בהיר/כהה"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+      <a class="btn btn--ghost" href="../dashboard.html" id="portfolio-link">התיק</a>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <nav class="tabs" aria-label="תצוגות">
+    <a href="#overview" data-view="overview">סקירה</a>
+    <a href="#confirmed" data-view="confirmed">מאושרים</a>
+    <a href="#queue" data-view="queue">בבדיקה</a>
+    <a href="#universe" data-view="universe">כל היקום</a>
+    <a href="#positions" data-view="positions">פוזיציות</a>
+    <a href="#methodology" data-view="methodology">מתודולוגיה</a>
+    <a href="#history" data-view="history">היסטוריה</a>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <section id="view-overview" class="view" aria-labelledby="h-overview"></section>
+    <section id="view-confirmed" class="view" aria-labelledby="h-confirmed" hidden></section>
+    <section id="view-queue" class="view" aria-labelledby="h-queue" hidden></section>
+    <section id="view-universe" class="view" aria-labelledby="h-universe" hidden></section>
+    <section id="view-positions" class="view" aria-labelledby="h-positions" hidden></section>
+    <section id="view-methodology" class="view" aria-labelledby="h-methodology" hidden></section>
+    <section id="view-history" class="view" aria-labelledby="h-history" hidden></section>
+  </main>
+
+  <dialog id="detail" class="detail" aria-labelledby="detail-title">
+    <div class="detail__head">
+      <h2 id="detail-title">פרטי חברה</h2>
+      <button class="btn btn--icon" type="button" id="detail-close" aria-label="סגירה">✕</button>
+    </div>
+    <div id="detail-body" class="detail__body"></div>
+  </dialog>
+
+  <footer class="foot muted small">
+    סינון ערך מותאם אישית בהשראת שיטת ה־net-net של בנג׳מין גראהם. השילוב אינו נוסחה היסטורית של גראהם או של באפט.
+    זה אינו ייעוץ השקעות, ואין כאן ביצוע פקודות.
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
