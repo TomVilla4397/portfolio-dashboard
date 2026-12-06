@@ -26,7 +26,7 @@ Each condition is `PASS`, `FAIL`, `UNKNOWN` or `NOT_EVALUATED`. Each security ge
 2. **Market cap**: `0 < C ≤ 200,000,000`.
    - Primary `C` = SEC cover-page shares (`dei:EntityCommonStockSharesOutstanding`), split-adjusted after the cover date, × price. For an ADS, the share count is divided by a verified ordinary-per-ADS ratio (`config/ads-ratios.json`).
    - Several listed classes give `[shares × min class price, shares × max class price]`.
-   - If the SEC and aggregator values disagree by more than 15% and the split history is unknown, `C` becomes the range spanning both.
+   - If the SEC and aggregator values disagree by more than 15%, `C` becomes the range spanning both, even when the split history is known (a stale cover-page count can miss later offerings), and confirmation is blocked.
    - Aggregator-only `C` can produce FAIL only above 250m (every source must agree), and never PASS.
 3. **Earnings**: `E > 0 and C < 10·E`, which is `0 < P/E < 10`.
    - `E` is `NetIncomeLossAvailableToCommonStockholdersBasic`. If that is not tagged: `NetIncomeLoss` when there is no preferred, or `NetIncomeLoss` minus tagged preferred dividends.
