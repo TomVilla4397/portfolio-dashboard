@@ -182,6 +182,21 @@ export async function runScan({ src, cacheDir, mode = 'full', now = new Date(), 
 }
 
 // ---- CLI ----
+// Markdown table of every non-FAIL row (CONFIRMED, PROVISIONAL, UNRESOLVED), printed to the job log and the run summary
+// so a scan can be reviewed without downloading the artifact. Market and SEC data only.
+export function candidateSummary({ meta, rows }) {
+  const m = (v) => (v == null ? '?' : `${(v / 1e6).toFixed(1)}m`);
+  const b = (lo, hi) => (lo == null && hi == null ? '?' : lo === hi ? m(lo) : `${m(lo)}…${m(hi)}`);
+  const order = { CONFIRMED: 0, PROVISIONAL: 1, UNRESOLVED: 2 };
+  const list = rows.filter(r => r.status in order).sort((a, z) => order[a.status] - order[z.status] || a.symbol.localeCompare(z.symbol));
+  const c = meta.counts || {};
+  const head = [`### Net-net scan ${meta.snapshotId}${meta.fixture ? ' (SYNTHETIC FIXTURE)' : ''}`,
+    `Securities ${c.includedSecurities} · issuers ${c.includedIssuers} · status (issuers) ${JSON.stringify(c.issuersStatus)} · SEC ok ${c.secOk}/${c.secRequested} · fetch failures ${(meta.fetchFailures || []).length}`, '',
+    '| symbol | status | reason | cap | E (TTM) | NNWC | FCF | conditions | next |', '|---|---|---|---|---|---|---|---|---|'];
+  const cond = (r) => Object.entries(r.cond || {}).map(([k, v]) => `${k}:${v}`).join(' ');
+  return head.concat(list.map(r => `| ${r.symbol} | ${r.status} | ${r.reason} | ${b(r.capLo, r.capHi)} (${r.capBasis ?? '-'}) | ${m(r.earnings)} | ${b(r.nnwcLo, r.nnwcHi)} | ${b(r.fcfLo, r.fcfHi)} | ${cond(r)} | ${r.next?.code ?? ''}${r.outstanding?.length ? ' · ' + r.outstanding.join(',') : ''} |`)).join('\n');
+}
+
 async function main() {
   const args = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, all) => (x.startsWith('--') ? [...a, [x.slice(2), all[i + 1]?.startsWith('--') || all[i + 1] == null ? true : all[i + 1]]] : a), []));
   const out = path.resolve(args.out || 'netnet-data');
@@ -206,6 +221,9 @@ async function main() {
     const limits = args.fixtures ? { minIncluded: 1, minIncludedVsPrevious: 0, minQuoteCoverage: 0, maxSecFailureRate: 1 } : undefined;
     const p = await publish(out, result, { limits });
     console.log(JSON.stringify({ published: p.published, reason: p.reason ?? null, snapshotId: result.meta.snapshotId, counts: result.meta.counts }, null, 1));
+    const summary = candidateSummary(result);
+    console.log(summary);
+    if (process.env.GITHUB_STEP_SUMMARY) await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
     if (!p.published) process.exitCode = 2;
   } catch (e) {
     console.error('scan failed:', e.message);
