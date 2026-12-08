@@ -1,0 +1,3 @@
+# Scan outputs and the raw-data cache never go to the repository.
+out/
+.cache/

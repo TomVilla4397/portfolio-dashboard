@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "net-net-research/1/matches.json",
+  "title": "Net-Net research scan output (matches.json)",
+  "description": "Derived results only. Money values are USD; *_USD fields come from SEC XBRL values in the statement currency times a dated FX rate (1 for USD).",
+  "type": "object",
+  "required": ["schema", "mode", "priceDate", "priceBasis", "generatedAt", "rules", "sources", "counts", "matches"],
+  "properties": {
+    "schema": { "const": "net-net-research/1" },
+    "mode": { "enum": ["snapshot", "discover"] },
+    "priceDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "priceBasis": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "rules": { "type": "object", "required": ["capMaxUSD", "peMax"], "properties": { "capMaxUSD": { "const": 200000000 }, "peMax": { "const": 10 } } },
+    "fx": { "type": "object", "properties": { "date": { "type": ["string", "null"] }, "source": { "type": ["string", "null"] } } },
+    "sources": { "type": "object" },
+    "counts": { "type": "object", "required": ["issuers", "matches", "held", "entries"] },
+    "matches": { "type": "array", "items": { "$ref": "#/$defs/match" } }
+  },
+  "$defs": {
+    "money": { "type": ["number", "null"] },
+    "part": {
+      "type": "object",
+      "required": ["end", "val", "accn", "form", "filed", "url"],
+      "properties": { "start": { "type": ["string", "null"] }, "end": { "type": "string" }, "val": { "type": "number" }, "valUSD": { "type": "number" },
+        "accn": { "type": "string" }, "form": { "type": "string" }, "filed": { "type": "string" }, "url": { "type": "string", "format": "uri" } }
+    },
+    "match": {
+      "type": "object",
+      "required": ["ticker", "venue", "mic", "cik", "currency", "price", "priceTime", "priceBasis", "shares", "sharesAsOf", "capUSD", "fcfUSD", "earningsUSD", "pe", "evidence", "arithmetic", "nnwcSecondPass", "oneOffs"],
+      "properties": {
+        "ticker": { "type": "string" }, "allClasses": { "type": "string" }, "company": { "type": "string" },
+        "venue": { "type": "string" }, "mic": { "type": "string" }, "cik": { "type": "integer" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }, "price": { "type": "number", "exclusiveMinimum": 0 },
+        "priceTime": { "type": "string" }, "priceBasis": { "type": "string" },
+        "shares": { "type": "number", "exclusiveMinimum": 0 }, "sharesAsOf": { "type": "string" },
+        "capUSD": { "type": "number", "exclusiveMaximum": 200000000 },
+        "fcfUSD": { "type": "number" }, "earningsUSD": { "type": "number", "exclusiveMinimum": 0 },
+        "pe": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 10 },
+        "fx": { "type": "object", "additionalProperties": { "type": "number" } },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "ocf": { "type": ["object", "null"], "properties": { "parts": { "type": "array", "items": { "$ref": "#/$defs/part" } } } },
+            "capex": { "type": ["object", "null"] }, "earnings": { "type": ["object", "null"] }, "shares": { "type": ["object", "null"] }
+          }
+        },
+        "arithmetic": { "type": "object", "required": ["ocf", "capex", "fcf", "earnings", "cap", "rule3", "rule4"], "additionalProperties": { "type": "string" } },
+        "nnwcSecondPass": { "type": "object", "required": ["loUSD", "hiUSD", "bsDate"], "properties": { "loUSD": { "$ref": "#/$defs/money" }, "hiUSD": { "$ref": "#/$defs/money" }, "note": { "type": ["string", "null"] } } },
+        "oneOffs": {
+          "type": "object",
+          "required": ["items"],
+          "properties": {
+            "items": { "type": "array", "items": { "type": "object", "required": ["kind", "concept", "label", "valueUSD", "period", "filing"],
+              "properties": { "kind": { "enum": ["cash", "earnings"] }, "concept": { "type": "string" }, "valueUSD": { "type": "number" }, "partial": { "type": "boolean" } } } },
+            "fcfLessOneOffsUSD": { "$ref": "#/$defs/money" },
+            "note": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "heldRow": {
+      "description": "held.csv row",
+      "type": "object",
+      "required": ["ticker", "venue", "category", "open"],
+      "properties": { "category": { "enum": ["missing issuer", "missing price", "missing or unverified input"] }, "open": { "type": "array", "items": { "type": "string" }, "minItems": 1 } }
+    },
+    "coverageRow": {
+      "description": "coverage.csv row: one per registry venue, screened or not",
+      "type": "object",
+      "required": ["venue", "mic", "region", "screened"],
+      "properties": { "screened": { "type": "boolean" }, "reason": { "type": ["string", "null"] } }
+    },
+    "entryRow": {
+      "description": "entries.csv row: names with verified fundamentals; the screen needs price < ceiling (binding = the rule that sets it)",
+      "type": "object",
+      "required": ["ticker", "ceilingPrice", "binding"],
+      "properties": { "binding": { "enum": ["market cap < $200M", "FCF > market cap", "P/E < 10"] } }
+    }
+  }
+}
