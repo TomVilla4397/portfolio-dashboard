@@ -13,29 +13,29 @@
  "sources": [
   {
    "list": "TASE",
-   "source": "https://6ix.com/stocks/exchange/tase (third-party directory, 0 companies; completeness not verified against the exchange)",
+   "source": "https://6ix.com/stocks/exchange/tase (third-party directory, 530 companies; completeness not verified against the exchange)",
    "notes": [
-    "directory answered without any TASE symbol"
+    "page 12: HTTP 404"
    ],
    "fields": null
   }
  ],
- "calls": 0,
+ "calls": 878,
  "rateLimited": 0,
  "stoppedByRateLimit": false,
  "counts": {
-  "issuers": 0,
-  "results": 0,
-  "held": 0,
-  "confirmed": 0,
-  "interesting": 0,
-  "classic": 0
+  "issuers": 530,
+  "results": 397,
+  "held": 148,
+  "confirmed": 2,
+  "interesting": 12,
+  "classic": 2
  },
  "universe": {
-  "source": "https://6ix.com/stocks/exchange/tase (third-party directory, 0 companies; completeness not verified against the exchange)",
-  "companies": 0,
+  "source": "https://6ix.com/stocks/exchange/tase (third-party directory, 530 companies; completeness not verified against the exchange)",
+  "companies": 530,
   "notes": [
-   "directory answered without any TASE symbol"
+   "page 12: HTTP 404"
   ]
  }
 }

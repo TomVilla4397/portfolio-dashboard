@@ -1,4 +1,20 @@
-TASE directory page 1: 0 new symbols
-tase: 0 issuers with an ordinary-share line; fx 2026-12-10
-tase: {"issuers":0,"results":0,"held":0,"confirmed":0,"interesting":0,"classic":0}; universe 0; calls 0; 429s 0
-  note: directory answered without any TASE symbol
+TASE directory page 1: 50 new symbols
+TASE directory page 2: 50 new symbols
+TASE directory page 3: 50 new symbols
+TASE directory page 4: 50 new symbols
+TASE directory page 5: 50 new symbols
+TASE directory page 6: 50 new symbols
+TASE directory page 7: 50 new symbols
+TASE directory page 8: 50 new symbols
+TASE directory page 9: 50 new symbols
+TASE directory page 10: 50 new symbols
+TASE directory page 11: 30 new symbols
+TASE: page 12: HTTP 404
+tase: 530 issuers with an ordinary-share line; fx 2026-12-10
+tase: 100/530 (calls 182, 429s 0)
+tase: 200/530 (calls 357, 429s 0)
+tase: 300/530 (calls 521, 429s 0)
+tase: 400/530 (calls 683, 429s 0)
+tase: 500/530 (calls 839, 429s 0)
+tase: {"issuers":530,"results":397,"held":148,"confirmed":2,"interesting":12,"classic":2}; universe 530; calls 878; 429s 0
+  note: page 12: HTTP 404

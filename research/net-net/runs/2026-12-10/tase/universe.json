@@ -1,7 +1,7 @@
 {
- "source": "https://6ix.com/stocks/exchange/tase (third-party directory, 0 companies; completeness not verified against the exchange)",
- "companies": 0,
+ "source": "https://6ix.com/stocks/exchange/tase (third-party directory, 530 companies; completeness not verified against the exchange)",
+ "companies": 530,
  "notes": [
-  "directory answered without any TASE symbol"
+  "page 12: HTTP 404"
  ]
 }

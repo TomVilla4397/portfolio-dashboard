@@ -1,2 +1,2 @@
 venue,mic,region,screened,reason,lines,nonOrdinary,ordinary,capAbove,excluded,missingIssuer,fail,held,match
-TASE,XTAE,israel,no,directory answered without any TASE symbol,0,0,0,0,0,0,0,0,0
+TASE,XTAE,israel,yes,"universe: third-party directory, 530 companies, completeness not verified; prices and fundamentals: Yahoo (secondary)",530,0,530,198,0,133,380,15,2
