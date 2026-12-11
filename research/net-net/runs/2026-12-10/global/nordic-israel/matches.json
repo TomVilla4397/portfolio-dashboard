@@ -1,0 +1,41 @@
+{
+ "schema": "net-net-research/1",
+ "scope": "non-US",
+ "group": "nordic-israel",
+ "mode": "snapshot",
+ "priceDate": "2026-12-10",
+ "priceBasis": "completed regular-session close 2026-12-10 in each venue's time zone",
+ "fx": {
+  "date": "2026-12-10",
+  "source": "ECB euro foreign exchange reference rates"
+ },
+ "fundamentals": "Yahoo Finance fundamentals-timeseries (secondary source, not read from the filings)",
+ "sources": [
+  {
+   "list": "Nasdaq Nordic",
+   "source": "api.nasdaq.com nordic screener",
+   "notes": [],
+   "fields": null
+  },
+  {
+   "list": "TASE",
+   "source": null,
+   "notes": [
+    "TASE list not available: tase.co.il refuses automated requests (HTTP 403); no free machine-readable list found"
+   ],
+   "fields": null
+  }
+ ],
+ "calls": 1304,
+ "rateLimited": 0,
+ "stoppedByRateLimit": false,
+ "counts": {
+  "issuers": 649,
+  "results": 644,
+  "held": 17,
+  "confirmed": 0,
+  "interesting": 9,
+  "classic": 5
+ },
+ "matches": []
+}

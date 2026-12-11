@@ -1,0 +1,6 @@
+venue,mic,region,screened,reason,lines,nonOrdinary,ordinary,capAbove,excluded,missingIssuer,fail,held,match
+Nasdaq Stockholm,XSTO,europe,yes,,412,7,367,237,0,2,364,1,0
+Nasdaq Helsinki,XHEL,europe,yes,,149,0,143,78,0,1,135,7,0
+Nasdaq Copenhagen,XCSE,europe,yes,,117,1,111,64,0,1,106,4,0
+Nasdaq Iceland,XICE,europe,yes,,28,0,28,21,0,1,27,0,0
+TASE,XTAE,israel,no,TASE list not available: tase.co.il refuses automated requests (HTTP 403); no free machine-readable list found,0,0,0,0,0,0,0,0,0

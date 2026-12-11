@@ -1,0 +1,18 @@
+ticker,allClasses,company,venue,mic,cik,category,open
+ENRO.ST,ENRO.ST,Eniro Group,Nasdaq Stockholm,XSTO,,unresolved,"cash-flow period ends 2026-03-31, older than 200 days; earnings period ends 2026-03-31, older than 200 days; balance sheet dated 2026-03-31, older than 200 days; share count dated 2026-03-31, older than 200 days"
+HASKO-B.ST,HASKO-B.ST,Hasko Invest (publ),Nasdaq Stockholm,XSTO,,missing issuer,provider has no fundamentals for this symbol
+KDV-B.ST,KDV-B.ST,KDventures B,Nasdaq Stockholm,XSTO,,missing issuer,provider has no fundamentals for this symbol
+ALISA.HE,ALISA.HE,Alisa Pankki Oyj,Nasdaq Helsinki,XHEL,,unresolved,"cash-flow period ends 2025-12-31, older than 200 days; earnings period ends 2025-12-31, older than 200 days; balance sheet dated 2025-12-31, older than 200 days; share count dated 2025-12-31, older than 200 days"
+EASOR.HE,EASOR.HE,Easor Oyj,Nasdaq Helsinki,XHEL,,unresolved,FCF not available; earnings to common not available
+KELAS.HE,KELAS.HE,Kesla Oyj A,Nasdaq Helsinki,XHEL,,unresolved,"cash-flow period ends 2025-12-31, older than 200 days; earnings period ends 2025-12-31, older than 200 days; balance sheet dated 2025-12-31, older than 200 days; share count dated 2025-12-31, older than 200 days"
+PNA1V.HE,PNA1V.HE,Panostaja Oyj,Nasdaq Helsinki,XHEL,,unresolved,"cash-flow period ends 2025-10-31, older than 200 days; earnings period ends 2025-10-31, older than 200 days"
+REBL.HE,REBL.HE,Rebl Group Oyj,Nasdaq Helsinki,XHEL,,unresolved,"cash-flow period ends 2025-12-31, older than 200 days; earnings period ends 2025-12-31, older than 200 days; balance sheet dated 2025-12-31, older than 200 days; share count dated 2025-12-31, older than 200 days"
+SAGCV.HE,SAGCV.HE,Saga Furs Oyj C,Nasdaq Helsinki,XHEL,,unresolved,"cash-flow period ends 2026-04-30, older than 200 days; earnings period ends 2026-04-30, older than 200 days; balance sheet dated 2026-04-30, older than 200 days; share count dated 2026-04-30, older than 200 days"
+TNOM.HE,TNOM.HE,Talenom Oyj,Nasdaq Helsinki,XHEL,,unresolved,"cash-flow period ends 2025-12-31, older than 200 days"
+WISA.HE,WISA.HE,WISA Group Oyj,Nasdaq Helsinki,XHEL,,missing issuer,provider has no fundamentals for this symbol
+KLEE-B.CO,KLEE-B.CO,Brd. Klee B,Nasdaq Copenhagen,XCSE,,unresolved,"cash-flow period ends 2026-03-31, older than 200 days; earnings period ends 2026-03-31, older than 200 days; balance sheet dated 2026-03-31, older than 200 days; share count dated 2026-03-31, older than 200 days"
+FLUG-B.CO,FLUG-B.CO,Flügger group B,Nasdaq Copenhagen,XCSE,,unresolved,"cash-flow period ends 2026-04-30, older than 200 days; earnings period ends 2026-04-30, older than 200 days; balance sheet dated 2026-04-30, older than 200 days; share count dated 2026-04-30, older than 200 days"
+LOLB.CO,LOLB.CO,Lollands Bank,Nasdaq Copenhagen,XCSE,,unresolved,"cash-flow period ends 2023-12-31, older than 200 days"
+RIAS-B.CO,RIAS-B.CO,Rias B,Nasdaq Copenhagen,XCSE,,unresolved,"cash-flow period ends 2026-03-31, older than 200 days; earnings period ends 2026-03-31, older than 200 days; balance sheet dated 2026-03-31, older than 200 days; share count dated 2026-03-31, older than 200 days"
+SAMPO-DKK.CO,SAMPO-DKK.CO,Sampo Oyj A,Nasdaq Copenhagen,XCSE,,missing issuer,provider has no fundamentals for this symbol
+SKAGI.IC,SKAGI.IC,Skagi,Nasdaq Iceland,XICE,,missing issuer,provider has no fundamentals for this symbol
