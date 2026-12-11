@@ -23,7 +23,7 @@ MCAN.TO,MCAN.TO,Manulife Canadian Equity Class,TSX,XTSE,,missing issuer,provider
 MAEC.TO,MAEC.TO,Middlefield ActivEnergy Dividend Class,TSX,XTSE,,missing issuer,provider has no fundamentals for this symbol
 MIPC.TO,MIPC.TO,Middlefield Income Plus Class,TSX,XTSE,,missing issuer,provider has no fundamentals for this symbol
 PWF-PF-A.TO,PWF-PF-A.TO,Power Financial Corporation,TSX,XTSE,,missing issuer,provider has no fundamentals for this symbol
-PIC-A.TO,PIC-A.TO,Premium Income Corporation,TSX,XTSE,,unresolved,"cash-flow period ends 2026-04-30, older than 200 days; earnings period ends 2026-04-30, older than 200 days; balance sheet dated 2026-04-30, older than 200 days; share count dated 2026-04-30, older than 200 days"
+PIC-A.TO,PIC-A.TO,Premium Income Corporation,TSX,XTSE,,unresolved,"cash-flow period ends 2026-04-30, older than 200 days; earnings period ends 2026-04-30, older than 200 days; balance sheet dated 2026-04-30, older than 200 days; share split after the share-count date; share count dated 2026-04-30, older than 200 days"
 PDV.TO,PDV.TO,Prime Dividend Corp.,TSX,XTSE,,unresolved,"cash-flow period ends 2025-11-30, older than 200 days; earnings period ends 2025-11-30, older than 200 days; balance sheet dated 2025-11-30, older than 200 days; share count dated 2025-11-30, older than 200 days"
 MNT.TO,MNT.TO,Royal Canadian Mint - Canadian Gold Reserves,TSX,XTSE,,missing issuer,provider has no fundamentals for this symbol
 MNS.TO,MNS.TO,Royal Canadian Mint - Canadian Silver Reserves,TSX,XTSE,,missing issuer,provider has no fundamentals for this symbol

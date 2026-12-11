@@ -1,9 +1,9 @@
 tsx: 645 issuers with an ordinary-share line; fx 2026-12-10
-tsx: 100/645 (calls 0, 429s 0)
-tsx: 200/645 (calls 0, 429s 0)
-tsx: 300/645 (calls 0, 429s 0)
-tsx: 400/645 (calls 0, 429s 0)
-tsx: 500/645 (calls 0, 429s 0)
-tsx: 600/645 (calls 0, 429s 0)
-tsx: {"issuers":645,"results":611,"held":43,"confirmed":1,"interesting":8,"classic":1}; calls 0; 429s 0; stopped false
+tsx: 100/645 (calls 84, 429s 0)
+tsx: 200/645 (calls 166, 429s 0)
+tsx: 300/645 (calls 258, 429s 0)
+tsx: 400/645 (calls 344, 429s 0)
+tsx: 500/645 (calls 426, 429s 0)
+tsx: 600/645 (calls 511, 429s 0)
+tsx: {"issuers":645,"results":611,"held":43,"confirmed":1,"interesting":8,"classic":1}; calls 553; 429s 0; stopped false
   TSX: yes  ordinary 645 match 1 held 9 interesting 8 classic 1
