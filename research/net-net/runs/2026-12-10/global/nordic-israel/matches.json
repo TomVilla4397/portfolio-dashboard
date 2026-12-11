@@ -26,16 +26,16 @@
    "fields": null
   }
  ],
- "calls": 0,
+ "calls": 956,
  "rateLimited": 0,
  "stoppedByRateLimit": false,
  "counts": {
   "issuers": 1048,
   "results": 1037,
-  "held": 38,
+  "held": 39,
   "confirmed": 1,
   "interesting": 14,
-  "classic": 5
+  "classic": 7
  },
  "matches": []
 }

@@ -1,20 +1,20 @@
 nordic-israel: 1048 issuers with an ordinary-share line; fx 2026-12-10
-nordic-israel: 100/1048 (calls 0, 429s 0)
-nordic-israel: 200/1048 (calls 0, 429s 0)
-nordic-israel: 300/1048 (calls 0, 429s 0)
-nordic-israel: 400/1048 (calls 0, 429s 0)
-nordic-israel: 500/1048 (calls 0, 429s 0)
-nordic-israel: 600/1048 (calls 0, 429s 0)
-nordic-israel: 700/1048 (calls 0, 429s 0)
-nordic-israel: 800/1048 (calls 0, 429s 0)
-nordic-israel: 900/1048 (calls 0, 429s 0)
-nordic-israel: 1000/1048 (calls 0, 429s 0)
-nordic-israel: {"issuers":1048,"results":1037,"held":38,"confirmed":1,"interesting":14,"classic":5}; calls 0; 429s 0; stopped false
-  Nasdaq Stockholm: yes  ordinary 367 match 0 held 1 interesting 8 classic 1
+nordic-israel: 100/1048 (calls 101, 429s 0)
+nordic-israel: 200/1048 (calls 204, 429s 0)
+nordic-israel: 300/1048 (calls 309, 429s 0)
+nordic-israel: 400/1048 (calls 409, 429s 0)
+nordic-israel: 500/1048 (calls 507, 429s 0)
+nordic-israel: 600/1048 (calls 606, 429s 0)
+nordic-israel: 700/1048 (calls 692, 429s 0)
+nordic-israel: 800/1048 (calls 767, 429s 0)
+nordic-israel: 900/1048 (calls 844, 429s 0)
+nordic-israel: 1000/1048 (calls 921, 429s 0)
+nordic-israel: {"issuers":1048,"results":1037,"held":39,"confirmed":1,"interesting":14,"classic":7}; calls 956; 429s 0; stopped false
+  Nasdaq Stockholm: yes  ordinary 367 match 0 held 2 interesting 8 classic 2
   Nasdaq Helsinki: yes  ordinary 143 match 0 held 7 interesting 1 classic 1
   Nasdaq Copenhagen: yes  ordinary 111 match 0 held 4 interesting 0 classic 1
   Nasdaq Iceland: yes  ordinary 28 match 0 held 0 interesting 0 classic 0
-  First North Stockholm: yes  ordinary 317 match 1 held 13 interesting 6 classic 0
+  First North Stockholm: yes  ordinary 317 match 1 held 13 interesting 6 classic 1
   First North Helsinki: yes  ordinary 50 match 0 held 1 interesting 0 classic 1
   First North Copenhagen: yes  ordinary 27 match 0 held 1 interesting 0 classic 1
   First North Iceland: yes  ordinary 5 match 0 held 0 interesting 0 classic 0

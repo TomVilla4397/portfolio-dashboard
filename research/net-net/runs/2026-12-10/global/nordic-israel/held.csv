@@ -1,7 +1,8 @@
 ticker,allClasses,company,venue,mic,cik,category,open
-ENRO.ST,ENRO.ST,Eniro Group,Nasdaq Stockholm,XSTO,,unresolved,"cash-flow period ends 2026-03-31, older than 200 days; earnings period ends 2026-03-31, older than 200 days; balance sheet dated 2026-03-31, older than 200 days; share count dated 2026-03-31, older than 200 days"
+ENRO.ST,ENRO.ST,Eniro Group,Nasdaq Stockholm,XSTO,,unresolved,"cash-flow period ends 2026-03-31, older than 200 days; earnings period ends 2026-03-31, older than 200 days; balance sheet dated 2026-03-31, older than 200 days; share split after the share-count date; share count dated 2026-03-31, older than 200 days"
 HASKO-B.ST,HASKO-B.ST,Hasko Invest (publ),Nasdaq Stockholm,XSTO,,missing issuer,provider has no fundamentals for this symbol
 KDV-B.ST,KDV-B.ST,KDventures B,Nasdaq Stockholm,XSTO,,missing issuer,provider has no fundamentals for this symbol
+LMGAB.ST,LMGAB.ST,Linjemontage i Grästorp,Nasdaq Stockholm,XSTO,,unresolved,no completed close on the price date
 ALISA.HE,ALISA.HE,Alisa Pankki Oyj,Nasdaq Helsinki,XHEL,,unresolved,"cash-flow period ends 2025-12-31, older than 200 days; earnings period ends 2025-12-31, older than 200 days; balance sheet dated 2025-12-31, older than 200 days; share count dated 2025-12-31, older than 200 days"
 EASOR.HE,EASOR.HE,Easor Oyj,Nasdaq Helsinki,XHEL,,unresolved,FCF not available; earnings to common not available
 KELAS.HE,KELAS.HE,Kesla Oyj A,Nasdaq Helsinki,XHEL,,unresolved,"cash-flow period ends 2025-12-31, older than 200 days; earnings period ends 2025-12-31, older than 200 days; balance sheet dated 2025-12-31, older than 200 days; share count dated 2025-12-31, older than 200 days"
