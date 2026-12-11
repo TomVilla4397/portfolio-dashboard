@@ -1,16 +1,18 @@
-phone 390px: {"dir":"rtl","rows":253,"cards":253,"cov":4,"tableShown":false,"cardsShown":true,"overflowX":false}
+phone 390px: {"dir":"rtl","rows":40,"cards":40,"cov":4,"tableShown":false,"cardsShown":true,"overflowX":false}
 phone: detail panel rules shown = 4, Net-Net block and unverified list = true
 phone: status filter "verified" = {"n":2,"allVer":true}
 phone: Israel filter rows = 17
-desktop 1280px: {"dir":"rtl","rows":253,"cards":253,"cov":4,"tableShown":true,"cardsShown":false,"overflowX":false}
+desktop 1280px: {"dir":"rtl","rows":40,"cards":40,"cov":4,"tableShown":true,"cardsShown":false,"overflowX":false}
 desktop: detail panel rules shown = 4, Net-Net block and unverified list = true
 desktop: status filter "verified" = {"n":2,"allVer":true}
 desktop: Israel filter rows = 17
-dash-phone 390px: {"tab":"research","sel":"true","portfolioShown":false,"frameH":20000,"overflowX":false,"dashScript":true,"embed":true,"rows":253,"cards":253,"cov":4,"partialIL":true,"initialSCC":true,"initialNSTR":true}
+dash-phone 390px: {"tab":"research","sel":"true","portfolioShown":false,"frameH":4990,"overflowX":false,"dashScript":true,"embed":true,"rows":17,"cards":17,"cov":4,"partialIL":true,"initialSCC":true,"initialNSTR":true}
+dash-phone: frame fits content {"frameH":4990,"contentH":4990,"more":true}
 dash-phone: detail panel rules shown = 4
 dash-phone: switch to portfolio {"tab":"portfolio","researchHidden":true,"hash":""}, back to research true
 dash-phone: research errors 0, other page messages 2 (outside requests are blocked in this check)
-dash-desktop 1280px: {"tab":"research","sel":"true","portfolioShown":false,"frameH":14560,"overflowX":false,"dashScript":true,"embed":true,"rows":253,"cards":253,"cov":4,"partialIL":true,"initialSCC":true,"initialNSTR":true}
+dash-desktop 1280px: {"tab":"research","sel":"true","portfolioShown":false,"frameH":2577,"overflowX":false,"dashScript":true,"embed":true,"rows":17,"cards":17,"cov":4,"partialIL":true,"initialSCC":true,"initialNSTR":true}
+dash-desktop: frame fits content {"frameH":2577,"contentH":2577,"more":true}
 dash-desktop: detail panel rules shown = 4
 dash-desktop: switch to portfolio {"tab":"portfolio","researchHidden":true,"hash":""}, back to research true
 dash-desktop: research errors 0, other page messages 2 (outside requests are blocked in this check)
