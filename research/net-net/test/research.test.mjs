@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { classify } from '../lib/rules.js';
-import { ruleStatus, classic, normalized, dilution, lenderFlag, lenderFcf, usdPerQuoteUnit, listFor, liquidity, ASSUMPTIONS } from '../lib/research.js';
+import { ruleStatus, classic, normalized, dilution, lenderFlag, lenderFcf, usdPerQuoteUnit, listFor, liquidity, interesting, ASSUMPTIONS } from '../lib/research.js';
 import { extractFundamentals, nnwcBounds } from '../lib/xbrl.js';
 import { fundamentals, coverShares } from '../lib/issuer.js';
 import { facts } from './fixtures/synthetic.mjs';
@@ -110,4 +110,33 @@ test('liquidity: median daily traded value, zero-volume sessions counted', () =>
   const l = liquidity({ c: [1, 1, 1, 1], v: [0, 100, 200, 300] }, 1);
   assert.equal(l.medianDailyUSD, 200);
   assert.equal(l.zeroVolumeSessions, 1);
+});
+
+test('interesting tier: cheap on 2 of 3 normalized tests, flags shown but never exclude', () => {
+  const cap = { lo: 50e6, hi: 50e6, verified: true }, liq = { medianDailyUSD: 200e3 };
+  // FCF yield 0.30 and P/E 5 pass; NCAV below cap fails → Yes
+  let r = interesting({ cap, fcfReportedUSD: 15e6, fcfNormalizedUSD: 15e6, earningsNormalizedUSD: 10e6, ncavLoUSD: 20e6, liquidity: liq });
+  assert.equal(r.status, 'Yes'); assert.deepEqual(r.flags, []);
+  // normalized figures decide: a one-off that makes reported FCF look big does not count
+  r = interesting({ cap, fcfReportedUSD: 60e6, fcfNormalizedUSD: 5e6, earningsNormalizedUSD: -1e6, ncavLoUSD: 20e6, liquidity: liq });
+  assert.equal(r.status, 'No'); assert.match(r.flags.join(), /92% of reported FCF/);
+  // unknown NCAV with one pass → Unresolved, not Yes and not No
+  r = interesting({ cap, fcfNormalizedUSD: 15e6, earningsNormalizedUSD: -1e6, ncavLoUSD: null, liquidity: liq });
+  assert.equal(r.status, 'Unresolved');
+  // unverified FCF is unknown, never a pass; open inputs downgrade a Yes
+  r = interesting({ cap, fcfVerified: false, fcfNormalizedUSD: 99e6, earningsNormalizedUSD: 10e6, ncavLoUSD: 10e6, liquidity: liq });
+  assert.equal(r.status, 'Unresolved');
+  r = interesting({ cap, fcfNormalizedUSD: 15e6, earningsNormalizedUSD: 10e6, ncavLoUSD: 10e6, liquidity: liq, open: ['capex'] });
+  assert.equal(r.status, 'Unresolved');
+  // flags: dilution, thin trading, lender
+  r = interesting({ cap, fcfNormalizedUSD: 15e6, earningsNormalizedUSD: 10e6, ncavLoUSD: 10e6, dilution: 0.14, liquidity: { medianDailyUSD: 20e3 } });
+  assert.equal(r.status, 'Yes'); assert.match(r.flags.join('|'), /dilution 14.0%.*\|median daily value \$20k/);
+  // above the cap limit, or unverified cap
+  assert.equal(interesting({ cap: { lo: 260e6, hi: 260e6, verified: true } }).status, 'No');
+  assert.equal(interesting({ cap: { lo: 0, hi: Infinity, verified: false } }).status, 'Unresolved');
+  // list placement: a four-rule fail that passes the tier moves to "interesting"; confirmed stays confirmed
+  const rules = { r1: 'Confirmed', r2: 'Confirmed', r3: 'Failed', r4: 'Confirmed' };
+  assert.equal(listFor({ screen: 'fail', rules, cap, fcfUSD: 10e6, earningsUSD: 10e6, interest: { status: 'Yes' } }), 'interesting');
+  assert.equal(listFor({ screen: 'fail', rules, cap, fcfUSD: 40e6, earningsUSD: 10e6, interest: { status: 'Yes' } }), 'near-miss');
+  assert.equal(listFor({ screen: 'match', rules, cap, interest: { status: 'No' } }), 'confirmed');
 });

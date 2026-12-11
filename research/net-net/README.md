@@ -64,10 +64,11 @@ Fundamentals come from SEC XBRL (`data.sec.gov`).
 | Dilution | Change in cover-page shares over about a year. |
 | Liquidity | Median daily traded value over the chart window, with zero-volume sessions counted. |
 | Minor units | `GBp`/`GBX` (pence) and `ILA` (agorot) are converted at 1/100 of the dated major-currency rate. |
-| Lists | `confirmed`, `unresolved`, `near-miss` (fails exactly one of rules 2–4, within cap < $250M, FCF/cap ≥ 0.75 or P/E < 12.5) and `failed`. |
+| Interesting tier | For names that miss the screen: cap < $250M and at least 2 of 3 tests on **normalized** figures and the cap's upper bound: FCF/cap ≥ 0.20 (lender FCF for lenders), 0 < P/E < 12.5, cap ≤ NCAV. Unverified inputs count as unknown, never as a pass, and turn a Yes into Unresolved. Flags (dilution > 10% in ~12 months, median daily value < $50k or unknown, one-offs/working capital > 25% of reported FCF, lender, NCAV ≤ 0) are shown, never used to exclude. |
+| Lists | `confirmed`, `unresolved`, `near-miss` (fails exactly one of rules 2–4, within cap < $250M, FCF/cap ≥ 0.75 or P/E < 12.5), `interesting` (fails the screen, passes the tier) and `failed`. |
 | Fixes | Marketable securities tagged without a "Current" suffix now count in the NNWC lower bound when they fit inside current assets. Equal-count share classes, which companyfacts can merge, are held. |
 
-New outputs: `results.csv` (one row per evaluated issuer) and `classic.csv` (classic passes). Israel (TASE) has coverage rows; like Europe, it has no adapter yet.
+New outputs: `results.csv` (one row per evaluated issuer), `interesting.csv` (tier passes outside the confirmed list) and `classic.csv` (classic passes). Names that could pass a tier test are priced and get the one-off pass, so a run makes more price and companyfacts requests than before. Israel (TASE) has coverage rows; like Europe, it has no adapter yet.
 
 ## Run
 

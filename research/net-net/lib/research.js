@@ -10,7 +10,11 @@ export const ASSUMPTIONS = Object.freeze({
   nearMiss: { capMaxUSD: 250e6, fcfToCapMin: 0.75, peMax: 12.5 }, // fails exactly one of rules 2–4, by no more than this
   lenderLoanShareOfAssets: 0.5,      // loans / finance receivables above half of total assets → lender
   lenderSic: [[6000, 6199]],         // SEC SIC ranges for banks, savings institutions and credit/finance companies
-  dilutionLookbackDays: [300, 430]   // cover-page share count roughly a year before the latest one
+  dilutionLookbackDays: [300, 430],  // cover-page share count roughly a year before the latest one
+  // "Interesting" tier: misses the four-rule screen but is cheap on at least two of three independent tests, all on
+  // NORMALIZED figures (lender FCF for lenders) and the market cap's upper bound. Flags never exclude; they are shown.
+  interesting: { capMaxUSD: 250e6, minTests: 2, fcfYieldMin: 0.20, peMax: 12.5, capToNcavMax: 1.0,
+    flags: { dilutionMax: 0.10, medianDailyUSDMin: 50e3, oneOffShareMax: 0.25 } }
 });
 
 // Quote units: Yahoo and exchanges quote LSE in pence (GBp/GBX), TASE in agorot (ILA), JSE in cents (ZAc).
@@ -145,8 +149,42 @@ export function classic({ cap = {}, ncav = {}, lender = false, unclassified = fa
   return { status: 'Unresolved', why: !cap.verified ? 'market cap not verified' : 'NCAV lower bound not known (preferred liquidation value)' };
 }
 
+// ---- "Interesting" tier: cheap on ≥ 2 of 3 tests (cash flow, earnings, balance sheet) even if the screen fails ----
+export function interesting({ r1 = S.ok, cap = {}, fcfVerified = true, earningsVerified = true, open = [], fcfReportedUSD, fcfNormalizedUSD, earningsNormalizedUSD, ncavLoUSD, lender = false, lenderFcfUSD, dilution: dil, liquidity: liq }) {
+  const A = ASSUMPTIONS.interesting, none = (status, why) => ({ status, why, tests: [], flags: [] });
+  if (r1 !== S.ok) return none('No', 'not an ordinary share of an operating company');
+  if (!cap.verified || !isNum(cap.hi)) return none(S.open, 'market cap not verified');
+  if (cap.lo >= A.capMaxUSD) return none('No', `market cap ≥ $${A.capMaxUSD / 1e6}M`);
+  const c = cap.hi, fcf = lender ? lenderFcfUSD : fcfVerified ? fcfNormalizedUSD : null, e = earningsVerified ? earningsNormalizedUSD : null;
+  const tests = [
+    { id: 'fcfYield', label: lender ? 'lender FCF / cap' : 'normalized FCF / cap', need: `≥ ${A.fcfYieldMin}`,
+      value: isNum(fcf) ? fcf / c : null, pass: isNum(fcf) ? fcf / c >= A.fcfYieldMin : null },
+    { id: 'pe', label: 'cap / normalized earnings', need: `0 < P/E < ${A.peMax}`,
+      value: isNum(e) && e > 0 ? c / e : null, pass: isNum(e) ? e > 0 && c / e < A.peMax : null },
+    { id: 'capToNcav', label: 'cap / NCAV (lower bound)', need: `≤ ${A.capToNcavMax}`,
+      value: !lender && isNum(ncavLoUSD) && ncavLoUSD > 0 ? c / ncavLoUSD : null,
+      pass: lender ? null : isNum(ncavLoUSD) ? ncavLoUSD > 0 && c <= A.capToNcavMax * ncavLoUSD : null }
+  ];
+  const passed = tests.filter(t => t.pass === true).length, unknown = tests.filter(t => t.pass === null).length;
+  const F = A.flags, flags = [];
+  if (lender) flags.push('lender');
+  if (isNum(dil) && dil > F.dilutionMax) flags.push(`dilution ${(100 * dil).toFixed(1)}% in ~12 months`);
+  if (!liq) flags.push('liquidity unknown');
+  else if (liq.medianDailyUSD < F.medianDailyUSDMin) flags.push(`median daily value $${Math.round(liq.medianDailyUSD / 1e3)}k`);
+  if (isNum(fcfReportedUSD) && isNum(fcfNormalizedUSD) && fcfReportedUSD > 0 && (fcfReportedUSD - fcfNormalizedUSD) / fcfReportedUSD > F.oneOffShareMax)
+    flags.push(`one-offs or working capital are ${(100 * (fcfReportedUSD - fcfNormalizedUSD) / fcfReportedUSD).toFixed(0)}% of reported FCF`);
+  if (!lender && isNum(ncavLoUSD) && ncavLoUSD <= 0) flags.push('NCAV ≤ 0');
+  let status = passed >= A.minTests ? 'Yes' : passed + unknown >= A.minTests ? S.open : 'No';
+  if (status === 'Yes' && open.length) status = S.open;   // a pass that rests on stale or missing inputs is not a pass
+  return { status, why: `${passed} of ${tests.length} tests passed${unknown ? `, ${unknown} unknown` : ''}${open.length && passed >= A.minTests ? `; open: ${open.join('; ')}` : ''}`, tests, flags };
+}
+
 // ---- List placement for the Research tab ----
-export function listFor({ screen, rules, cap, fcfUSD, earningsUSD }) {
+export function listFor({ screen, rules, cap, fcfUSD, earningsUSD, interest }) {
+  const base = listBase({ screen, rules, cap, fcfUSD, earningsUSD });
+  return base === 'failed' && interest?.status === 'Yes' ? 'interesting' : base;
+}
+function listBase({ screen, rules, cap, fcfUSD, earningsUSD }) {
   if (screen === 'match') return 'confirmed';
   const st = [rules.r2, rules.r3, rules.r4];
   const fails = st.filter(x => x === S.fail).length, open = st.filter(x => x === S.open).length;

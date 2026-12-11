@@ -27,7 +27,7 @@ export function writeOutputs(dir, { meta, matches, held, coverage, entries, resu
   const RES_COLS = ['list', 'screen', 'ticker', 'allClasses', 'company', 'venue', 'mic', 'country', 'currency', 'price', 'priceDate', 'cap_usd_m', 'fxRate', 'fxDate',
     'fcf_reported_usd_m', 'fcf_normalized_usd_m', 'wc_release_usd_m', 'earnings_reported_usd_m', 'earnings_normalized_usd_m', 'pe', 'pe_normalized',
     'ncav_usd_m', 'nnwc_usd_m', 'lender', 'lender_fcf_usd_m', 'dilution_12m', 'median_daily_value_usd', 'periodEnd', 'bsDate',
-    'rule1', 'rule2', 'rule3', 'rule4', 'classic', 'classic_why', 'open', 'cik', 'sources'];
+    'rule1', 'rule2', 'rule3', 'rule4', 'classic', 'classic_why', 'interesting', 'interesting_tests', 'interesting_flags', 'open', 'cik', 'sources'];
   const range = (lo, hi) => (isNum(lo) || isNum(hi) ? `${usdM(lo)}..${usdM(hi)}` : '');
   const flat = x => ({ ...x, cap_usd_m: usdM(x.capUSD), fcf_reported_usd_m: usdM(x.fcfReportedUSD), fcf_normalized_usd_m: usdM(x.fcfNormalizedUSD),
     wc_release_usd_m: usdM(x.workingCapitalReleaseUSD), earnings_reported_usd_m: usdM(x.earningsReportedUSD), earnings_normalized_usd_m: usdM(x.earningsNormalizedUSD),
@@ -35,8 +35,11 @@ export function writeOutputs(dir, { meta, matches, held, coverage, entries, resu
     ncav_usd_m: range(x.ncavLoUSD, x.ncavHiUSD), nnwc_usd_m: range(x.nnwcLoUSD, x.nnwcHiUSD), lender_fcf_usd_m: usdM(x.lenderFcfUSD),
     dilution_12m: isNum(x.dilution) ? (100 * x.dilution).toFixed(1) + '%' : '', median_daily_value_usd: x.liquidity ? Math.round(x.liquidity.medianDailyUSD) : '',
     rule1: x.rules?.r1, rule2: x.rules?.r2, rule3: x.rules?.r3, rule4: x.rules?.r4, classic: x.classic?.status, classic_why: x.classic?.why,
+    interesting: x.interesting?.status, interesting_tests: (x.interesting?.tests || []).map(t => `${t.id}=${isNum(t.value) ? t.value.toFixed(2) : 'n/a'}:${t.pass === null ? '?' : t.pass ? 'pass' : 'fail'}`).join(' '),
+    interesting_flags: (x.interesting?.flags || []).join('; '),
     open: (x.open || []).join('; '), sources: (x.sources || []).join(' ') });
   w('results.csv', toCsv(R.map(flat), RES_COLS));
+  w('interesting.csv', toCsv(R.filter(x => x.interesting?.status === 'Yes' && x.list !== 'confirmed').map(flat), RES_COLS));
   w('classic.csv', toCsv(R.filter(x => x.classic?.status === 'Confirmed').map(flat), RES_COLS));
   w('entries.csv', toCsv(entries.map(e => ({ ...e, ceiling: e.ceilingPrice.toFixed(4), fcf_usd_m: usdM(e.fcfUSD), earnings_usd_m: usdM(e.earningsUSD) })),
     ['ticker', 'venue', 'cik', 'shares', 'sharesAsOf', 'fcf_usd_m', 'earnings_usd_m', 'ceiling', 'binding', 'price', 'priceTime', 'status']));

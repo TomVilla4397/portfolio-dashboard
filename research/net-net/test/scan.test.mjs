@@ -99,9 +99,12 @@ test('snapshot scan: matches, fails, held, missing issuers and exclusions land i
   for (const t of ['PEHI', 'FCFLO', 'LOSS', 'REENT', 'BIGCO', 'FUNDX']) {
     assert.ok(!byTicker(res.matches, t) && !byTicker(res.held, t), `${t} is neither a match nor held`);
   }
-  assert.ok(!calls.includes('chart:LOSS'), 'no price lookup when fundamentals already fail');
+  assert.ok(calls.includes('chart:LOSS'), 'a four-rule fail is still priced when a test of the interesting tier could pass (positive FCF)');
   assert.ok(!calls.includes('cf:BIGCO'), 'provider cap far above $200M fails before any SEC request');
-  assert.deepEqual(calls.filter(c => c.startsWith('full:')).sort(), ['full:LENDR', 'full:PASS', 'full:SETTL'], 'NNWC/one-off pass runs only for matches');
+  const full = calls.filter(c => c.startsWith('full:')).map(c => c.slice(5));
+  for (const t of ['LENDR', 'PASS', 'SETTL']) assert.ok(full.includes(t), `one-off pass runs for match ${t}`);
+  for (const r of res.results.filter(x => x.interesting && x.interesting.status !== 'No')) assert.ok(full.includes(r.ticker), `one-off pass runs for interesting candidate ${r.ticker}`);
+  assert.ok(!full.includes('LOSS') && !full.includes('NCAVX'), 'no one-off pass where the interesting tier is already out');
 
   const nas = res.coverage.find(c => c.mic === 'XNAS');
   assert.equal(nas.screened, true);
@@ -236,7 +239,7 @@ test('outputs conform to the schema and contain derived results only', async () 
   const res = await snapshot();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-out-'));
   writeOutputs(dir, res);
-  assert.deepEqual(fs.readdirSync(dir).sort(), ['classic.csv', 'coverage.csv', 'entries.csv', 'held.csv', 'matches.csv', 'matches.json', 'results.csv', 'run.json', 'scan.json']);
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['classic.csv', 'coverage.csv', 'entries.csv', 'held.csv', 'interesting.csv', 'matches.csv', 'matches.json', 'results.csv', 'run.json', 'scan.json']);
   const doc = JSON.parse(fs.readFileSync(path.join(dir, 'matches.json'), 'utf8'));
   assert.deepEqual(validate(schema, doc), []);
   for (const h of res.held) assert.deepEqual(validate(schema.$defs.heldRow, h, schema), [], h.ticker);
@@ -273,4 +276,8 @@ test('research rows: classic Net-Net the FCF screen misses, lender flag, Israel 
   const il = res.coverage.filter(c => c.region === 'Israel');
   assert.ok(il.length >= 1 && il.every(c => !c.screened && c.reason), 'TASE is listed as not screened, with a reason');
   assert.ok(byTicker(res.matches, 'LENDR').research.lender, 'the match carries its research row');
+  const pe = byTicker(res.results, 'PEHI');
+  assert.equal(pe.rules.r4, 'Failed'); assert.equal(pe.interesting.status, 'Yes'); assert.equal(pe.list, 'interesting', 'P/E 12.5 fails rule 4 but FCF and NCAV pass the tier');
+  for (const t of ['NOCPX', 'STALE']) assert.equal(byTicker(res.results, t).interesting.status, 'Unresolved', `${t}: unverified inputs never make a Yes`);
+  assert.equal(byTicker(res.results, 'LOSS').interesting.status, 'No');
 });

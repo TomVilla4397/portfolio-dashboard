@@ -15,7 +15,7 @@ import { VENUES, venueByCode, parseDirectory, classifySecurity, tickerMap, normT
 import { classify, failsWithoutPrice, entryCeiling, RULES } from './lib/rules.js';
 import { fundamentals, priceInputs, nnwc, oneOffs } from './lib/issuer.js';
 import { nnwcBounds } from './lib/xbrl.js';
-import { ruleStatus, lenderFlag, lenderFcf, normalized, dilution, liquidity, classic, listFor, usdPerQuoteUnit, ASSUMPTIONS } from './lib/research.js';
+import { ruleStatus, lenderFlag, lenderFcf, normalized, dilution, liquidity, classic, listFor, interesting, usdPerQuoteUnit, ASSUMPTIONS } from './lib/research.js';
 import { isNum, nyDate, m } from './lib/util.js';
 import { createSources } from './sources.mjs';
 import { writeOutputs } from './lib/output.js';
@@ -79,7 +79,9 @@ export async function runScan({ src, mode = 'snapshot', asOf, cikMapFile = null,
     const ncavHiUSD = isNum(nb.ncav?.hi) ? nb.ncav.hi * F.k : null;
     // The classic screen needs a price too, whenever NCAV is positive and the provider cap does not already rule it out.
     const classicNeedsPrice = !lend.lender && ncavHiUSD > 0 && !(providerCap > PROVIDER_FAIL_MARGIN * ASSUMPTIONS.classicCapToNcavMax * ncavHiUSD);
-    rows.push({ base, I, F, cf, subs, nb, lend, sym, providerCap, providerShares, ads, ruleBase, needsPrice: !failsWithoutPrice(ruleBase) || classicNeedsPrice });
+    // The "interesting" tier needs a price whenever any of its three tests could pass.
+    const interestingNeedsPrice = F.fcf.hi > 0 || F.earnings.value > 0 || ncavHiUSD > 0;
+    rows.push({ base, I, F, cf, subs, nb, lend, sym, providerCap, providerShares, ads, ruleBase, needsPrice: !failsWithoutPrice(ruleBase) || classicNeedsPrice || interestingNeedsPrice });
   }
 
   // ---- 3. Verified prices only where price can decide the outcome ----
@@ -107,11 +109,17 @@ export async function runScan({ src, mode = 'snapshot', asOf, cikMapFile = null,
       if (ce) entries.push({ ...r.base, shares: r.F.shares.value, sharesAsOf: r.F.shares.asOf, fcfUSD: r.F.fcf.lo, earningsUSD: r.F.earnings.value,
         ceilingPrice: ce.price, ceilingCapUSD: ce.capUSD, binding: ce.binding, price: r.quote?.price ?? null, priceTime: r.quote?.timeIso ?? null, status: res.status });
     }
-    results.push(researchRow(r, res, P, usdPerQuote, fx));
+    let row = researchRow(r, res, P, usdPerQuote, fx, null), full = null;
+    // Matches and every candidate for the interesting tier get one-off items from the full companyfacts, so their
+    // normalized figures are not reported figures in disguise.
+    if (res.status === 'match' || row.interesting.status !== 'No') {
+      full = await src.companyfacts(r.I.cik, { full: true }).catch(() => null);
+      if (full) row = researchRow(r, res, P, usdPerQuote, fx, oneOffs(full, r.F, { cik: r.I.cik, capUSD: row.capUSD }));
+    }
+    results.push(row);
     if (res.status === 'fail') { c.fail++; continue; }
     if (res.status === 'held') { c.held++; held.push({ ...r.base, category: res.open.some(o => /price/.test(o)) && !r.quote ? 'missing price' : 'missing or unverified input', open: res.open }); continue; }
     c.match++;
-    const full = await src.companyfacts(r.I.cik, { full: true }).catch(() => null);
     const cap = P.cap.lo;
     matches.push({
       ...r.base, currency: r.quote.currency, exchangeName: r.quote.exchange,
@@ -144,12 +152,15 @@ export async function runScan({ src, mode = 'snapshot', asOf, cikMapFile = null,
 
 // One row per evaluated issuer for the Research tab and results.csv: reported and normalized figures side by side, per-rule
 // status, the classic screen and the list it belongs in. Missing values stay null (never zero).
-function researchRow(r, res, P, usdPerQuote, fx) {
-  const F = r.F, q = r.quote, nn = nnwc(F), norm = normalized(r.cf, F, null);
+function researchRow(r, res, P, usdPerQuote, fx, oo) {
+  const F = r.F, q = r.quote, nn = nnwc(F), norm = normalized(r.cf, F, oo);
   const rules = ruleStatus({ r1: 'Confirmed', cap: P.cap, fcf: F.fcf, earnings: F.earnings });
   const cap = P.cap.verified ? P.cap.lo : null;
   const cl = classic({ cap: P.cap, ncav: { lo: nn.ncavLoUSD, hi: nn.ncavHiUSD }, lender: r.lend.lender, unclassified: !isNum(nn.ncavHiUSD) });
   const lf = r.lend.lender ? lenderFcf(r.cf, F.f, F.k) : null;
+  const dil = dilution(r.cf)?.change ?? null, liq = liquidity(r.chart, usdPerQuote);
+  const interest = interesting({ r1: rules.r1, cap: P.cap, fcfVerified: !!F.fcf.verified, earningsVerified: !!F.earnings.verified, open: [...F.missing, ...P.missing], fcfReportedUSD: norm.fcf.reportedUSD, fcfNormalizedUSD: norm.fcf.normalizedUSD,
+    earningsNormalizedUSD: norm.earnings.normalizedUSD, ncavLoUSD: nn.ncavLoUSD, lender: r.lend.lender, lenderFcfUSD: lf?.valueUSD ?? null, dilution: dil, liquidity: liq });
   return {
     ...r.base, country: 'US', currency: q?.currency ?? null, price: q?.price ?? null, priceDate: q?.date ?? null,
     capUSD: cap, fxRate: q && q.currency !== 'USD' ? usdPerQuote : null, fxDate: q && q.currency !== 'USD' ? fx.date : null,
@@ -159,11 +170,11 @@ function researchRow(r, res, P, usdPerQuote, fx) {
     peNormalized: isNum(cap) && norm.earnings.normalizedUSD > 0 ? cap / norm.earnings.normalizedUSD : null,
     ncavLoUSD: nn.ncavLoUSD, ncavHiUSD: nn.ncavHiUSD, nnwcLoUSD: nn.loUSD, nnwcHiUSD: nn.hiUSD,
     lender: r.lend.lender ? r.lend.why : null, lenderFcfUSD: lf?.valueUSD ?? null,
-    dilution: dilution(r.cf)?.change ?? null, liquidity: liquidity(r.chart, usdPerQuote),
+    dilution: dil, liquidity: liq, oneOffItems: oo?.items ?? null, interesting: interest,
     periodEnd: F.evidence.ocf?.end ?? null, bsDate: F.evidence.bsDate,
     sources: [...new Set([...(F.evidence.ocf?.parts || []), ...(F.evidence.earnings?.parts || [])].map(p => p.url))],
     screen: res.status, rules, open: res.open, fails: res.fails, classic: cl,
-    list: listFor({ screen: res.status, rules, cap: P.cap, fcfUSD: F.fcf.lo, earningsUSD: F.earnings.value })
+    list: listFor({ screen: res.status, rules, cap: P.cap, fcfUSD: F.fcf.lo, earningsUSD: F.earnings.value, interest })
   };
 }
 
