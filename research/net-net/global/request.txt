@@ -1,3 +1,3 @@
 2026-12-10
 scan
-# Canada (TSX, TSXV, CSE), Europe (Euronext venues, Nasdaq Nordic), Israel (TASE: list not reachable)
+# 2: Canada (TSX, TSXV, CSE), Europe (Euronext venues, Nasdaq Nordic + First North), Israel (TASE: list not reachable); CDRs excluded; mismatch check

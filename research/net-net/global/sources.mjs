@@ -96,18 +96,20 @@ export function createGlobalSources({ cacheDir, fetchImpl = fetch, log = () => {
   }
   // Nasdaq Nordic: tried once; reported as not covered if the public list does not answer in a usable form.
   async function nordic(date) {
-    const markets = [['STO', 'Nasdaq Stockholm'], ['HEL', 'Nasdaq Helsinki'], ['CPH', 'Nasdaq Copenhagen'], ['ICE', 'Nasdaq Iceland']];
-    const companies = [], notes = [];
-    for (const [mk, venue] of markets) {
-      const url = `https://api.nasdaq.com/api/nordic/screener/shares?category=MAIN_MARKET&tableonly=false&market=${mk}`;
+    const markets = [['STO', 'Stockholm'], ['HEL', 'Helsinki'], ['CPH', 'Copenhagen'], ['ICE', 'Iceland']];
+    const companies = [], notes = [], seen = new Set();
+    for (const [cat, pre] of [['MAIN_MARKET', 'Nasdaq'], ['FIRST_NORTH', 'First North']]) for (const [mk, city] of markets) {
+      const venue = `${pre} ${city}`;
+      const url = `https://api.nasdaq.com/api/nordic/screener/shares?category=${cat}&tableonly=false&market=${mk}`;
       let j = null;
-      try { j = await cached(P('dirs', `${date}-nordic-${mk}.json.gz`), () => get(url)); } catch (e) { notes.push(`${venue}: ${e.message}`); continue; }
+      try { j = await cached(P('dirs', `${date}-nordic-${cat}-${mk}.json.gz`), () => get(url)); } catch (e) { notes.push(`${venue}: ${e.message}`); continue; }
       const rows = j?.data?.instrumentListing?.rows || j?.data?.rows || j?.data?.table?.rows || [];
       if (!rows.length) { notes.push(`${venue}: list answered without rows`); continue; }
       const by = new Map();
       for (const r of rows) {
         const symbol = r.symbol || r.ticker, name = r.fullName || r.name || r.companyName;
-        if (!symbol) continue;
+        if (!symbol || seen.has(symbol)) continue;
+        seen.add(symbol);
         const k = classifyInstrument({ symbol, name, venue });
         const ck = companyKey(name) || symbol;
         const c = by.get(ck) || { company: name, venue, symbols: [], excluded: [] };

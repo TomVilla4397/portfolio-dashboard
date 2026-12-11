@@ -89,3 +89,13 @@ test('instrument filter and symbols', () => {
   assert.equal(euronextVenue('EuroTLX'), null);
   assert.equal(companyKey('Rogers Communications Inc. Class B'), companyKey('Rogers Communications Inc. Class A'));
 });
+
+test('depositary receipts are not ordinary shares; provider figures far above the cap leave the cap unverified', () => {
+  assert.equal(classifyInstrument({ symbol: 'BRK', name: 'Berkshire Hathaway CDR (CAD Hedged)' }).include, false);
+  const F = fundamentalsFromTs(ts(), { priceDate: '2026-12-10', fx });
+  const q = { price: 0.01, date: '2026-12-10', currency: 'CAD', usdPerUnit: 0.72 };
+  const r = researchRowGlobal({ company: 'Mismatch', venue: 'TSX', symbols: ['MM.TO'], quotes: [q], F, fx, priceDate: '2026-12-10' });
+  assert.equal(r.rules.r2, 'Unresolved');
+  assert.equal(r.list, 'unresolved');
+  assert.ok(r.open.some(x => /5× the market cap/.test(x)));
+});

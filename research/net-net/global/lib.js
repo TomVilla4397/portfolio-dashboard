@@ -22,7 +22,9 @@ export const VENUES = {
   'Euronext Dublin': { region: 'europe', mic: 'XDUB', suffix: '.IR' }, 'Euronext Milan': { region: 'europe', mic: 'XMIL', suffix: '.MI' },
   'Oslo Børs': { region: 'europe', mic: 'XOSL', suffix: '.OL' },
   'Nasdaq Stockholm': { region: 'europe', mic: 'XSTO', suffix: '.ST' }, 'Nasdaq Helsinki': { region: 'europe', mic: 'XHEL', suffix: '.HE' },
-  'Nasdaq Copenhagen': { region: 'europe', mic: 'XCSE', suffix: '.CO' }, 'Nasdaq Iceland': { region: 'europe', mic: 'XICE', suffix: '.IC' }
+  'Nasdaq Copenhagen': { region: 'europe', mic: 'XCSE', suffix: '.CO' }, 'Nasdaq Iceland': { region: 'europe', mic: 'XICE', suffix: '.IC' },
+  'First North Stockholm': { region: 'europe', mic: 'SSME', suffix: '.ST' }, 'First North Helsinki': { region: 'europe', mic: 'FNFI', suffix: '.HE' },
+  'First North Copenhagen': { region: 'europe', mic: 'DSME', suffix: '.CO' }, 'First North Iceland': { region: 'europe', mic: 'FNIS', suffix: '.IC' }
 };
 
 // Euronext market label → venue. Growth / Access / Expand segments trade on the same Yahoo suffix as the main market.
@@ -35,7 +37,7 @@ export function euronextVenue(market) {
 }
 
 // ---- Ordinary-share test on names and symbols (rule 1). Returns { include, type } ----
-const NOT_ORD_NAME = /\b(ETF|ETN|Fund|Funds|Portfolio|Index|Bond|Notes?|Debentures?|Warrants?|Rights?|Preferred|Pref|Preference|Split|Units?|Trust Units|Subscription Receipts?|Certificates?|Tracker|Turbo|Mini Future|Unlimited)\b/i;
+const NOT_ORD_NAME = /\b(CDR|Depositary|Depository|ETF|ETN|Fund|Funds|Portfolio|Index|Bond|Notes?|Debentures?|Warrants?|Rights?|Preferred|Pref|Preference|Split|Units?|Trust Units|Subscription Receipts?|Certificates?|Tracker|Turbo|Mini Future|Unlimited)\b/i;
 export function classifyInstrument({ symbol, name, venue }) {
   const s = String(symbol || '').toUpperCase();
   if (/\.(UN|U|PR\.?[A-Z0-9]*|WT\.?[A-Z]?|DB\.?[A-Z]?|NT\.?[A-Z]?|RT|IR|SR|NO)$/.test(s) || /\.PR\./.test(s)) return { include: false, type: 'units, preferred, warrants, debt or a USD line' };
@@ -152,6 +154,10 @@ export function researchRowGlobal({ company, venue, symbols, quotes, F, fx, pric
   const usdPx = priced.map(q => q.price * q.usdPerUnit);
   const cap = isNum(F.shares) && usdPx.length ? { lo: F.shares * Math.min(...usdPx), hi: F.shares * Math.max(...usdPx), verified: !!sharesFresh && !splitAfter && priced.length === quotes.length } : { lo: null, hi: null, verified: false };
   if (priced.length && priced.length < quotes.length) open.push('not every share class has a close on the price date');
+  // Provider figures far above the market cap usually mean a share-count, unit or currency mismatch (a depositary line priced
+  // against the parent's share count, say). The cap is then not treated as verified.
+  const big = [F.fcf.hi, F.earnings.value, F.ncav].filter(isNum).map(Math.abs);
+  if (isNum(cap.hi) && cap.hi > 0 && big.some(x => x > 5 * cap.hi)) { cap.verified = false; open.push('provider figures exceed 5× the market cap: possible share-count, unit or currency mismatch'); }
   const rules = ruleStatus({ r1: 'Confirmed', cap, fcf: F.fcf, earnings: F.earnings });
   const screen = [rules.r1, rules.r2, rules.r3, rules.r4].every(x => x === 'Confirmed') ? 'match' : 'fail';
   const cl = classic({ cap, ncav: { lo: F.ncav, hi: F.ncav }, lender: F.lender, unclassified: F.unclassified });
@@ -161,6 +167,8 @@ export function researchRowGlobal({ company, venue, symbols, quotes, F, fx, pric
     fcfReportedUSD: F.fcf.hi ?? null, fcfNormalizedUSD: F.fcfNormalizedUSD, earningsNormalizedUSD: F.earningsNormalizedUSD, ncavLoUSD: F.ncav,
     lender: F.lender, lenderFcfUSD: null, dilution: F.dilution, liquidity: liq, earningsReportedUSD: F.earnings.value, otherNonOperatingUSD: null });
   if (F.lender) interest.flags.unshift('financial company: loans or deposits on the balance sheet');
+  if (isNum(cap.hi) && F.earnings.value > 0 && cap.hi / F.earnings.value < 2) interest.flags.push('reported P/E below 2: check the filing for a one-off gain');
+  if (isNum(cap.hi) && F.fcf.hi > 0 && F.fcf.hi / cap.hi > 1) interest.flags.push('reported FCF above the market cap: check the filing for a one-off inflow');
   const capPoint = cap.verified ? cap.lo : null;
   const list = listFor({ screen, rules, cap, fcfUSD: F.fcf.hi, earningsUSD: F.earnings.value, interest });
   const oneOffItems = [
