@@ -26,9 +26,17 @@ const { spawn } = require('node:child_process');
     await p.screenshot({ path: path.join(out, `${name}.png`) });
     await p.click(mobile ? '#cards .card' : '#tb tr.row');
     const open = await p.evaluate(() => !document.getElementById('dr').hidden && document.querySelectorAll('#dr .rule').length);
-    log.push(`${name}: detail panel rules shown = ${open}`);
-    if (open !== 4) errs.push(`${name}: detail panel did not open with 4 rules`);
+    const nnb = await p.evaluate(() => /NCAV = נכסים שוטפים|NCAV לא רלוונטי|אי אפשר לחשב NCAV/.test(document.getElementById('dr').textContent) && /מה עוד לא אומת/.test(document.getElementById('dr').textContent));
+    log.push(`${name}: detail panel rules shown = ${open}, Net-Net block and unverified list = ${nnb}`);
+    if (open !== 4 || !nnb) errs.push(`${name}: detail panel did not open with 4 rules, the Net-Net block and the unverified list`);
     await p.screenshot({ path: path.join(out, `${name}-detail.png`) });
+    await p.keyboard.press('Escape'); await p.evaluate(() => scrollTo(0, 0));
+    await p.click('#fStatus button[data-v="ver"]');
+    const ver = await p.evaluate(() => { const els = [...document.querySelectorAll(innerWidth < 760 ? '#cards .card' : '#tb tr.row')]; return { n: els.length, allVer: els.every(e => /אומתה מול המקור/.test(e.textContent)) }; });
+    log.push(`${name}: status filter "verified" = ${JSON.stringify(ver)}`);
+    if (!ver.n || !ver.allVer) errs.push(`${name}: status filter did not work`);
+    await p.screenshot({ path: path.join(out, `${name}-verified.png`) });
+    await p.click('#fStatus button[data-v="all"]');
     await p.keyboard.press('Escape'); await p.evaluate(() => scrollTo(0, 0));
     await p.click('#fRegion button[data-v="il"]');
     const il = await p.evaluate(() => [...document.querySelectorAll(innerWidth < 760 ? '#cards .card' : '#tb tr.row')].length);
@@ -62,12 +70,12 @@ async function dashboard(b, root, out, log, errs) {
         overflowX: document.documentElement.scrollWidth > innerWidth + 1, dashScript: !!window.__dashReady }));
       const q = await f.evaluate(() => ({ embed: document.documentElement.classList.contains('embed'), rows: document.querySelectorAll('#tb tr.row').length,
         cards: document.querySelectorAll('#cards .card').length, cov: document.querySelectorAll('#cov .cv').length, partialIL: /כיסוי חלקי, 397 מתוך 530/.test(document.body.textContent),
-        initialSCC: [...document.querySelectorAll('[data-k="TASE|SCC.TA"] .syn')].some(x => /התאמה ראשונית/.test(x.textContent)),
-        initialNSTR: [...document.querySelectorAll('[data-k="TASE|NSTR.TA"] .syn')].some(x => /התאמה ראשונית/.test(x.textContent)) }));
+        initialSCC: [...document.querySelectorAll('[data-k="TASE|SCC.TA"] .syn')].some(x => /עברה סינון ראשוני/.test(x.textContent)),
+        initialNSTR: [...document.querySelectorAll('[data-k="TASE|NSTR.TA"] .bad')].some(x => /לא עברה/.test(x.textContent)) }));
       log.push(`${name} ${w}px: ${JSON.stringify({ ...top, ...q })}`);
       if (top.tab !== 'research' || top.sel !== 'true' || top.portfolioShown) errs.push(`${name}: Research tab did not take over the page`);
       if (!q.embed || !q.rows || q.cov !== 4) errs.push(`${name}: research page did not render inside the tab`);
-      if (!q.partialIL || !q.initialSCC || !q.initialNSTR) errs.push(`${name}: Israel partial coverage or SCC/NSTR initial-match labels missing`);
+      if (!q.partialIL || !q.initialSCC || !q.initialNSTR) errs.push(`${name}: Israel partial coverage or SCC/NSTR status labels missing`);
       if (top.frameH < 600) errs.push(`${name}: research frame did not size to its content`);
       if (top.overflowX) errs.push(`${name}: dashboard scrolls sideways`);
       await p.screenshot({ path: path.join(out, `${name}.png`) });

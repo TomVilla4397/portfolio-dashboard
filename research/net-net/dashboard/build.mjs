@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const [out, newsFile, ...dirs] = process.argv.slice(2);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const news = newsFile && fs.existsSync(newsFile) ? JSON.parse(fs.readFileSync(newsFile, 'utf8')) : {};
+const fmt = d => (d ? d.split('-').reverse().map(x => +x).join('.') : '');
 const M = x => (x == null || !Number.isFinite(+x) ? null : Math.round(x / 1e4) / 100);
 const RC = { Confirmed: 'C', Failed: 'F', Unresolved: 'U' };
 const RG = { canada: 'ca', europe: 'eu', israel: 'il' };
@@ -43,14 +44,29 @@ for (const dir of dirs) {
     const rg = us ? 'us' : RG[r.region] || 'il';
     cov[rg].n++; if (r.list === 'unresolved') cov[rg].u++;
     const classicPos = r.classic?.status === 'Confirmed' && ((r.fcfNormalizedUSD ?? -1) > 0 || (r.earningsNormalizedUSD ?? -1) > 0);
-    const list = r.list === 'confirmed' ? 'confirmed' : r.list === 'interesting' ? 'interesting' : r.list === 'near-miss' ? 'near' : classicPos ? 'classic' : null;
+    const list = r.list === 'confirmed' ? 'confirmed' : r.list === 'interesting' ? 'interesting' : r.list === 'near-miss' ? 'near' : r.classic?.status === 'Confirmed' ? 'classic' : null; void classicPos;
     if (!list) continue;
     const k = `${r.venue}|${r.ticker}`, nw = news[k] || (us ? news[r.ticker] : null) || {};
     const cap = M(r.capLoUSD ?? r.capUSD), fcfN = M(r.fcfNormalizedUSD), peN = r.peNormalized;
     const rules = ['r1', 'r2', 'r3', 'r4'].map(x => RC[r.rules?.[x]] || 'U').join('');
     const fcfT = r.lender && r.lenderFcfUSD != null ? M(r.lenderFcfUSD) : fcfN; // lenders: FCF after loans bought, as in the interesting tier
     const r3N = cap == null || fcfT == null ? 'U' : fcfT > cap ? 'C' : 'F', r4N = peN == null ? (M(r.earningsNormalizedUSD) <= 0 ? 'F' : 'U') : peN > 0 && peN < 10 ? 'C' : 'F';
-    rows.push({ t: r.ticker, n: r.company, ex: r.venue, rg, list, sc: us ? 'SEC' : 'Yahoo',
+    const bs = r.bs || {}, ca = M(bs.assetsCurrent), lb = M(bs.liabilities), ncavHi = M(r.ncavHiUSD ?? r.ncavLoUSD);
+    const ageD = (a, b) => (a && b ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : null);
+    const bsAge = ageD(r.bsDate || r.periodEnd, r.priceDate);
+    const shAge = ageD(r.sharesAsOf, r.priceDate), nnRaw = RC[r.classic?.status] || 'U';
+    // Page-level fix (documented on the page): the Graham screen in lib/research.js does not check dates, while the four rules
+    // require inputs within 200 days. A Net-Net pass on an older balance sheet or share count is shown as unresolved, not as a pass.
+    const nnOld = nnRaw === 'C' && ((bsAge ?? 0) > 200 || (shAge ?? 0) > 200);
+    const nn = nnOld ? 'U' : nnRaw, nnWhy = nnOld ? `מאזן או מספר מניות מלפני יותר מ-200 יום (${fmt(r.bsDate || r.periodEnd)})` : '';
+    const nzFail = list === 'confirmed' && (rules.slice(0, 2) + r3N + r4N) !== 'CCCC';
+    const st = nw.chk === 'fail' ? 'fail' : nzFail && nn !== 'C' ? 'fail' : nw.chk === 'ok' && nw.lvl === 'official' ? 'ver' : 'pass';
+    const stWhy = nw.chk === 'fail' ? 'לא עמדה בבדיקה ידנית' : st === 'fail' ? 'נפלה בחוקים 3–4 על מספרים מנורמלים' : st === 'ver' ? 'הנתונים תואמים לדוח הרשמי' : nw.chk === 'ok' ? 'מחיר ומניות תאמו מקור משני; לא נבדק מול הדוח' : 'עברה סינון ראשוני; לא נבדקה מול הדוח';
+    rows.push({ st, stWhy, lvl: nw.lvl || '', nn, nnRaw, nnWhy, shAge, nnR: cap != null && r.ncavLoUSD > 0 ? +(cap / M(r.ncavLoUSD)).toFixed(2) : null,
+      ca, lb, cl: ca != null && lb != null && ncavHi != null ? +(ca - lb - ncavHi).toFixed(2) : null, ncavHi, ar: M(bs.ar), inv: M(bs.inventory), cashSti: M(bs.cashAndSti ?? ((bs.cash ?? 0) + (bs.sti ?? 0) || null)),
+      bsAge, ocf: M(r.ocfUSD), capex: M(r.capexUSD), lender: !!r.lender, lfcf: M(r.lenderFcfUSD), liqS: r.liquidity?.sessions ?? null,
+      it: (r.interesting?.tests || []).map(x => ({ id: x.id, v: x.value == null ? null : +(+x.value).toFixed(3), p: x.pass })),
+      t: r.ticker, n: r.company, ex: r.venue, rg, list, sc: us ? 'SEC' : 'Yahoo',
       cur: r.currency, px: r.price == null ? null : +(+r.price).toPrecision(6), pd: r.priceDate, fx: r.fxRate == null ? null : +(+r.fxRate).toPrecision(6), fxd: r.fxDate,
       cap, capHi: M(r.capHiUSD), fcf: M(r.fcfReportedUSD), fcfN, wc: M(r.workingCapitalReleaseUSD), e: M(r.earningsReportedUSD), eN: M(r.earningsNormalizedUSD),
       pe: r.pe == null ? null : +(+r.pe).toFixed(2), peN: peN == null ? null : +(+peN).toFixed(2), ncav: M(r.ncavLoUSD), nnwc: M(r.nnwcLoUSD),
@@ -60,8 +76,8 @@ for (const dir of dirs) {
       flags: (r.interesting?.flags || []).map(FL), open: (r.open || []).map(OP), src: (r.sources || []).slice(0, 3), note: nw.note || nw.short || '', he: nw.he || '', hs: nw.src || '', chk: nw.chk || '' });
   }
 }
-const ORDER = { confirmed: 0, interesting: 1, near: 2, classic: 3 };
-rows.sort((a, b) => ORDER[a.list] - ORDER[b.list] || (b.fcfN ?? -1e9) / (b.cap || 1) - (a.fcfN ?? -1e9) / (a.cap || 1));
+const ORDER = { confirmed: 0, interesting: 1, near: 2, classic: 3 }, SO = { ver: 0, pass: 1, fail: 2 };
+rows.sort((a, b) => SO[a.st] - SO[b.st] || (a.nn === 'C' ? 0 : 1) - (b.nn === 'C' ? 0 : 1) || ORDER[a.list] - ORDER[b.list] || (b.fcfN ?? -1e9) / (b.cap || 1) - (a.fcfN ?? -1e9) / (a.cap || 1));
 const DATA = { priceDate, fxDate, built: new Date().toISOString().slice(0, 10), rows, cov };
 const tpl = fs.readFileSync(path.join(here, 'template.html'), 'utf8');
 fs.writeFileSync(out, tpl);

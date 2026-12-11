@@ -91,20 +91,31 @@ details.srcs summary{cursor:pointer;color:var(--ink);font-weight:500;min-height:
 html.embed body{background:transparent}html.embed #app{padding:0 0 12px;max-width:none}html.embed .top h1{font-size:17px}html.embed .drawer{position:relative;top:auto;max-height:none}
 @media (max-width:760px){html.embed .drawer{position:static;max-height:none;box-shadow:none;border-radius:12px}html.embed .wrap.open>aside{order:-1}}
 .small{font-size:12px}
+.filters select{font:inherit;font-size:14px;min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 8px}
+.top{align-items:baseline}.top .meta{margin-top:0}
+.why{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.nn.C{color:var(--ok);background:none}.nn.F{color:var(--mut);background:none}.nn.U{color:var(--warn);background:none}
+.vd b.C{color:var(--ok);background:none}.vd b.F{color:var(--bad);background:none}.vd b.U{color:var(--warn);background:none}
+.chip.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.warn{color:var(--warn)}
+.dtw{overflow-x:auto}.dt{font-size:12px}.dt td{padding:5px 6px;border-bottom:1px solid var(--line)}
+#method>summary{font-size:15px}#method .cov{margin-top:6px}
+.card.sel{border-color:var(--acc)}
+@media (max-width:760px){.card .l2{grid-template-columns:repeat(4,minmax(0,1fr))}.filters select{flex:1}.top{flex-direction:column;align-items:start;gap:6px}}
 </style>
 </head>
 <body>
 <div id="app">
  <div class="top">
-  <div>
-   <h1>מחקר · Net-Net</h1>
-   <div class="meta" id="meta"></div>
-  </div>
+  <h1>מחקר Net-Net</h1>
+  <div class="meta" id="meta"></div>
  </div>
- <div class="filters" style="margin-top:12px">
-  <div class="seg" role="group" aria-label="רשימה" id="fList"></div>
+ <div class="filters">
+  <div class="seg" role="group" aria-label="סטטוס" id="fStatus"></div>
   <div class="seg" role="group" aria-label="אזור" id="fRegion"></div>
+  <select id="fScr" aria-label="מסנן"></select>
   <input type="search" id="q" placeholder="חיפוש טיקר או שם" aria-label="חיפוש">
+  <span class="dim small" id="count" aria-live="polite"></span>
  </div>
  <div class="wrap" id="wrap">
   <div>
@@ -113,10 +124,31 @@ html.embed body{background:transparent}html.embed #app{padding:0 0 12px;max-widt
   </div>
   <aside class="drawer" id="dr" hidden aria-live="polite"></aside>
  </div>
- <h2 style="margin-top:20px">כיסוי ומקורות</h2>
- <div class="cov" id="cov"></div>
- <details class="srcs"><summary>אילו בורסות נסרקו, ומה לא</summary><div id="venues"></div></details>
- <p class="note">רשימת מחקר בלבד, לא הוראה ולא המלצת קנייה. זמינות בפסגות לא נבדקה. מספרים במיליוני דולר. ירוק = אושר, אדום = נכשל, צהוב = לא הוכרע. בארה״ב הנתונים מדוחות SEC. בקנדה, באירופה ובישראל הם מ-Yahoo, מקור משני שלא הושווה לדוחות עצמם. בתל אביב נבדק ידנית מדגם של 4 חברות מול ביזפורטל: מחיר ומספר מניות תאמו בשלוש, ובנורסטאר לא. דוחות מאיה לא נקראו.</p>
+ <p class="note">רשימת מחקר בלבד, לא הוראה ולא המלצת קנייה. מספרים במיליוני דולר. * ישראל: כיסוי חלקי.</p>
+ <details class="srcs" id="method"><summary>כיסוי ומתודולוגיה</summary>
+  <h3>כיסוי</h3>
+  <div class="cov" id="cov"></div>
+  <details class="srcs"><summary>אילו בורסות נסרקו, ומה לא</summary><div id="venues"></div></details>
+  <h3>שלושת הסטטוסים</h3>
+  <ul class="t small">
+   <li><b>אומתה מול המקור:</b> מחיר, מספר מניות ומאזן נבדקו ידנית מול הדוח הרשמי (SEC), והמספרים תאמו.</li>
+   <li><b>עברה סינון ראשוני:</b> עברה לפחות מסנן אחד על נתונים שנקראו אוטומטית. בארה״ב מדוחות SEC, ובקנדה, באירופה ובישראל מ-Yahoo, מקור משני. נבדקה ידנית רק אם כתוב בפרטים.</li>
+   <li><b>לא עברה:</b> נכשלה בבדיקה ידנית, או שעברה את 4 החוקים רק על המספרים המדווחים ונפלה על המנורמלים, בלי לעבור Net-Net.</li>
+  </ul>
+  <h3>שני מסננים נפרדים</h3>
+  <ul class="t small">
+   <li><b>Net-Net (גרהם):</b> NCAV = נכסים שוטפים − כל ההתחייבויות − מניות בכורה וזכויות מיעוט. עוברת כששווי השוק עד ⅔ מה-NCAV. NNWC מוצג לצד זה: מזומן + 75% לקוחות + 50% מלאי − התחייבויות.</li>
+   <li><b>תזרים ומכפיל (4 החוקים):</b> 1. מניה רגילה. 2. שווי מתחת ל-200 מ׳$. 3. FCF גדול מהשווי. 4. מכפיל רווח בין 0 ל-10. אין בהם מבחן נכסים, ולכן הם לא Net-Net.</li>
+   <li>"מנורמל" מוריד רווח ותזרים חד-פעמיים ושחרור הון חוזר. "מעניינת" עוברת 2 מתוך 3: FCF מנורמל לפחות 20% מהשווי, מכפיל מנורמל עד 12.5, שווי עד NCAV.</li>
+  </ul>
+  <h3>תיקונים שתועדו</h3>
+  <ul class="t small">
+   <li><b>עדכניות ב-Net-Net:</b> מסנן גרהם לא בדק את גיל המאזן ומספר המניות, בעוד 4 החוקים דורשים עד 200 יום (lib/research.js, הפונקציה classic, מול periodMaxAgeDays ב-global/lib.js). כאן 11 מעברים עם נתון ישן יותר מוצגים כלא הוכרעו. דוגמה: DSWL, מאזן מ-31.3.2026. כללי הסורק עצמם לא שונו.</li>
+   <li><b>בנקים וחברות אשראי:</b> ה-FCF שלהם כלל תזרים מהלוואות שנמכרו. כלל 3 המנורמל משתמש ב-FCF אחרי קניית הלוואות. דוגמה: CPSS, FCF מדווח 359 מ׳$ מול ‎−930 מ׳$ אחרי קניית הלוואות. בארה״ב "מעניינות" ירדו מ-16 ל-13 (FGBI, FUSB, LARK).</li>
+  </ul>
+  <h3>מקורות</h3>
+  <p class="small">בארה״ב: דוחות SEC (XBRL). בקנדה, באירופה ובישראל: Yahoo, מקור משני. שערים: ECB. בתל אביב: רשימת מניות חיצונית (6ix.com) ומחירים באגורות שהומרו לשקלים. דוחות מאיה לא נקראו, ולא נעשה שימוש ב-API של הבורסה או בשירות בתשלום. זמינות בפסגות לא נבדקה.</p>
+ </details>
 </div>
 <script src="research-data.js"></script>
 <script src="research.js"></script>
