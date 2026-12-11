@@ -1,6 +1,7 @@
 # Non-U.S. Net-Net research (Canada, Israel, Europe) on GitHub's runners. Triggered when
 # research/net-net/global/request.txt changes on this branch. Line 1: a date (YYYY-MM-DD). Line 2: "probe" or "scan".
-# Only derived results are committed, under research/net-net/runs/<date>/global/ (or runs/probe/ for a probe).
+# A scan runs one job per venue group in parallel. Only derived results are committed, under
+# research/net-net/runs/<date>/global/<group>/ (or runs/probe/ for a probe).
 name: net-net-global
 on:
   push:
@@ -10,45 +11,70 @@ permissions:
   contents: write
 concurrency: net-net-global
 jobs:
-  run:
+  request:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    outputs: { asof: "${{ steps.d.outputs.asof }}", kind: "${{ steps.d.outputs.kind }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - name: Request
-        id: d
+      - id: d
         run: |
           ASOF=$(sed -n 1p research/net-net/global/request.txt | tr -d '[:space:]')
           KIND=$(sed -n 2p research/net-net/global/request.txt | tr -d '[:space:]')
           [[ "$ASOF" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::bad date in request.txt"; exit 1; }
           [[ "$KIND" == probe || "$KIND" == scan ]] || { echo "::error::line 2 must be probe or scan"; exit 1; }
           echo "asof=$ASOF" >> "$GITHUB_OUTPUT"; echo "kind=$KIND" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        with:
-          path: research/net-net/.cache
-          key: net-net-global-${{ steps.d.outputs.asof }}-${{ hashFiles('research/net-net/global/sources.mjs') }}
       - name: Tests
         run: node --test research/net-net/test/*.test.mjs
-      - name: Probe
-        if: steps.d.outputs.kind == 'probe'
-        run: |
-          set -o pipefail
+  probe:
+    needs: request
+    if: needs.request.outputs.kind == 'probe'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
           mkdir -p research/net-net/runs/probe
           node research/net-net/global/probe.mjs research/net-net/runs/probe/probe.json 2>&1 | tail -150
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f research/net-net/runs/probe
+          git commit -m "net-net global probe" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase -q origin claude/net-net-audit && git push && exit 0; sleep $((i*7)); done; exit 1
+  scan:
+    needs: request
+    if: needs.request.outputs.kind == 'scan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [tsx, venture, euronext, nordic-israel]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/cache@v4
+        with:
+          path: research/net-net/.cache/global
+          key: net-net-global-${{ needs.request.outputs.asof }}-${{ matrix.group }}-${{ github.run_id }}
+          restore-keys: net-net-global-${{ needs.request.outputs.asof }}-${{ matrix.group }}-
       - name: Scan
-        if: steps.d.outputs.kind == 'scan'
         run: |
           set -o pipefail
-          OUT=research/net-net/runs/${{ steps.d.outputs.asof }}/global; mkdir -p "$OUT"
-          node research/net-net/global/scan-global.mjs --asof "${{ steps.d.outputs.asof }}" --out "$OUT" 2>&1 | tail -300 | tee "$OUT.log"
-          mv "$OUT.log" "$OUT/scan.log"
-          ls -la "$OUT"
-      - name: Commit results
+          OUT=research/net-net/runs/${{ needs.request.outputs.asof }}/global/${{ matrix.group }}; mkdir -p "$OUT"
+          TASE=research/net-net/global/tase-symbols.txt
+          node research/net-net/global/scan-global.mjs --asof "${{ needs.request.outputs.asof }}" --group ${{ matrix.group }} --out "$OUT" --tase-list "$TASE" 2>&1 | tail -400 > "$OUT.log"; ST=$?
+          mv "$OUT.log" "$OUT/scan.log"; tail -40 "$OUT/scan.log"; ls -la "$OUT"; exit $ST
+      - name: Commit
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f research/net-net/runs
-          git commit -m "net-net global ${{ steps.d.outputs.kind }} ${{ steps.d.outputs.asof }}" || echo "nothing to commit"
-          git pull --rebase -q origin claude/net-net-audit && git push
+          git commit -m "net-net global scan ${{ needs.request.outputs.asof }} ${{ matrix.group }}" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase -q origin claude/net-net-audit && git push && exit 0; sleep $((i*9)); done; exit 1
