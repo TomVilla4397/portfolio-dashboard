@@ -1,0 +1,10 @@
+tsx: 791 issuers with an ordinary-share line; fx 2026-12-10
+tsx: 100/791 (calls 193, 429s 0)
+tsx: 200/791 (calls 374, 429s 0)
+tsx: 300/791 (calls 566, 429s 0)
+tsx: 400/791 (calls 754, 429s 0)
+tsx: 500/791 (calls 943, 429s 0)
+tsx: 600/791 (calls 1134, 429s 0)
+tsx: 700/791 (calls 1314, 429s 0)
+tsx: {"issuers":791,"results":623,"held":43,"confirmed":2,"interesting":8,"classic":1}; calls 1490; 429s 0; stopped false
+  TSX: yes  ordinary 657 match 2 held 9 interesting 8 classic 1
