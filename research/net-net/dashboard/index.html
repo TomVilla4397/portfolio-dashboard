@@ -9,7 +9,7 @@
    IDEA: an analyst's screening sheet with a working-paper drawer per company.
    PICTURE: the comparison table itself, with four rule pips per row.
    COLOUR and TYPE: the dashboard's own DESIGN.md: Linear-dark surfaces, periwinkle accent, status palette; Heebo + Inter tabular numbers.
-   LAYOUT: header, coverage strip, filters, table first; detail drawer beside it on desktop, as a sheet on phones (container queries). */
+   LAYOUT: header, coverage strip, filters, table first; detail drawer beside it on desktop, as a sheet on phones (media query at 760px). */
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f7f9,#08090a);--card:light-dark(#fff,#0f1011);--el:light-dark(#f0f2f5,#161718);--line:light-dark(#e2e5ea,#23252a);
 --ink:light-dark(#0f1011,#fff);--body:light-dark(#2b2f36,#d0d6e0);--mut:light-dark(#646b76,#8a8f98);--acc:light-dark(#4a63d8,#8fa8ff);
@@ -19,7 +19,6 @@
 body{margin:0;background:var(--bg);color:var(--body);font:14px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip}
 .num{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 #app{container-type:inline-size;max-width:1320px;margin:0 auto;padding:20px max(3vw,14px) 40px}
-html.phone body{background:var(--el)}html.phone #app{max-width:390px;background:var(--bg);min-height:100vh;padding-inline:12px}
 h1{font-size:24px;font-weight:600;color:var(--ink);margin:0;line-height:1.2}
 h2{font-size:17px;font-weight:600;color:var(--ink);margin:0 0 8px}
 h3{font-size:14px;font-weight:600;color:var(--ink);margin:16px 0 6px}
@@ -69,18 +68,17 @@ ul.t{margin:4px 0;padding-inline-start:18px}ul.t li{margin:3px 0}
 a{color:var(--acc)}
 .note{font-size:12px;color:var(--mut);margin-top:14px}
 .empty{padding:24px;text-align:center;color:var(--mut)}
-@container (max-width:760px){
+.cards{display:none}
+@media (max-width:760px){
  .wrap.open{grid-template-columns:minmax(0,1fr)}
  .drawer{position:fixed;inset:auto 0 0 0;max-height:82vh;border-radius:12px 12px 0 0;z-index:5;box-shadow:0 -1px 0 var(--line)}
- html.phone .drawer{inset:auto auto 0 auto;width:390px;left:50%;transform:translateX(-50%)}
  .cov{grid-template-columns:repeat(2,minmax(0,1fr))}
  .cards{display:block}.tbl{display:none}
  .hide-s{display:none}
  input[type=search]{width:100%}
- .filters .seg{overflow-x:auto;max-width:100%}
+ .filters .seg{flex-wrap:wrap;max-width:100%}
 }
 
-.cards{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
 .card .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.card .l2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px;font-size:12px}
 .card .l2 small{display:block;color:var(--mut)}
