@@ -85,8 +85,10 @@ async function dashboard(b, root, out, log, errs) {
       await p.screenshot({ path: path.join(out, `${name}.png`) });
       await f.click(mobile ? '#cards .card' : '#tb tr.row');
       const open = await f.evaluate(() => !document.getElementById('dr').hidden && document.querySelectorAll('#dr .rule').length);
-      log.push(`${name}: detail panel rules shown = ${open}`);
+      const drw = await f.evaluate(() => ({ dr: document.getElementById('dr').offsetWidth, w: innerWidth }));
+      log.push(`${name}: detail panel rules shown = ${open}, panel width ${drw.dr} of ${drw.w}`);
       if (open !== 4) errs.push(`${name}: detail panel did not open inside the tab`);
+      if (mobile && drw.dr < drw.w * 0.8) errs.push(`${name}: detail panel is squeezed on the phone`);
       await p.screenshot({ path: path.join(out, `${name}-detail.png`) });
       await p.click('#tab-portfolio');
       const back = await p.evaluate(() => ({ tab: document.body.dataset.tab, researchHidden: document.getElementById('research-panel').hidden, hash: location.hash }));

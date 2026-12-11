@@ -102,7 +102,7 @@ html.embed body{background:transparent}html.embed #app{padding:0 0 12px;max-widt
 #method>summary{font-size:15px}#method .cov{margin-top:6px}
 .card.sel{border-color:var(--acc)}
 td.nm{max-width:230px}td.nm .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wrap.open .ho{display:none}.wrap.open{grid-template-columns:minmax(0,1fr) 400px}
+@media (min-width:761px){.wrap.open .ho{display:none}.wrap.open{grid-template-columns:minmax(0,1fr) 400px}}
 .more{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;min-height:40px;line-height:40px;margin-top:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--acc);font-size:13px}
 .more[hidden]{display:none}.more:focus-visible{outline:2px solid var(--acc)}
 @media (max-width:760px){.filters .seg{display:flex;flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.seg button{white-space:nowrap;flex:none}.card .l2{grid-template-columns:repeat(4,minmax(0,1fr))}.filters select{flex:1}.top{flex-direction:column;align-items:start;gap:6px}}
