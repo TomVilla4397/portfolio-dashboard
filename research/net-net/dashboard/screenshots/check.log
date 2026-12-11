@@ -8,12 +8,12 @@ desktop: status filter "verified" = {"n":2,"allVer":true}
 desktop: Israel filter rows = 17
 dash-phone 390px: {"tab":"research","sel":"true","portfolioShown":false,"frameH":4990,"overflowX":false,"dashScript":true,"embed":true,"rows":17,"cards":17,"cov":4,"partialIL":true,"initialSCC":true,"initialNSTR":true}
 dash-phone: frame fits content {"frameH":4990,"contentH":4990,"more":true}
-dash-phone: detail panel rules shown = 4
+dash-phone: detail panel rules shown = 4, panel width 366 of 366
 dash-phone: switch to portfolio {"tab":"portfolio","researchHidden":true,"hash":""}, back to research true
 dash-phone: research errors 0, other page messages 2 (outside requests are blocked in this check)
 dash-desktop 1280px: {"tab":"research","sel":"true","portfolioShown":false,"frameH":2577,"overflowX":false,"dashScript":true,"embed":true,"rows":17,"cards":17,"cov":4,"partialIL":true,"initialSCC":true,"initialNSTR":true}
 dash-desktop: frame fits content {"frameH":2577,"contentH":2577,"more":true}
-dash-desktop: detail panel rules shown = 4
+dash-desktop: detail panel rules shown = 4, panel width 400 of 1232
 dash-desktop: switch to portfolio {"tab":"portfolio","researchHidden":true,"hash":""}, back to research true
 dash-desktop: research errors 0, other page messages 2 (outside requests are blocked in this check)
 page check passed
