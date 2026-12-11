@@ -14,6 +14,8 @@ export const CONCEPTS = {
   sti: ['us-gaap:ShortTermInvestments', 'us-gaap:MarketableSecuritiesCurrent', 'us-gaap:AvailableForSaleSecuritiesDebtSecuritiesCurrent',
         'us-gaap:TradingSecuritiesCurrent', 'ifrs-full:CurrentFinancialAssetsAtFairValueThroughProfitOrLoss', 'ifrs-full:ShorttermDepositsNotClassifiedAsCashEquivalents'],
   stiHtm: ['us-gaap:HeldToMaturitySecuritiesCurrent'],
+  // Tags without a "Current" suffix. Used in the NNWC lower bound only when they fit inside tagged current assets (see nnwcBounds).
+  stiUnsuffixed: ['us-gaap:AvailableForSaleSecuritiesDebtSecurities', 'us-gaap:MarketableSecurities'],
   ar: ['us-gaap:AccountsReceivableNetCurrent', 'ifrs-full:CurrentTradeReceivables', 'us-gaap:ReceivablesNetCurrent',
        'us-gaap:AccountsNotesAndLoansReceivableNetCurrent', 'ifrs-full:TradeAndOtherCurrentReceivables'],
   arRelated: ['us-gaap:AccountsReceivableRelatedPartiesCurrent', 'us-gaap:DueFromRelatedPartiesCurrent', 'ifrs-full:CurrentReceivablesDueFromRelatedParties'],
@@ -44,6 +46,11 @@ export const CONCEPTS = {
   niCommon: ['us-gaap:NetIncomeLossAvailableToCommonStockholdersBasic'],
   niParent: ['us-gaap:NetIncomeLoss', 'ifrs-full:ProfitLossAttributableToOwnersOfParent'],
   prefDividends: ['us-gaap:PreferredStockDividendsIncomeStatementImpact', 'us-gaap:DividendsPreferredStock'],
+  // Lender cash flows: finance-receivable originations/purchases sit in investing activities, outside OCF − capex.
+  finRecPurchases: ['us-gaap:PaymentsToAcquireFinanceReceivables', 'us-gaap:PaymentsToAcquireLoansReceivable', 'us-gaap:PaymentsToAcquireLoansAndLeasesHeldForInvestment'],
+  finRecCollections: ['us-gaap:ProceedsFromCollectionOfFinanceReceivables', 'us-gaap:ProceedsFromCollectionOfLoansReceivable', 'us-gaap:ProceedsFromSaleAndCollectionOfLoansReceivable'],
+  finRecNet: ['us-gaap:PaymentsForProceedsFromLoansAndLeases', 'us-gaap:PaymentsForProceedsFromLoansReceivable'],
+  sbc: ['us-gaap:ShareBasedCompensation', 'us-gaap:AllocatedShareBasedCompensationExpense'],
   shares: ['dei:EntityCommonStockSharesOutstanding'],
   sharesBs: ['us-gaap:CommonStockSharesOutstanding']
 };
@@ -148,7 +155,7 @@ export function extractFundamentals(cf) {
   const bsDate = bsDates.at(-1);
   const at = (k, opt) => instantAt(cf, CONCEPTS[k], bsDate, opt);
   const items = {};
-  for (const k of ['cash', 'cashInclRestricted', 'restrictedCash', 'cashAndSti', 'sti', 'stiHtm', 'ar', 'arRelated', 'loans', 'inventory',
+  for (const k of ['cash', 'cashInclRestricted', 'restrictedCash', 'cashAndSti', 'sti', 'stiHtm', 'stiUnsuffixed', 'ar', 'arRelated', 'loans', 'inventory',
                    'assetsCurrent', 'assets', 'liabilities', 'lse', 'seParent', 'seTotal', 'nci', 'redeemableNci', 'tempEquity', 'tempEquityLiq',
                    'prefValue', 'prefLiq', 'prefArrears']) items[k] = at(k);
   items.prefShares = at('prefShares', { unitKind: 'shares' });
@@ -202,7 +209,7 @@ export function nnwcBounds(f) {
     flags.push('LIABILITIES_DERIVED');
   }
   comp.liabilities = { value: L, source: Lsrc };
-  if (L == null) return { lo: null, hi: null, components: comp, flags: [...flags, 'LIABILITIES_MISSING'] };
+  if (L == null) return { lo: null, hi: null, ncav: { lo: null, hi: null }, components: comp, flags: [...flags, 'LIABILITIES_MISSING'] };
 
   // Cash (unrestricted only) and short-term investments, never double counted.
   let cashSti = null, cashSrc;
@@ -215,6 +222,14 @@ export function nnwcBounds(f) {
     }
     cashSti = (cash ?? 0) + (v('sti') ?? 0);
     cashSrc = 'cash_plus_single_sti_tag';
+    // Marketable securities tagged without a "Current" suffix (e.g. AvailableForSaleSecuritiesDebtSecurities): counted only when
+    // cash + these + receivables + inventory still fit inside tagged current assets, so a non-current holding cannot slip in.
+    const un = v('stiUnsuffixed');
+    if (v('sti') == null && un != null && un > 0) {
+      const ac = v('assetsCurrent');
+      if (ac != null && cashSti + un + (v('ar') ?? 0) + (v('inventory') ?? 0) <= ac + 1) { cashSti += un; cashSrc = 'cash_plus_unsuffixed_securities_within_current_assets'; flags.push('STI_UNSUFFIXED_TAG_COUNTED_FITS_CURRENT_ASSETS'); }
+      else flags.push('STI_UNSUFFIXED_TAG_NOT_COUNTED_REVIEW');
+    }
     if (cash == null) flags.push('CASH_NOT_TAGGED');
   }
   if (v('stiHtm') != null) flags.push('HELD_TO_MATURITY_SECURITIES_EXCLUDED_REVIEW');
@@ -261,10 +276,12 @@ export function nnwcBounds(f) {
   if (v('assetsCurrent') != null) { hi = v('assetsCurrent') - 0.25 * ar - 0.5 * inv - L - claimsLB; hiSrc = 'current_assets'; }
   else if (v('assets') != null) { hi = v('assets') - L - claimsLB; hiSrc = 'total_assets'; flags.push('CURRENT_ASSETS_NOT_TAGGED_UPPER_BOUND_USES_TOTAL_ASSETS'); }
   comp.upperBoundSource = hiSrc;
+  // NCAV (Graham): current assets − total liabilities − claims senior to common. Needs tagged current assets (no haircuts).
+  const ncav = v('assetsCurrent') != null ? { lo: prefOk ? v('assetsCurrent') - L - claimsUB : null, hi: v('assetsCurrent') - L - claimsLB } : { lo: null, hi: null };
   comp.excludedFromLower = { otherCurrentAssets: v('assetsCurrent') != null ? v('assetsCurrent') - (cashSti + ar + inv) : null };
   // Guard: a lower bound above the upper bound means inconsistent tagging.
-  if (lo != null && hi != null && lo > hi + 1) { flags.push('NNWC_BOUNDS_INCONSISTENT'); return { lo: null, hi: null, components: comp, flags }; }
-  return { lo, hi, components: comp, flags };
+  if (lo != null && hi != null && lo > hi + 1) { flags.push('NNWC_BOUNDS_INCONSISTENT'); return { lo: null, hi: null, ncav, components: comp, flags }; }
+  return { lo, hi, ncav, components: comp, flags };
 }
 
 // FCF bounds (reporting currency): hi = OCF − tagged PP&E capex (0 if untagged), lo = hi − ambiguous capex; lo needs tagged capex.

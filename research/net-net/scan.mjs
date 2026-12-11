@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { VENUES, venueByCode, parseDirectory, classifySecurity, tickerMap, normTicker, secExclusion } from './lib/universe.js';
 import { classify, failsWithoutPrice, entryCeiling, RULES } from './lib/rules.js';
 import { fundamentals, priceInputs, nnwc, oneOffs } from './lib/issuer.js';
+import { nnwcBounds } from './lib/xbrl.js';
+import { ruleStatus, lenderFlag, lenderFcf, normalized, dilution, liquidity, classic, listFor, usdPerQuoteUnit, ASSUMPTIONS } from './lib/research.js';
 import { isNum, nyDate, m } from './lib/util.js';
 import { createSources } from './sources.mjs';
 import { writeOutputs } from './lib/output.js';
@@ -73,7 +75,11 @@ export async function runScan({ src, mode = 'snapshot', asOf, cikMapFile = null,
     if (!F.ok) { c.missingIssuer++; missingIssuers.push({ ...base, category: 'missing issuer', open: F.missing }); continue; }
     const ads = I.types[sym] === 'ads' && !adsRatios[sym];
     const ruleBase = { fcf: F.fcf, earnings: F.earnings, missing: F.missing };
-    rows.push({ base, I, F, sym, providerCap, providerShares, ads, ruleBase, needsPrice: !failsWithoutPrice(ruleBase) });
+    const nb = nnwcBounds(F.f), lend = lenderFlag(subs, F.f);
+    const ncavHiUSD = isNum(nb.ncav?.hi) ? nb.ncav.hi * F.k : null;
+    // The classic screen needs a price too, whenever NCAV is positive and the provider cap does not already rule it out.
+    const classicNeedsPrice = !lend.lender && ncavHiUSD > 0 && !(providerCap > PROVIDER_FAIL_MARGIN * ASSUMPTIONS.classicCapToNcavMax * ncavHiUSD);
+    rows.push({ base, I, F, cf, subs, nb, lend, sym, providerCap, providerShares, ads, ruleBase, needsPrice: !failsWithoutPrice(ruleBase) || classicNeedsPrice });
   }
 
   // ---- 3. Verified prices only where price can decide the outcome ----
@@ -81,6 +87,7 @@ export async function runScan({ src, mode = 'snapshot', asOf, cikMapFile = null,
     if (!r.needsPrice) continue;
     const ch = await src.chart(r.sym, priceDate, { fresh: mode === 'discover' }).catch(e => ({ error: e.message }));
     r.quote = quoteFrom(ch, mode, priceDate);
+    r.chart = ch;
     if (r.quote && r.F.shares) {
       const after = (ch.splits || []).filter(s => { const d = nyDate(s.date); return d > r.F.shares.asOf && d <= r.quote.date; });
       if (after.length) r.quote.splitsAfterShares = after.map(s => `${s.splitRatio || s.numerator + ':' + s.denominator} on ${nyDate(s.date)}`).join(', ');
@@ -88,10 +95,10 @@ export async function runScan({ src, mode = 'snapshot', asOf, cikMapFile = null,
   }
 
   // ---- 4. Classify ----
-  const matches = [], held = [...missingIssuers], entries = [];
+  const matches = [], held = [...missingIssuers], entries = [], results = [];
   for (const r of rows) {
     const c = vc(r.I.venue.id);
-    const usdPerQuote = r.quote ? fx.usdPer(r.quote.currency) : 1;
+    const usdPerQuote = r.quote ? usdPerQuoteUnit(fx, r.quote.currency) : 1;
     const providerCapAtQuote = r.quote && isNum(r.providerShares) && r.quote.currency === 'USD' ? r.providerShares * r.quote.price : null;
     const P = r.needsPrice ? priceInputs(r.F, r.quote, { usdPerQuoteUnit: usdPerQuote, providerCapUSD: providerCapAtQuote, ads: r.ads }) : { cap: { lo: 0, hi: Infinity, verified: false }, missing: [] };
     const res = classify({ ...r.ruleBase, cap: P.cap, missing: [...r.F.missing, ...P.missing] });
@@ -100,6 +107,7 @@ export async function runScan({ src, mode = 'snapshot', asOf, cikMapFile = null,
       if (ce) entries.push({ ...r.base, shares: r.F.shares.value, sharesAsOf: r.F.shares.asOf, fcfUSD: r.F.fcf.lo, earningsUSD: r.F.earnings.value,
         ceilingPrice: ce.price, ceilingCapUSD: ce.capUSD, binding: ce.binding, price: r.quote?.price ?? null, priceTime: r.quote?.timeIso ?? null, status: res.status });
     }
+    results.push(researchRow(r, res, P, usdPerQuote, fx));
     if (res.status === 'fail') { c.fail++; continue; }
     if (res.status === 'held') { c.held++; held.push({ ...r.base, category: res.open.some(o => /price/.test(o)) && !r.quote ? 'missing price' : 'missing or unverified input', open: res.open }); continue; }
     c.match++;
@@ -116,6 +124,7 @@ export async function runScan({ src, mode = 'snapshot', asOf, cikMapFile = null,
         rule3: `FCF ${m(r.F.fcf.lo)} > market cap ${m(cap)} (ratio ${(r.F.fcf.lo / cap).toFixed(2)})`,
         rule4: `P/E = ${m(cap)} / ${m(r.F.earnings.value)} = ${(cap / r.F.earnings.value).toFixed(2)} (0 < P/E < 10)` },
       nnwcSecondPass: nnwc(r.F),
+      research: results.at(-1),
       oneOffs: full ? oneOffs(full, r.F, { cik: r.I.cik, capUSD: cap }) : { items: [], note: 'full companyfacts unavailable' },
       notes: r.F.notes
     });
@@ -126,8 +135,36 @@ export async function runScan({ src, mode = 'snapshot', asOf, cikMapFile = null,
   const meta = { schema: 'net-net-research/1', mode, priceDate, priceBasis: mode === 'snapshot' ? `completed regular-session close ${priceDate}` : `latest regular-session price at ${now.toISOString()}`,
     generatedAt: new Date().toISOString(), rules: RULES, fx: { date: fx.date, source: fx.source },
     sources: { directories: [dirs.nasdaq.url, dirs.other.url], directoryFileCreated: lines[0]?.fileCreated, fundamentals: 'SEC XBRL companyfacts and submissions (data.sec.gov)', prices: 'Yahoo Finance chart endpoint (regular session)', prefilter: `Nasdaq screener API provider caps (fail only above $${RULES.capMaxUSD * PROVIDER_FAIL_MARGIN / 1e6}M)` },
-    counts: { issuers: issuers.size, matches: matches.length, held: held.length, entries: entries.length } };
-  return { meta, matches, held, coverage, entries };
+    assumptions: ASSUMPTIONS,
+    counts: { issuers: issuers.size, matches: matches.length, held: held.length, entries: entries.length, results: results.length } };
+  for (const h of missingIssuers) results.push({ ...h, country: 'US', screen: 'held', list: 'unresolved', rules: { r1: 'Unresolved', r2: 'Unresolved', r3: 'Unresolved', r4: 'Unresolved' },
+    classic: { status: 'Unresolved', why: h.open.join('; ') } });
+  return { meta, matches, held, coverage, entries, results };
+}
+
+// One row per evaluated issuer for the Research tab and results.csv: reported and normalized figures side by side, per-rule
+// status, the classic screen and the list it belongs in. Missing values stay null (never zero).
+function researchRow(r, res, P, usdPerQuote, fx) {
+  const F = r.F, q = r.quote, nn = nnwc(F), norm = normalized(r.cf, F, null);
+  const rules = ruleStatus({ r1: 'Confirmed', cap: P.cap, fcf: F.fcf, earnings: F.earnings });
+  const cap = P.cap.verified ? P.cap.lo : null;
+  const cl = classic({ cap: P.cap, ncav: { lo: nn.ncavLoUSD, hi: nn.ncavHiUSD }, lender: r.lend.lender, unclassified: !isNum(nn.ncavHiUSD) });
+  const lf = r.lend.lender ? lenderFcf(r.cf, F.f, F.k) : null;
+  return {
+    ...r.base, country: 'US', currency: q?.currency ?? null, price: q?.price ?? null, priceDate: q?.date ?? null,
+    capUSD: cap, fxRate: q && q.currency !== 'USD' ? usdPerQuote : null, fxDate: q && q.currency !== 'USD' ? fx.date : null,
+    fcfReportedUSD: norm.fcf.reportedUSD, fcfNormalizedUSD: norm.fcf.normalizedUSD, workingCapitalReleaseUSD: norm.fcf.workingCapitalReleaseUSD,
+    earningsReportedUSD: norm.earnings.reportedUSD, earningsNormalizedUSD: norm.earnings.normalizedUSD,
+    pe: isNum(cap) && F.earnings.value > 0 ? cap / F.earnings.value : null,
+    peNormalized: isNum(cap) && norm.earnings.normalizedUSD > 0 ? cap / norm.earnings.normalizedUSD : null,
+    ncavLoUSD: nn.ncavLoUSD, ncavHiUSD: nn.ncavHiUSD, nnwcLoUSD: nn.loUSD, nnwcHiUSD: nn.hiUSD,
+    lender: r.lend.lender ? r.lend.why : null, lenderFcfUSD: lf?.valueUSD ?? null,
+    dilution: dilution(r.cf)?.change ?? null, liquidity: liquidity(r.chart, usdPerQuote),
+    periodEnd: F.evidence.ocf?.end ?? null, bsDate: F.evidence.bsDate,
+    sources: [...new Set([...(F.evidence.ocf?.parts || []), ...(F.evidence.earnings?.parts || [])].map(p => p.url))],
+    screen: res.status, rules, open: res.open, fails: res.fails, classic: cl,
+    list: listFor({ screen: res.status, rules, cap: P.cap, fcfUSD: F.fcf.lo, earningsUSD: F.earnings.value })
+  };
 }
 
 // Regular-session price from chart data. snapshot: the daily bar for priceDate (completed close); discover: meta.regularMarketPrice.

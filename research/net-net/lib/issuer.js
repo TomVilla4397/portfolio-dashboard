@@ -21,7 +21,8 @@ export function coverShares(cf) {
   const latest = u.filter(f => isNum(f.val) && !f.start).sort((a, b) => (a.filed || '').localeCompare(b.filed || '') || a.end.localeCompare(b.end)).at(-1);
   const same = u.filter(f => f.accn === latest.accn && f.end === latest.end && isNum(f.val));
   const vals = [...new Set(same.map(f => f.val))];
-  return { value: vals.reduce((s, v) => s + v, 0), classes: vals.length, asOf: latest.end, accn: latest.accn, filed: latest.filed, form: latest.form };
+  // companyfacts drops the class dimension, so two classes with the SAME count look like one value. raw > distinct flags that case.
+  return { value: vals.reduce((s, v) => s + v, 0), classes: vals.length, rawFacts: same.length, asOf: latest.end, accn: latest.accn, filed: latest.filed, form: latest.form };
 }
 
 const partLine = (cik, p, k = 1) => `${p.start}..${p.end} ${m(p.val * k)} (${p.form} ${p.accn}, filed ${p.filed}) ${accnUrl(cik, p.accn)}`;
@@ -56,7 +57,8 @@ export function fundamentals(cf, { cik, asOf, usdPerUnit }) {
   const sh = coverShares(cf) || (f.shares ? { value: f.shares.value, classes: 1, asOf: f.shares.asOf, accn: f.shares.accn, filed: f.shares.filed } : null);
   if (!sh) missing.push('cover-page share count');
   else if (days(sh.asOf, asOf) > SHARES_MAX_AGE[f.filerType]) missing.push(`current share count (latest ${sh.asOf})`);
-  if (sh?.classes > 1) notes.push(`share count sums ${sh.classes} classes reported in ${sh.accn}`);
+  if (sh?.classes > 1) notes.push(`share count sums ${sh.classes} classes reported in ${sh.accn}; market cap prices every class at the listed class's price`);
+  if (sh?.rawFacts > sh?.classes) missing.push(`share count: ${sh.rawFacts} cover-page facts but ${sh.classes} distinct values in ${sh.accn} (classes with equal counts would be merged; check the XBRL instance)`);
   const fcf = { lo: isNum(fb.lo) ? fb.lo * kk : null, hi: isNum(fb.hi) ? fb.hi * kk : null, periodOk: fPer.ok && !stale };
   fcf.verified = isNum(fcf.lo) && fcf.lo === fcf.hi && fcf.periodOk;
   const earnings = { value: f.earnings ? f.earnings.value * kk : null, verified: !!f.earnings && ePer.ok && !stale && isNum(kk) };
@@ -101,6 +103,8 @@ export function nnwc(F) {
   const c = b.components || {};
   return {
     loUSD: isNum(b.lo) ? b.lo * k : null, hiUSD: isNum(b.hi) ? b.hi * k : null, bsDate: F.f.bsDate, flags: b.flags,
+    ncavLoUSD: isNum(b.ncav?.lo) ? b.ncav.lo * k : null, ncavHiUSD: isNum(b.ncav?.hi) ? b.ncav.hi * k : null,
+    ncavArithmetic: isNum(b.ncav?.hi) ? `NCAV = current assets ${m(F.f.items.assetsCurrent?.value * k)} − liabilities ${m(c.liabilities?.value * k)} − senior claims (${m(((c.preferred?.lower || 0) + (c.nonControlling?.value || 0)) * k)} to ${m(((c.preferred?.upper || 0) + (c.temporaryEquity?.upper || 0) + (c.nonControlling?.value || 0) + (c.nonControlling?.residualDeducted || 0)) * k)}) = ${m(b.ncav.lo * k)} to ${m(b.ncav.hi * k)}` : 'NCAV not available (current assets not tagged)',
     arithmetic: isNum(b.lo) ? `NNWC lower bound = cash & ST investments ${m(c.cashAndShortTermInvestments?.value * k)} + 75% receivables ${m(c.receivablesAt75?.value * k)} + 50% inventory ${m(c.inventoryAt50?.value * k)} − liabilities ${m(c.liabilities?.value * k)} − senior claims ${m((c.preferred?.upper || 0) * k + (c.temporaryEquity?.upper || 0) * k + (c.nonControlling?.value || 0) * k)} = ${m(b.lo * k)}` : 'NNWC lower bound not available',
     note: c.upperBoundSource === 'total_assets' ? 'unclassified balance sheet: the upper bound uses total assets, so the range is not decision-useful' : null
   };

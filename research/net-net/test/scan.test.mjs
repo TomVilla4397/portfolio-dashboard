@@ -87,7 +87,7 @@ test('security classification excludes funds, ETFs and non-ordinary lines', () =
 test('snapshot scan: matches, fails, held, missing issuers and exclusions land in the right place', async () => {
   const calls = [];
   const res = await snapshot({ calls });
-  assert.deepEqual(res.matches.map(x => x.ticker).sort(), ['PASS', 'SETTL']);
+  assert.deepEqual(res.matches.map(x => x.ticker).sort(), ['LENDR', 'PASS', 'SETTL'], 'the four rules are unchanged: LENDR passes on reported figures and is flagged as a lender');
   const H = t => byTicker(res.held, t);
   assert.equal(H('NOCIK').category, 'missing issuer');
   assert.equal(H('NOXBR').category, 'missing issuer');
@@ -101,7 +101,7 @@ test('snapshot scan: matches, fails, held, missing issuers and exclusions land i
   }
   assert.ok(!calls.includes('chart:LOSS'), 'no price lookup when fundamentals already fail');
   assert.ok(!calls.includes('cf:BIGCO'), 'provider cap far above $200M fails before any SEC request');
-  assert.deepEqual(calls.filter(c => c.startsWith('full:')).sort(), ['full:PASS', 'full:SETTL'], 'NNWC/one-off pass runs only for matches');
+  assert.deepEqual(calls.filter(c => c.startsWith('full:')).sort(), ['full:LENDR', 'full:PASS', 'full:SETTL'], 'NNWC/one-off pass runs only for matches');
 
   const nas = res.coverage.find(c => c.mic === 'XNAS');
   assert.equal(nas.screened, true);
@@ -236,7 +236,7 @@ test('outputs conform to the schema and contain derived results only', async () 
   const res = await snapshot();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-out-'));
   writeOutputs(dir, res);
-  assert.deepEqual(fs.readdirSync(dir).sort(), ['coverage.csv', 'entries.csv', 'held.csv', 'matches.csv', 'matches.json', 'run.json', 'scan.json']);
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['classic.csv', 'coverage.csv', 'entries.csv', 'held.csv', 'matches.csv', 'matches.json', 'results.csv', 'run.json', 'scan.json']);
   const doc = JSON.parse(fs.readFileSync(path.join(dir, 'matches.json'), 'utf8'));
   assert.deepEqual(validate(schema, doc), []);
   for (const h of res.held) assert.deepEqual(validate(schema.$defs.heldRow, h, schema), [], h.ticker);
@@ -254,4 +254,23 @@ test('fixtures self-check: TTM split adds up', () => {
   const f = facts({ ocf: 12, ni: 4, shares: 1 });
   const [fy, ytd, pytd] = f.facts['us-gaap'].NetCashProvidedByUsedInOperatingActivities.units.USD.map(x => x.val);
   assert.equal(fy + ytd - pytd, 12);
+});
+
+test('research rows: classic Net-Net the FCF screen misses, lender flag, Israel coverage', async () => {
+  const res = await snapshot();
+  const n = byTicker(res.results, 'NCAVX');
+  assert.equal(n.screen, 'fail');
+  assert.equal(n.classic.status, 'Confirmed', 'cap 50M ≤ ⅔ × NCAV 180M');
+  assert.equal(n.ncavLoUSD, 180e6);
+  assert.equal(n.rules.r3, 'Failed');
+  const l = byTicker(res.results, 'LENDR');
+  assert.equal(l.screen, 'match');
+  assert.match(l.lender, /SIC 6153/);
+  assert.equal(l.lenderFcfUSD, -600e6);
+  assert.equal(l.classic.status, 'Unresolved');
+  assert.equal(byTicker(res.results, 'PASS').list, 'confirmed');
+  assert.equal(byTicker(res.results, 'NOCIK').list, 'unresolved', 'missing issuers are listed, not dropped');
+  const il = res.coverage.filter(c => c.region === 'Israel');
+  assert.ok(il.length >= 1 && il.every(c => !c.screened && c.reason), 'TASE is listed as not screened, with a reason');
+  assert.ok(byTicker(res.matches, 'LENDR').research.lender, 'the match carries its research row');
 });

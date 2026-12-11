@@ -27,6 +27,13 @@ for (const [id, name] of [
   ['FNSE', 'Nasdaq First North (growth segment)'], ['XWBO', 'Wiener Börse'], ['XWAR', 'GPW Warsaw'], ['XATH', 'Athens Exchange']
 ]) VENUES.push({ id, name, region: 'Europe', adapter: null, reason: EU_REASON });
 
+// Israel (new scope). TASE prices are quoted in agorot (ILA = ILS/100); filings are IFRS on MAYA, mostly in ILS, some in USD.
+// Dual-listed Israeli issuers with a U.S. primary listing are screened through the U.S. adapter and must not be counted twice.
+for (const [id, name] of [['XTAE', 'Tel Aviv Stock Exchange (main list, incl. TA-SME)'], ['XTAE-PREFERRED', 'TASE Preferred-Investors / TASE UP (not public trading)']])
+  VENUES.push({ id, name, region: 'Israel', adapter: null,
+    reason: id === 'XTAE' ? 'not screened: no adapter yet; the TASE securities list and MAYA filings were not reachable from the build environment'
+                          : 'out of scope: not a public regular-session market' });
+
 export const venueByCode = code => VENUES.find(v => v.code === code) || null;
 
 // nasdaqlisted.txt: Symbol|Security Name|Market Category|Test Issue|Financial Status|Round Lot Size|ETF|NextShares

@@ -15,7 +15,7 @@ export function facts({ ocf, capex = 1e6, ni, shares, sharesClasses = null, late
     NetCashProvidedByUsedInOperatingActivities: usd(flow(...split(ocf))),
     NetIncomeLoss: usd(flow(...split(ni))),
     Assets: usd([I(latestEnd, bs.assets ?? 500e6, latestEnd === '2026-09-30' ? Q : K, latestEnd === '2026-09-30' ? '10-Q' : '10-K', latestEnd === '2026-09-30' ? '2026-11-05' : '2026-03-01')]),
-    AssetsCurrent: usd([I(latestEnd, bs.ac ?? 120e6, Q, '10-Q', '2026-11-05')]),
+    ...(bs.ac === null ? {} : { AssetsCurrent: usd([I(latestEnd, bs.ac ?? 120e6, Q, '10-Q', '2026-11-05')]) }),
     CashAndCashEquivalentsAtCarryingValue: usd([I(latestEnd, bs.cash ?? 80e6, Q, '10-Q', '2026-11-05')]),
     AccountsReceivableNetCurrent: usd([I(latestEnd, bs.ar ?? 20e6, Q, '10-Q', '2026-11-05')]),
     InventoryNet: usd([I(latestEnd, bs.inv ?? 10e6, Q, '10-Q', '2026-11-05')]),
@@ -32,7 +32,7 @@ export const ISSUERS = {
   PASS: [9001, 'Q', 'Passco Inc. - Common Stock', 5, 50e6, 5, 5.1, facts({ ocf: 61e6, capex: 1e6, ni: 10e6, shares: 10e6 })],
   PEHI: [9002, 'Q', 'Pricey Earnings Corp. - Common Stock', 5, 50e6, 5, 5, facts({ ocf: 61e6, ni: 4e6, shares: 10e6 })],
   FCFLO: [9003, 'N', 'Thin Cash Co. Common Stock', 5, 50e6, 5, 5, facts({ ocf: 41e6, ni: 10e6, shares: 10e6 })],
-  LOSS: [9004, 'A', 'Lossmaker Corp. Common Stock', 5, 50e6, 5, 5, facts({ ocf: 61e6, ni: -1e6, shares: 10e6 })],
+  LOSS: [9004, 'A', 'Lossmaker Corp. Common Stock', 5, 50e6, 5, 5, facts({ ocf: 61e6, ni: -1e6, shares: 10e6, bs: { liab: 200e6 } })],
   NOCPX: [9005, 'Q', 'No Capex Tag Inc. - Common Stock', 5, 50e6, 5, 5, facts({ ocf: 61e6, ni: 10e6, shares: 10e6, noCapex: true })],
   STALE: [9006, 'Q', 'Late Filer Inc. - Common Stock', 5, 50e6, 5, 5, facts({ ocf: 61e6, ni: 10e6, shares: 10e6, latestEnd: '2025-12-31' })],
   NOCIK: [null, 'Q', 'Unmapped Holdings - Common Stock', 5, 50e6, 5, 5, null],
@@ -45,6 +45,14 @@ export const ISSUERS = {
     LitigationSettlementInterest: { units: { USD: [D('2026-04-01', '2026-06-30', 39.238e6, '0000000001-26-000002', '10-Q', '2026-08-10'),
       D('2026-01-01', '2026-09-30', 39.238e6, '0000000001-26-000003', '10-Q', '2026-11-05')] } } } })],
   ADSX: [9013, 'Q', 'Overseas Co. - American Depositary Shares', 5, 50e6, 5, 5, facts({ ocf: 61e6, ni: 10e6, shares: 10e6 })],
+  // Classic Net-Net that the four-rule screen misses: NCAV 180M vs cap 50M, but FCF 4M and P/E 25.
+  NCAVX: [9015, 'A', 'Cash Box Corp. Common Stock', 5, 50e6, 5, 5, facts({ ocf: 5e6, capex: 1e6, ni: 2e6, shares: 10e6, bs: { ac: 200e6, cash: 150e6, ar: 30e6, inv: 10e6, liab: 20e6, assets: 220e6 } })],
+  // Lender that passes the four rules on reported OCF − capex, while loan purchases (investing) make lender FCF deeply negative.
+  LENDR: [9016, 'A', 'Autoloan Finance Corp. Common Stock', 5, 50e6, 5, 5, facts({ ocf: 301e6, capex: 1e6, ni: 8e6, shares: 10e6,
+    bs: { assets: 4800e6, liab: 4500e6, ac: null }, extra: {
+      PaymentsToAcquireFinanceReceivables: { units: { USD: [D('2025-01-01', '2025-12-31', 2000e6, 'K', '10-K', '2026-03-01'), D('2026-01-01', '2026-09-30', 1500e6, 'Q', '10-Q', '2026-11-05'), D('2025-01-01', '2025-09-30', 1500e6, 'Q', '10-Q', '2026-11-05')] } },
+      ProceedsFromCollectionOfFinanceReceivables: { units: { USD: [D('2025-01-01', '2025-12-31', 1100e6, 'K', '10-K', '2026-03-01'), D('2026-01-01', '2026-09-30', 825e6, 'Q', '10-Q', '2026-11-05'), D('2025-01-01', '2025-09-30', 825e6, 'Q', '10-Q', '2026-11-05')] } } } }),
+    { sic: '6153', name: 'AUTOLOAN FINANCE CORP', entityType: 'operating' }],
   CONFL: [9014, 'Q', 'Conflicted Shares Inc. - Common Stock', 5, 120e6, 5, 5, facts({ ocf: 61e6, ni: 10e6, shares: 10e6 })]
 };
 export const ETF_LINE = 'XETF|Example Index ETF|G|N|N|100|Y|N';

@@ -50,6 +50,25 @@ Fundamentals come from SEC XBRL (`data.sec.gov`).
   - an IFRS/ESEF source for OCF, capex, earnings and the share count;
   - the venue's regular-session hours.
 
+## Research layer (branch `claude/net-net-audit`)
+
+`lib/research.js` adds context next to the four rules. **The four rules and `classify()` are unchanged.** Every threshold is an explicit assumption in `ASSUMPTIONS` (also written to `run.json`).
+
+| Added | What it does |
+|---|---|
+| Per-rule status | `Confirmed` / `Failed` / `Unresolved` for rules 1–4 (`ruleStatus`), mirroring `classify()`. |
+| Classic Graham screen | NCAV = current assets − total liabilities − senior claims. Passes when market cap ≤ ⅔ × NCAV (lower bound). Run on the same < $200M universe, so it shows what the FCF rule misses. Unresolved for lenders and unclassified balance sheets. |
+| NCAV vs NNWC | Reported separately. NNWC keeps its haircuts (cash 100%, receivables 75%, inventory 50%, other current assets 0%). |
+| Reported vs normalized | FCF less one-off cash inflows (settlements, insurance, tax refunds) and less net working-capital release; earnings less tagged pre-tax one-offs. Shown side by side; never used by the rules. |
+| Lenders | SEC SIC 6000–6199, or loans > 50% of assets. Lender FCF = OCF − capex − net investment in finance receivables, when tagged. |
+| Dilution | Change in cover-page shares over about a year. |
+| Liquidity | Median daily traded value over the chart window, with zero-volume sessions counted. |
+| Minor units | `GBp`/`GBX` (pence) and `ILA` (agorot) are converted at 1/100 of the dated major-currency rate. |
+| Lists | `confirmed`, `unresolved`, `near-miss` (fails exactly one of rules 2–4, within cap < $250M, FCF/cap ≥ 0.75 or P/E < 12.5) and `failed`. |
+| Fixes | Marketable securities tagged without a "Current" suffix now count in the NNWC lower bound when they fit inside current assets. Equal-count share classes, which companyfacts can merge, are held. |
+
+New outputs: `results.csv` (one row per evaluated issuer) and `classic.csv` (classic passes). Israel (TASE) has coverage rows; like Europe, it has no adapter yet.
+
 ## Run
 
 Requires Node ≥ 20. There are no dependencies to install.
