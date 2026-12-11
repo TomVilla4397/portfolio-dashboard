@@ -1,0 +1,29 @@
+﻿region,group,venue,mic,screened,reason,lines,nonOrdinary,ordinary,capAbove,excluded,missingIssuer,fail,held,match
+US,US,Nasdaq,XNAS,true,,5604,2215,3389,1594,222,42,1278,231,1
+US,US,NYSE,XNYS,true,,2870,978,1892,1657,56,13,115,28,0
+US,US,NYSE American,XASE,true,,312,74,238,60,2,5,147,23,1
+US,US,NYSE Arca,ARCX,true,,2797,2796,1,0,0,0,1,0,0
+US,US,Cboe BZX,BATS,true,,1712,1711,1,0,0,0,1,0,0
+US,US,IEX,IEXG,true,,3,3,0,0,0,0,0,0,0
+US,US,"NYSE Texas (directory code F, not defined on the Nasdaq Trader definitions page)",XNYS-TX,true,,31,24,7,0,0,0,5,1,0
+US,US,Directory code M (not defined on the Nasdaq Trader definitions page),CODE-M,true,,1,1,0,0,0,0,0,0,0
+US,US,U.S. OTC markets,OTC,false,out of scope: not an exchange listing,,,,,,,,,
+canada,tsx,TSX,XTSE,yes,,3118,2436,645,383,0,34,601,9,1
+canada,venture,TSXV,XTSX,yes,,1461,55,1403,49,0,23,1226,153,1
+canada,venture,CSE,XCNQ,yes,,738,26,712,6,0,16,544,150,2
+europe,euronext,Euronext Paris,XPAR,yes,,757,14,739,231,0,69,450,220,0
+europe,euronext,Oslo Børs,XOSL,yes,,290,1,286,127,0,7,264,14,1
+europe,euronext,Euronext Milan,XMIL,yes,,433,2,428,130,0,30,343,55,0
+europe,euronext,Euronext Amsterdam,XAMS,yes,,123,5,117,73,0,7,102,8,0
+europe,euronext,Euronext Brussels,XBRU,yes,,118,1,117,66,0,5,98,14,0
+europe,euronext,Euronext Dublin,XDUB,yes,,24,0,24,15,0,1,20,3,0
+europe,euronext,Euronext Lisbon,XLIS,yes,,48,0,48,20,0,6,33,9,0
+europe,nordic-israel,Nasdaq Stockholm,XSTO,yes,,412,7,367,236,0,2,363,2,0
+europe,nordic-israel,Nasdaq Helsinki,XHEL,yes,,149,0,143,78,0,1,135,7,0
+europe,nordic-israel,Nasdaq Copenhagen,XCSE,yes,,117,1,111,64,0,1,106,4,0
+europe,nordic-israel,Nasdaq Iceland,XICE,yes,,28,0,28,21,0,1,27,0,0
+europe,nordic-israel,First North Stockholm,SSME,yes,,326,6,317,20,0,3,300,13,1
+europe,nordic-israel,First North Helsinki,FNFI,yes,,50,0,50,0,0,2,47,1,0
+europe,nordic-israel,First North Copenhagen,DSME,yes,,27,0,27,0,0,0,26,1,0
+europe,nordic-israel,First North Iceland,FNIS,yes,,5,0,5,0,0,1,4,0,0
+israel,nordic-israel,TASE,XTAE,no,TASE list not available: tase.co.il refuses automated requests (HTTP 403); no free machine-readable list found,0,0,0,0,0,0,0,0,0
