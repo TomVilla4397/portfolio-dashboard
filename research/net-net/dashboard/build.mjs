@@ -18,7 +18,7 @@ const FL = f => f.replace(/^lender$/, 'מלווה: FCF ו-NCAV לא משמעות
 const OP = o => o.replace(/share count fell by more than half in a year: check for a share consolidation after the share-count date/, 'מספר המניות ירד ביותר מחצי: לבדוק איחוד מניות')
   .replace(/possible share-count, unit or currency mismatch/, 'ייתכן חוסר התאמה במניות, ביחידות או במטבע').replace(/capex not reported.*/, 'השקעות הוניות לא דווחו');
 const rows = [], cov = { us: { v: [], n: 0, u: 0 }, ca: { v: [], n: 0, u: 0 }, eu: { v: [], n: 0, u: 0 }, il: { v: [], n: 0, u: 0 } };
-for (const c of Object.values(cov)) { c.m = 0; c.src = ''; }
+for (const c of Object.values(cov)) { c.m = 0; c.src = ''; c.iss = 0; }
 let priceDate = '', fxDate = '';
 for (const dir of dirs) {
   const sj = JSON.parse(fs.readFileSync(path.join(dir, 'scan.json'), 'utf8'));
@@ -36,6 +36,7 @@ for (const dir of dirs) {
     if (prev >= 0) { if (scr) cov[rg].v.splice(prev, 1); else continue; }
     cov[rg].v.push({ venue: c.venue.replace(/ \(directory code F.*\)$/, ''), scr, ord: c.ordinary ?? null, why: scr ? '' : (c.reason || '') });
   }
+  { if (us) cov.us.iss += sj.counts?.issuers || 0; else for (const c of sj.coverage || []) if (vmap[c.venue] && [true, 'true', 'yes'].includes(c.screened)) cov[vmap[c.venue]].iss += c.ordinary || 0; }
   for (const h of sj.held || []) if (h.category === 'missing issuer') { const rg = us ? 'us' : RG[h.region] || vmap[h.venue]; if (rg) cov[rg].m++; }
   if (sj.universe?.source) cov.il.src = 'רשימת המניות: ספרייה חיצונית (6ix.com), ' + sj.universe.companies + ' חברות, לא הושוותה לרשימה של הבורסה';
   for (const r of sj.results) {
@@ -47,7 +48,8 @@ for (const dir of dirs) {
     const k = `${r.venue}|${r.ticker}`, nw = news[k] || (us ? news[r.ticker] : null) || {};
     const cap = M(r.capLoUSD ?? r.capUSD), fcfN = M(r.fcfNormalizedUSD), peN = r.peNormalized;
     const rules = ['r1', 'r2', 'r3', 'r4'].map(x => RC[r.rules?.[x]] || 'U').join('');
-    const r3N = cap == null || fcfN == null ? 'U' : fcfN > cap ? 'C' : 'F', r4N = peN == null ? (M(r.earningsNormalizedUSD) <= 0 ? 'F' : 'U') : peN > 0 && peN < 10 ? 'C' : 'F';
+    const fcfT = r.lender && r.lenderFcfUSD != null ? M(r.lenderFcfUSD) : fcfN; // lenders: FCF after loans bought, as in the interesting tier
+    const r3N = cap == null || fcfT == null ? 'U' : fcfT > cap ? 'C' : 'F', r4N = peN == null ? (M(r.earningsNormalizedUSD) <= 0 ? 'F' : 'U') : peN > 0 && peN < 10 ? 'C' : 'F';
     rows.push({ t: r.ticker, n: r.company, ex: r.venue, rg, list, sc: us ? 'SEC' : 'Yahoo',
       cur: r.currency, px: r.price == null ? null : +(+r.price).toPrecision(6), pd: r.priceDate, fx: r.fxRate == null ? null : +(+r.fxRate).toPrecision(6), fxd: r.fxDate,
       cap, capHi: M(r.capHiUSD), fcf: M(r.fcfReportedUSD), fcfN, wc: M(r.workingCapitalReleaseUSD), e: M(r.earningsReportedUSD), eN: M(r.earningsNormalizedUSD),
@@ -62,5 +64,6 @@ const ORDER = { confirmed: 0, interesting: 1, near: 2, classic: 3 };
 rows.sort((a, b) => ORDER[a.list] - ORDER[b.list] || (b.fcfN ?? -1e9) / (b.cap || 1) - (a.fcfN ?? -1e9) / (a.cap || 1));
 const DATA = { priceDate, fxDate, built: new Date().toISOString().slice(0, 10), rows, cov };
 const tpl = fs.readFileSync(path.join(here, 'template.html'), 'utf8');
-fs.writeFileSync(out, tpl.replace('/*DATA*/null', JSON.stringify(DATA).replace(/</g, '\\u003c')));
+fs.writeFileSync(out, tpl);
+fs.writeFileSync(path.join(path.dirname(out), 'research-data.js'), '// Built by build.mjs from scan outputs. Public market data only.\nwindow.NETNET_DATA = ' + JSON.stringify(DATA).replace(/</g, '\\u003c') + ';\n');
 console.log(`built ${out}: ${rows.length} rows`, Object.fromEntries(Object.entries(cov).map(([k, v]) => [k, `${v.n} scanned, ${v.u} unresolved, ${v.v.filter(x => x.scr).length}/${v.v.length} venues`])));

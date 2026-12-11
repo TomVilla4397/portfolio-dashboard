@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 const out = process.argv[2], news = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), dirs = process.argv.slice(4);
 function parse(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"'){q=true}else if(c===','){r.push(f);f=""}else if(c==='\n'){r.push(f);rows.push(r);r=[];f=""}else if(c!=='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
-const rows = [], S = {}, runs = [], coverage = [], held = [], universe = [];
+const rows = [], S = {}, runs = [], coverage = [], held = [], universe = [], ISS = { us: 0, canada: 0, europe: 0, israel: 0 }, USC = { issuers: 0, capAbove: 0, excluded: 0 };
 for (const dir of dirs) {
   const [h, ...rs] = parse(fs.readFileSync(`${dir}/results.csv`, 'utf8'));
   const run = JSON.parse(fs.readFileSync(`${dir}/run.json`, 'utf8')); runs.push(run);
@@ -12,6 +12,9 @@ for (const dir of dirs) {
   for (const c of sj.coverage || []) coverage.push({ ...c, scope: us ? 'us' : 'global', group: run.group || 'us' });
   for (const h of sj.held || []) if (h.category === 'missing issuer') held.push({ venue: h.venue, region: us ? 'us' : (sj.coverage || []).find(c => c.venue === h.venue)?.region || '' });
   if (sj.universe) universe.push(sj.universe);
+  if (us) { USC.issuers += sj.counts?.issuers || 0; for (const c of sj.coverage || []) { USC.capAbove += c.capAbove || 0; USC.excluded += c.excluded || 0; } ISS.us += sj.counts?.issuers || 0; }
+  else if (sj.universe) ISS.israel += sj.universe.companies || 0;
+  else for (const c of sj.coverage || []) if (['yes', 'true', true].includes(c.screened) && ISS[c.region] != null) ISS[c.region] += c.ordinary || 0;
   for (const r of rs.filter(r => r.length > 1)) { const o = Object.fromEntries(h.map((k, i) => [k, r[i] ?? ''])); o.region = us ? 'us' : (S[`${o.venue}|${o.ticker}`]?.region || ''); o.key = `${o.venue}|${o.ticker}`; rows.push(o); }
 }
 const LBL = {
@@ -118,9 +121,32 @@ O.push('');
 O.push('**מקורות:** בארה״ב, דוחות XBRL מ-SEC. בקנדה, באירופה ובתל אביב, נתוני הדוחות של Yahoo Finance, שהם מקור משני: הם נגזרים מהדוחות אבל לא נקראו מהדוח עצמו. בכל השווקים, מחירי סגירה מ-Yahoo ושערי מטבע מה-ECB לאותו יום. כל מספר שחסר מסומן "לא ידוע" ולא מאופס.');
 O.push('');
 const cnt = g => ({ m: held.filter(h => h.region === g).length, n: rows.filter(r => r.region === g).length, c: by('confirmed', g).length, i: by('interesting', g).length, u: by('unresolved', g).length, k: rows.filter(r => r.region === g && r.classic === 'Confirmed').length });
-O.push('| אזור | מנפיקים שהוערכו | בלי נתונים כלל (לא כוסו) | מאושרות | מעניינות | לא הוכרעו | גרהם קלאסי |');
-O.push('|---|---|---|---|---|---|---|');
-for (const g of regions) { const c = cnt(g); O.push(`| ${REG[g]} | ${c.n} | ${c.m} | ${c.c} | ${c.i} | ${c.u} | ${c.k} |`); }
+O.push('| אזור | מנפיקים ברשימה | הוערכו (מתחת לתקרה) | בלי נתונים כלל (לא כוסו) | עוברות 4 חוקים (מדווח) | מעניינות | לא הוכרעו | גרהם קלאסי |');
+O.push('|---|---|---|---|---|---|---|---|');
+for (const g of regions) { const c = cnt(g); O.push(`| ${REG[g]}${g === 'israel' ? ' (כיסוי חלקי)' : ''} | ${ISS[g]} | ${c.n} | ${c.m} | ${c.c} | ${c.i} | ${c.u} | ${c.k} |`); }
+O.push('');
+O.push(`"הוערכו" הם המנפיקים שנשארו אחרי שהוצאו מנפיקים ששוויים מעל התקרה וקרנות או חברות צ׳ק ריק. בתל אביב רשימת המניות חלקית: ${ISS.israel} חברות מספרייה חיצונית (6ix.com), שלא הושוותה לרשימה של הבורסה, ומהן ${cnt('israel').n} הוערכו.`);
+O.push('');
+O.push('## למה הספירה בארה״ב שונה בין הדוחות');
+O.push('');
+O.push(`- **${USC.issuers.toLocaleString('en-US')} מנפיקים** ברשימת הניירות של ארה״ב.`);
+O.push(`- **${USC.capAbove.toLocaleString('en-US')}** לא הוערכו, כי שווי השוק שלהם לפי Yahoo מעל 250 מ׳$ (התקרה של 200 מ׳$ עם מרווח של 25%).`);
+O.push(`- **${USC.excluded}** הוצאו לפי הרישום ב-SEC: חברות צ׳ק ריק, קרנות השקעה וקרנות נאמנות.`);
+O.push(`- **${cnt('us').n.toLocaleString('en-US')} הוערכו**, כולל ${cnt('us').m} בלי דוחות XBRL ב-SEC, שנכנסו ל"לא הוכרעו". זה המספר בטבלה למעלה.`);
+O.push('- המספר 1,892 מופיע גם כמספר המניות הרגילות ב-NYSE בטבלת הבורסות. זה צירוף מקרים: שם הוא סופר שורות מסחר ב-NYSE, לא מנפיקים שהוערכו.');
+O.push('- בדוח הראשון היו בארה״ב 16 מעניינות. בשלושה בנקים (FGBI, FUSB, LARK) הקטנת תיק ההלוואות נספרה כ-FCF. אחרי התיקון נשארו 13, וזה המספר מאז.');
+O.push('');
+const fcfT = x => (x.lender && x.lenderFcfUSD != null ? x.lenderFcfUSD : x.fcfNormalizedUSD);
+const passN = r => { const x = S[r.key] || {}, cap = x.capLoUSD ?? x.capUSD, f = fcfT(x), pe = x.peNormalized; return cap != null && f != null && f > cap && pe != null && pe > 0 && pe < 10; };
+const nPass = conf.filter(passN), hand = r => news[r.key]?.chk || '', kept = nPass.filter(r => hand(r) !== 'fail');
+O.push('## מה סופרת "עוברות 4 חוקים"');
+O.push('');
+O.push(`${conf.length} מניות עוברות את ארבעת החוקים על המספרים המדווחים, וכל נתון בהן מ-200 הימים האחרונים לכל היותר. זה מסנן ולא אישור של המניה: הנתונים לא נבדקו מול הדוח עצמו, חוץ מהבדיקה הידנית למטה.`);
+O.push('');
+O.push(`- **על מספרים מנורמלים** (FCF בלי שחרור הון חוזר וחד-פעמיים, ואצל מלווים FCF אחרי קניית הלוואות) עוברות ${nPass.length}: ${nPass.map(r => r.ticker).join(', ')}. ${conf.filter(r => !passN(r)).map(r => r.ticker).join(', ')} לא עוברות.`);
+O.push(`- **בדיקה ידנית מול Bizportal:** NSTR לא עמדה בה. מספר המניות שנגזר משווי השוק (כ-107 מיליון) לא תואם ל-Yahoo (62.4 מיליון), וב-4 הרבעונים האחרונים יש הפסד לבעלי המניות. SCC תואמת במחיר ובמספר המניות, אבל הרווח וה-FCF שלה חד-פעמיים, מהסדר החוב.`);
+O.push('- **SCC ו-NSTR הן התאמות ראשוניות שלא אושרו.**');
+O.push(`- **נשארות ${kept.length}:** ${kept.map(r => { const x = S[r.key] || {}; return `${r.ticker} (שווי ${m(r.cap_usd_m)} מ׳$, מחזור יומי חציוני ${x.liquidity?.medianDailyUSD == null ? NA : Math.round(x.liquidity.medianDailyUSD).toLocaleString('en-US') + '$'})`; }).join(', ')}.`);
 O.push('');
 O.push('## אילו בורסות נסרקו');
 O.push('');
@@ -144,18 +170,18 @@ O.push('3. **NCAV:** שווי השוק לא גבוה מה-NCAV (נכסים שו�
 O.push('');
 O.push('מניה עם נתון חסר או ישן שעדיין יכולה לעבור מסומנת "לא הוכרע" ולא נכנסת לרשימה. דגלים לא מוציאים מהרשימה אבל מסמנים סיכון: דילול מעל 10%, מחזור יומי חציוני מתחת ל-50 אלף דולר, חד-פעמיים מעל 25% מה-FCF, NCAV שלילי.');
 O.push('');
-O.push('## סיכום: מאושרות ומעניינות');
+O.push('## סיכום: עוברות 4 חוקים ומעניינות');
 O.push('');
 O.push('| מניה | אזור | רשימה | מחיר | שווי (מ׳$) | תשואת FCF מנורמלת | מכפיל מנורמל | שווי/NCAV | דגל עיקרי |');
 O.push('|---|---|---|---|---|---|---|---|---|');
-for (const r of [...conf, ...intr]) { const c = lo(r.cap_usd_m), n = lo(r.ncav_usd_m), y = yld(r); O.push(`| ${r.ticker} | ${REG[r.region]} | ${r.list === 'confirmed' ? 'מאושרת' : 'מעניינת'} | ${px(r)} | ${m(r.cap_usd_m)} | ${y == null ? NA : (y * 100).toFixed(0) + '%' + (tests(r.interesting_tests).find(t => t.k === 'fcfYield')?.res === '?' ? ' (לא מאומת)' : '')} | ${v(r.pe_normalized)} | ${n > 0 ? ratio(c, n) : n == null ? NA : 'שלילי'} | ${FL(r.interesting_flags)[0] || 'אין'} |`); }
+for (const r of [...conf, ...intr]) { const c = lo(r.cap_usd_m), n = lo(r.ncav_usd_m), y = yld(r); O.push(`| ${r.ticker} | ${REG[r.region]} | ${r.list === 'confirmed' ? (r.region === 'israel' ? 'התאמה ראשונית, לא אושרה' : 'עוברת 4 חוקים') : 'מעניינת'} | ${px(r)} | ${m(r.cap_usd_m)} | ${y == null ? NA : (y * 100).toFixed(0) + '%' + (tests(r.interesting_tests).find(t => t.k === 'fcfYield')?.res === '?' ? ' (לא מאומת)' : '')} | ${v(r.pe_normalized)} | ${n > 0 ? ratio(c, n) : n == null ? NA : 'שלילי'} | ${FL(r.interesting_flags)[0] || 'אין'} |`); }
 O.push('');
 for (const g of regions) {
   const C = by('confirmed', g), I = by('interesting', g).sort((a, b) => (yld(b) ?? -9) - (yld(a) ?? -9));
   if (!C.length && !I.length) continue;
-  O.push(`## ${REG[g]}: מאושרות ומעניינות, מפורט`);
+  O.push(`## ${REG[g]}: עוברות 4 חוקים ומעניינות, מפורט`);
   O.push('');
-  if (C.length) { O.push(`### מאושרות בכל ארבעת החוקים (${C.length})`); O.push(''); for (const r of C) O.push(card(r).replace(/^### /, '#### ')); }
+  if (C.length) { O.push(`### ${g === 'israel' ? 'התאמות ראשוניות שלא אושרו: עוברות 4 חוקים על נתוני Yahoo' : 'עוברות את ארבעת החוקים על המספרים המדווחים'} (${C.length})`); O.push(''); for (const r of C) O.push(card(r).replace(/^### /, '#### ')); }
   if (I.length) { O.push(`### מעניינות (${I.length})`); O.push(''); for (const r of I) O.push(card(r).replace(/^### /, '#### ')); }
 }
 O.push('## גרהם קלאסי: שווי שוק עד ⅔ מה-NCAV');

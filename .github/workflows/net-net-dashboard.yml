@@ -1,11 +1,11 @@
 # Builds the standalone Hebrew Net-Net research page from committed scan outputs (public data only, no holdings),
-# checks it loads at phone and desktop widths in headless Chromium, and commits the page and screenshots.
+# checks it loads at phone and desktop widths in headless Chromium, alone and inside the dashboard's Research tab, and commits the page and screenshots.
 # Output paths are not in the trigger list, so the commit does not re-run this workflow.
 name: net-net-dashboard
 on:
   push:
     branches: [claude/net-net-audit]
-    paths: [research/net-net/dashboard/template.html, research/net-net/dashboard/build.mjs, research/net-net/dashboard/check.cjs, research/net-net/dashboard/request.txt, research/net-net/report/news.json, .github/workflows/net-net-dashboard.yml]
+    paths: [research/net-net/dashboard/template.html, research/net-net/dashboard/research.js, dashboard.html, dashboard.css, research-tab.js, research/net-net/dashboard/build.mjs, research/net-net/dashboard/check.cjs, research/net-net/dashboard/request.txt, research/net-net/report/news.json, .github/workflows/net-net-dashboard.yml]
 permissions:
   contents: write
 concurrency: net-net-dashboard
@@ -26,16 +26,16 @@ jobs:
             $R $R/global/tsx $R/global/venture $R/global/euronext $R/global/nordic-israel $R/tase
       - name: Install headless Chromium
         run: npm i --prefix /tmp/pw playwright@1 --no-save --silent && /tmp/pw/node_modules/.bin/playwright install --with-deps chromium
-      - name: Check page loads (phone 390px, desktop 1280px)
+      - name: Check page and dashboard Research tab (phone 390px, desktop 1280px)
         run: |
           set -o pipefail
           mkdir -p research/net-net/dashboard/screenshots
-          PW=/tmp/pw/node_modules/playwright node research/net-net/dashboard/check.cjs research/net-net/dashboard/index.html research/net-net/dashboard/screenshots 2>&1 | tee research/net-net/dashboard/screenshots/check.log
+          PW=/tmp/pw/node_modules/playwright node research/net-net/dashboard/check.cjs research/net-net/dashboard/index.html research/net-net/dashboard/screenshots . 2>&1 | tee research/net-net/dashboard/screenshots/check.log
       - name: Commit
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f research/net-net/dashboard/index.html research/net-net/dashboard/screenshots
+          git add -f research/net-net/dashboard/index.html research/net-net/dashboard/research-data.js research/net-net/dashboard/screenshots
           git commit -m "net-net research page build" || exit 0
           for i in 1 2 3 4 5 6; do git pull --rebase -X theirs -q origin claude/net-net-audit && git push && exit 0; git rebase --abort 2>/dev/null; sleep $((i*9)); done; exit 1
