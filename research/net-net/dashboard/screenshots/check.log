@@ -1,0 +1,38 @@
+page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#cards .card')
+    - locator resolved to 125 elements. Proceeding with the first one: <div class="card" tabindex="0" data-k="TASE|NSTR.TA">…</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+    at /home/runner/work/portfolio-dashboard/portfolio-dashboard/research/net-net/dashboard/check.cjs:24:13 {
+  log: [
+    "  - waiting for locator('#cards .card')",
+    '    - locator resolved to 125 elements. Proceeding with the first one: <div class="card" tabindex="0" data-k="TASE|NSTR.TA">…</div>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    58 × waiting for element to be visible, enabled and stable',
+    '       - element is not visible',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
