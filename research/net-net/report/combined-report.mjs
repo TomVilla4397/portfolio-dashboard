@@ -2,14 +2,16 @@
 import fs from 'node:fs';
 const out = process.argv[2], news = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), dirs = process.argv.slice(4);
 function parse(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"'){q=true}else if(c===','){r.push(f);f=""}else if(c==='\n'){r.push(f);rows.push(r);r=[];f=""}else if(c!=='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
-const rows = [], S = {}, runs = [], coverage = [];
+const rows = [], S = {}, runs = [], coverage = [], held = [], universe = [];
 for (const dir of dirs) {
   const [h, ...rs] = parse(fs.readFileSync(`${dir}/results.csv`, 'utf8'));
   const run = JSON.parse(fs.readFileSync(`${dir}/run.json`, 'utf8')); runs.push(run);
   const sj = JSON.parse(fs.readFileSync(`${dir}/scan.json`, 'utf8'));
-  const us = run.scope !== 'non-US';
+  const us = !/non-US|Israel/.test(run.scope || sj.scope || '');
   for (const x of sj.results) S[`${x.venue}|${x.ticker}`] = x;
   for (const c of sj.coverage || []) coverage.push({ ...c, scope: us ? 'us' : 'global', group: run.group || 'us' });
+  for (const h of sj.held || []) if (h.category === 'missing issuer') held.push({ venue: h.venue, region: us ? 'us' : (sj.coverage || []).find(c => c.venue === h.venue)?.region || '' });
+  if (sj.universe) universe.push(sj.universe);
   for (const r of rs.filter(r => r.length > 1)) { const o = Object.fromEntries(h.map((k, i) => [k, r[i] ?? ''])); o.region = us ? 'us' : (S[`${o.venue}|${o.ticker}`]?.region || ''); o.key = `${o.venue}|${o.ticker}`; rows.push(o); }
 }
 const LBL = {
@@ -113,20 +115,22 @@ O.push(`# דוח Net-Net במספרים: ארה״ב, קנדה, אירופה וי
 O.push('');
 O.push('זו רשימת מחקר בלבד, לא הוראה ולא המלצת קנייה. לא נבדקה זמינות של אף מניה בפסגות.');
 O.push('');
-O.push('**מקורות:** בארה״ב, דוחות XBRL מ-SEC. בקנדה ובאירופה, נתוני הדוחות של Yahoo Finance, שהם מקור משני: הם נגזרים מהדוחות אבל לא נקראו מהדוח עצמו. בכל השווקים, מחירי סגירה מ-Yahoo ושערי מטבע מה-ECB לאותו יום. כל מספר שחסר מסומן "לא ידוע" ולא מאופס.');
+O.push('**מקורות:** בארה״ב, דוחות XBRL מ-SEC. בקנדה, באירופה ובתל אביב, נתוני הדוחות של Yahoo Finance, שהם מקור משני: הם נגזרים מהדוחות אבל לא נקראו מהדוח עצמו. בכל השווקים, מחירי סגירה מ-Yahoo ושערי מטבע מה-ECB לאותו יום. כל מספר שחסר מסומן "לא ידוע" ולא מאופס.');
 O.push('');
-const cnt = g => ({ n: rows.filter(r => r.region === g).length, c: by('confirmed', g).length, i: by('interesting', g).length, u: by('unresolved', g).length, k: rows.filter(r => r.region === g && r.classic === 'Confirmed').length });
-O.push('| אזור | מנפיקים שהוערכו | מאושרות | מעניינות | לא הוכרעו | גרהם קלאסי |');
-O.push('|---|---|---|---|---|---|');
-for (const g of regions) { const c = cnt(g); O.push(`| ${REG[g]} | ${c.n} | ${c.c} | ${c.i} | ${c.u} | ${c.k} |`); }
+const cnt = g => ({ m: held.filter(h => h.region === g).length, n: rows.filter(r => r.region === g).length, c: by('confirmed', g).length, i: by('interesting', g).length, u: by('unresolved', g).length, k: rows.filter(r => r.region === g && r.classic === 'Confirmed').length });
+O.push('| אזור | מנפיקים שהוערכו | בלי נתונים כלל (לא כוסו) | מאושרות | מעניינות | לא הוכרעו | גרהם קלאסי |');
+O.push('|---|---|---|---|---|---|---|');
+for (const g of regions) { const c = cnt(g); O.push(`| ${REG[g]} | ${c.n} | ${c.m} | ${c.c} | ${c.i} | ${c.u} | ${c.k} |`); }
 O.push('');
 O.push('## אילו בורסות נסרקו');
 O.push('');
 O.push('| בורסה | אזור | נסרקה | מנפיקים עם מניה רגילה | הערה |');
 O.push('|---|---|---|---|---|');
 const RSN = s => (s || '').replace(/TASE list not available: tase\.co\.il refuses automated requests \(HTTP 403\); no free machine-readable list found/, 'אתר הבורסה חוסם בקשות אוטומטיות (403), ואין רשימת ניירות חינמית שאפשר לקרוא. לא עקפתי את החסימה.')
+  .replace(/^universe: third-party directory, (\d+) companies, completeness not verified; prices and fundamentals: Yahoo \(secondary\)$/, 'רשימת המניות מספרייה חיצונית (6ix.com), $1 חברות, ולא הושוותה לרשימה של הבורסה. מחירים ודוחות מ-Yahoo (.TA), מקור משני. מחירים באגורות הומרו לשקלים ב-100.')
   .replace(/(\d+) issuers not fetched: provider rate limit/, '$1 מנפיקים לא נשלפו בגלל הגבלת קצב של Yahoo').replace(/list not reachable/, 'רשימת הניירות לא זמינה').replace(/out of scope: not an exchange listing/, 'מחוץ לתחום: לא רישום בבורסה').replace(/ \(directory code F, not defined on the Nasdaq Trader definitions page\)/, '').replace(/^Directory code M.*$/, '');
-for (const c of coverage.filter(c => c.scope !== 'us' || (c.region === 'US' && !/^Directory code M/.test(c.venue)))) O.push(`| ${c.venue.replace(/ \(directory code F.*\)$/, '')} | ${REG[c.region] || (c.region === 'US' ? 'ארה״ב' : c.region) || ''} | ${['yes','true',true].includes(c.screened) ? 'כן' : 'לא'} | ${c.ordinary ?? ''} | ${RSN(c.reason) || (c.scope === 'us' ? '' : '')} |`);
+const scrd = c => ['yes', 'true', true].includes(c.screened);
+for (const c of coverage.filter(c => (c.scope !== 'us' || (c.region === 'US' && !/^Directory code M/.test(c.venue))) && (scrd(c) || !coverage.some(d => d !== c && d.venue === c.venue && scrd(d))))) O.push(`| ${c.venue.replace(/ \(directory code F.*\)$/, '')} | ${REG[c.region] || (c.region === 'US' ? 'ארה״ב' : c.region) || ''} | ${['yes','true',true].includes(c.screened) ? 'כן' : 'לא'} | ${c.ordinary ?? ''} | ${RSN(c.reason) || (c.scope === 'us' ? '' : '')} |`);
 O.push('');
 O.push('לא נסרקו כלל, כי לא מצאתי להן רשימת ניירות חינמית שאפשר לקרוא אוטומטית: הבורסה של לונדון (כולל AIM), Xetra ופרנקפורט, שוויץ, ספרד, וינה, ורשה, ואתונה. מניות מהשווקים האלה שנסחרות גם בארה״ב נכללות בסריקת ארה״ב.');
 O.push('');
@@ -174,7 +178,9 @@ O.push('');
 O.push('- זמינות בפסגות: לא נבדקה לאף מניה.');
 O.push('- קנדה ואירופה: המספרים מ-Yahoo ולא מהדוח עצמו. לפני כל החלטה צריך לפתוח את הדוח (SEDAR+ בקנדה, אתר החברה או ESEF באירופה) ולוודא תזרים, השקעות הוניות, רווח, מאזן וספירת מניות.');
 O.push('- פריטים חד-פעמיים מחוץ לארה״ב מזוהים רק לפי "פריטים חריגים" ו"פעילות שהופסקה" של Yahoo, וזה גס יותר מהזיהוי בארה״ב.');
-O.push('- ישראל: הבורסה בתל אביב לא נסרקה ישירות. חברות ישראליות שנסחרות גם בארה״ב נכללות בסריקת ארה״ב.');
+O.push('- ישראל: רשימת המניות של תל אביב באה מספרייה חיצונית ולא מהבורסה, ולכן ייתכן שחסרות חברות. ל-' + held.filter(h => h.region === 'israel').length + ' מהחברות ב-Yahoo אין נתוני דוחות, והן לא כוסו. דוחות מאיה לא נקראו, כי האתר נטען רק בדפדפן. חברות ישראליות שנסחרות גם בארה״ב מופיעות גם בסריקת ארה״ב, ולפעמים בשני המקומות.');
+O.push('- ישראל, בדיקה ידנית של מדגם מול ביזפורטל (מקור ציבורי ישראלי, לא אתר הבורסה עצמו, שנטען רק בדפדפן): ב-GLRS, ISI ו-SCC מספר המניות תואם את שווי השוק שם, ולכן ההמרה מאגורות לשקלים נכונה. ב-NSTR מספר המניות של Yahoo (62.4 מיליון) נמוך בהרבה מזה שעולה מביזפורטל (כ-107 מיליון), והרווח שם הוא הפסד. לכן האישור של NSTR לא אמין.');
+O.push('- חברות רשומות כפולות (תל אביב וארה״ב), כמו FRSX ו-CANF: מספר המניות של Yahoo לא נבדק מול יחס ה-ADS, ולכן שווי השוק שלהן בתל אביב לא אומת.');
 O.push('- מחירים בודדים נבדקו מול חדשות בלבד, כמפורט ליד כל מניה.');
 fs.writeFileSync(out, O.join('\n') + '\n');
 console.log('written', out, { conf: conf.length, intr: intr.length, classic: classicAll.length, unres: unres.length });

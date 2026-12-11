@@ -26,4 +26,4 @@ europe,nordic-israel,First North Stockholm,SSME,yes,,326,6,317,20,0,3,300,13,1
 europe,nordic-israel,First North Helsinki,FNFI,yes,,50,0,50,0,0,2,47,1,0
 europe,nordic-israel,First North Copenhagen,DSME,yes,,27,0,27,0,0,0,26,1,0
 europe,nordic-israel,First North Iceland,FNIS,yes,,5,0,5,0,0,1,4,0,0
-israel,nordic-israel,TASE,XTAE,no,TASE list not available: tase.co.il refuses automated requests (HTTP 403); no free machine-readable list found,0,0,0,0,0,0,0,0,0
+israel,tase,TASE,XTAE,yes,"universe: third-party directory, 530 companies, completeness not verified; prices and fundamentals: Yahoo (secondary)",530,0,530,198,0,133,380,15,2

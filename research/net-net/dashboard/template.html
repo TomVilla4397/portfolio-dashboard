@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מחקר Net-Net</title>
+<style>
+/* VOICE: a research terminal: calm, dense, honest about what is unknown.
+   IDEA: an analyst's screening sheet with a working-paper drawer per company.
+   PICTURE: the comparison table itself, with four rule pips per row.
+   COLOUR and TYPE: the dashboard's own DESIGN.md: Linear-dark surfaces, periwinkle accent, status palette; Heebo + Inter tabular numbers.
+   LAYOUT: header, coverage strip, filters, table first; detail drawer beside it on desktop, as a sheet on phones (container queries). */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f9,#08090a);--card:light-dark(#fff,#0f1011);--el:light-dark(#f0f2f5,#161718);--line:light-dark(#e2e5ea,#23252a);
+--ink:light-dark(#0f1011,#fff);--body:light-dark(#2b2f36,#d0d6e0);--mut:light-dark(#646b76,#8a8f98);--acc:light-dark(#4a63d8,#8fa8ff);
+--ok:light-dark(#178a55,#4cc38a);--bad:light-dark(#d23b40,#ff6b70);--warn:light-dark(#a86a00,#f2b84b);--info:light-dark(#1683a0,#5cc8e0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:14px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip}
+.num{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
+#app{container-type:inline-size;max-width:1320px;margin:0 auto;padding:20px max(3vw,14px) 40px}
+html.phone body{background:var(--el)}html.phone #app{max-width:390px;background:var(--bg);min-height:100vh;padding-inline:12px}
+h1{font-size:24px;font-weight:600;color:var(--ink);margin:0;line-height:1.2}
+h2{font-size:17px;font-weight:600;color:var(--ink);margin:0 0 8px}
+h3{font-size:14px;font-weight:600;color:var(--ink);margin:16px 0 6px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);border-radius:4px;padding:2px 8px;font-size:12px;color:var(--mut);background:var(--card)}
+.chip.syn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.cov{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.cv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.cv b{display:block;color:var(--ink);font-weight:600}.cv small{color:var(--mut);font-size:12px;display:block}
+.bar{height:4px;border-radius:2px;background:var(--el);margin:6px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.seg button{all:unset;cursor:pointer;padding:0 12px;min-height:36px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--el);color:var(--ink)}
+.seg button:focus-visible,.row:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+input[type=search]{font:inherit;font-size:16px;min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 10px;width:180px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.wrap.open{grid-template-columns:minmax(0,1fr) 420px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-size:12px;font-weight:500;color:var(--mut);text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th[aria-sort] {color:var(--ink)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:end}
+tr.grp td{background:var(--el);font-size:12px;color:var(--mut);font-weight:500;padding:6px 10px}
+tr.grp b{color:var(--ink);font-weight:600}
+.row{cursor:pointer}.row:hover td,.row.sel td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.tk{font-weight:600;color:var(--ink)}.sub{display:block;font-size:12px;color:var(--mut)}
+.pips{display:inline-flex;gap:3px}.pip{width:18px;height:18px;border-radius:4px;font:600 11px/18px Inter,sans-serif;text-align:center}
+.C{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.F{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.U{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.badge{display:inline-block;border-radius:4px;padding:1px 7px;font-size:12px;font-weight:500;white-space:nowrap}
+.neg{color:var(--bad)}.dim{color:var(--mut)}
+.flag{font-size:12px;color:var(--warn)}
+.drawer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.drawer[hidden]{display:none}
+.dh{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:6px;color:var(--mut);font-size:20px}
+.x:hover{background:var(--el)}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.vd{border:1px solid var(--line);border-radius:6px;padding:8px 10px}.vd small{color:var(--mut);font-size:12px;display:block}
+.rule{border-top:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
+.rule p{margin:2px 0 0;font-size:12px;color:var(--mut)}
+.calc{font-size:12px;background:var(--el);border-radius:6px;padding:8px 10px;margin:4px 0;line-height:1.7}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;font-size:13px}.kv .h{font-size:12px;color:var(--mut)}
+ul.t{margin:4px 0;padding-inline-start:18px}ul.t li{margin:3px 0}
+a{color:var(--acc)}
+.note{font-size:12px;color:var(--mut);margin-top:14px}
+.empty{padding:24px;text-align:center;color:var(--mut)}
+@container (max-width:760px){
+ .wrap.open{grid-template-columns:minmax(0,1fr)}
+ .drawer{position:fixed;inset:auto 0 0 0;max-height:82vh;border-radius:12px 12px 0 0;z-index:5;box-shadow:0 -1px 0 var(--line)}
+ html.phone .drawer{inset:auto auto 0 auto;width:390px;left:50%;transform:translateX(-50%)}
+ .cov{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cards{display:block}.tbl{display:none}
+ .hide-s{display:none}
+ input[type=search]{width:100%}
+ .filters .seg{overflow-x:auto;max-width:100%}
+}
+
+.cards{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.card .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.card .l2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px;font-size:12px}
+.card .l2 small{display:block;color:var(--mut)}
+.ghead{font-size:13px;color:var(--mut);margin:14px 2px 6px}.ghead b{color:var(--ink)}
+.sec{color:var(--warn)}.pri{color:var(--ok)}
+details.srcs{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+details.srcs summary{cursor:pointer;color:var(--ink);font-weight:500;min-height:28px}
+.vtbl{width:100%;font-size:12px}.vtbl td,.vtbl th{padding:5px 6px}
+.chip.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="top">
+  <div>
+   <h1>מחקר · Net-Net</h1>
+   <div class="meta" id="meta"></div>
+  </div>
+ </div>
+ <div class="filters" style="margin-top:12px">
+  <div class="seg" role="group" aria-label="רשימה" id="fList"></div>
+  <div class="seg" role="group" aria-label="אזור" id="fRegion"></div>
+  <input type="search" id="q" placeholder="חיפוש טיקר או שם" aria-label="חיפוש">
+ </div>
+ <div class="wrap" id="wrap">
+  <div>
+   <div class="tbl"><table id="tbl"><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
+   <div class="cards" id="cards"></div>
+  </div>
+  <aside class="drawer" id="dr" hidden aria-live="polite"></aside>
+ </div>
+ <h2 style="margin-top:20px">כיסוי ומקורות</h2>
+ <div class="cov" id="cov"></div>
+ <details class="srcs"><summary>אילו בורסות נסרקו, ומה לא</summary><div id="venues"></div></details>
+ <p class="note">רשימת מחקר בלבד, לא הוראה ולא המלצת קנייה. זמינות בפסגות לא נבדקה. מספרים במיליוני דולר. ירוק = אושר, אדום = נכשל, צהוב = לא הוכרע. בארה״ב הנתונים מדוחות SEC. בקנדה, באירופה ובישראל הם מ-Yahoo, מקור משני שלא הושווה לדוחות עצמם. בתל אביב נבדק ידנית מדגם של 4 חברות מול ביזפורטל: מחיר ומספר מניות תאמו בשלוש, ובנורסטאר לא. דוחות מאיה לא נקראו.</p>
+</div>
+<script>
+{
+const DATA=/*DATA*/null;
+const D=DATA.rows,COV=DATA.cov;
+const L={confirmed:'עוברות את כל ארבעת החוקים',interesting:'מעניינות',near:'כמעט עוברות',classic:'גרהם קלאסי עם FCF או רווח חיובי'};
+const LS={all:'הכול',confirmed:'מאושרות',interesting:'מעניינות',near:'כמעט',classic:'גרהם'};
+const RGN={us:'ארה״ב',ca:'קנדה',eu:'אירופה',il:'ישראל'};
+const ST={C:'אושר',F:'נכשל',U:'לא הוכרע'};
+const CUR={USD:'$',CAD:'C$',EUR:'€',SEK:'SEK ',NOK:'NOK ',DKK:'DKK ',ISK:'ISK ',ILA:'אג׳ ',ILS:'₪',GBp:'פני '};
+const S={list:'all',region:'all',q:'',sort:null,dir:1,sel:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const N=(v,d=1)=>v==null?'<span class="dim">—</span>':`<span class="num${v<0?' neg':''}">${(+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}</span>`;
+const P=v=>v==null?'<span class="dim">—</span>':`<span class="num${v<0?' neg':''}">${Math.round(v*100)}%</span>`;
+const yld=d=>d.fcfN==null||!d.cap?null:d.fcfN/d.cap, cn=d=>d.ncav==null||d.ncav<=0||!d.cap?null:d.cap/d.ncav;
+const pips=s=>`<span class="pips">${[...s].map((c,i)=>`<span class="pip ${c}" title="כלל ${i+1}: ${ST[c]}">${i+1}</span>`).join('')}</span>`;
+const lb=x=>`<span class="badge ${x}">${ST[x]}</span>`;
+const fmtD=s=>s?s.split('-').reverse().map(x=>+x).join('.'):'';
+const chkB=d=>d.chk==='ok'?' <span class="chip pri" title="מחיר ומספר מניות נבדקו ידנית">נבדק ידנית</span>':d.chk==='fail'?' <span class="chip bad" title="לא עמדה בבדיקה ידנית">לא עמדה בבדיקה</span>':'';
+const srcB=d=>(d.sc==='SEC'?'<span class="chip pri" title="דוחות SEC">SEC</span>':'<span class="chip sec" title="מקור משני">Yahoo</span>')+chkB(d);
+$('meta').innerHTML=`<span class="chip">סגירה <span class="num">${fmtD(DATA.priceDate)}</span></span><span class="chip">שער ECB <span class="num">${fmtD(DATA.fxDate)}</span></span>`+
+ Object.entries(COV).map(([k,c])=>`<span class="chip${c.v.some(v=>v.scr)?'':' syn'}">${RGN[k]}: ${c.v.some(v=>v.scr)?`<span class="num">${c.n.toLocaleString('en-US')}</span> נסרקו`:'לא נסרקה'}</span>`).join('');
+$('cov').innerHTML=Object.entries(COV).map(([k,c])=>{const a=c.v.filter(v=>v.scr).length,b=c.v.length;
+ return `<div class="cv"><b>${RGN[k]}</b><div class="bar"><i style="width:${b?100*a/b:0}%"></i></div><small><span class="num">${a}/${b}</span> בורסות נסרקו · <span class="num">${c.n.toLocaleString('en-US')}</span> מנפיקים</small><small><span class="num">${c.u}</span> לא הוכרעו (נתון ישן או חסר) · <span class="num">${c.m}</span> בלי נתונים כלל, לא כוסו</small><small>${k==='us'?'מקור: דוחות SEC':a?'מקור: Yahoo, משני':'לא נסרקה'}</small>${c.src?`<small>${esc(c.src)}</small>`:''}</div>`}).join('');
+$('venues').innerHTML=`<table class="vtbl"><thead><tr><th>בורסה</th><th>אזור</th><th>נסרקה</th><th class="r">מנפיקים</th></tr></thead><tbody>${Object.entries(COV).flatMap(([k,c])=>c.v.map(v=>`<tr><td>${esc(v.venue)}${v.why?`<span class="sub">${esc(v.why)}</span>`:''}</td><td>${RGN[k]}</td><td>${v.scr?'כן':'<span class="neg">לא</span>'}</td><td class="r">${v.ord==null?'':N(v.ord,0)}</td></tr>`)).join('')}</tbody></table>
+<p class="note">לא נסרקו כלל, כי לא נמצאה רשימת ניירות חינמית שאפשר לקרוא: לונדון (כולל AIM), Xetra ופרנקפורט, שוויץ, ספרד, וינה, ורשה ואתונה.</p>`;
+const seg=(el,key,opts)=>{el.innerHTML=opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${S[key]===v}">${t}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;seg(el,key,opts);render()}};
+seg($('fList'),'list',Object.entries(LS).map(([k,v])=>[k,`${v} <span class="num dim">${k==='all'?D.length:D.filter(d=>d.list===k).length}</span>`]));
+seg($('fRegion'),'region',[['all','כל האזורים'],...Object.entries(RGN)]);
+$('q').oninput=e=>{S.q=e.target.value.trim().toLowerCase();render()};
+const COLS=[['t','חברה'],['cap','שווי','r'],['yld','FCF מנורמל / שווי','r'],['peN','P/E מנורמל','r'],['cn','שווי / NCAV','r hide-s'],['liq','מחזור יומי','r hide-s'],['rules','חוקים 1–4']];
+const val=(d,k)=>k==='yld'?yld(d):k==='cn'?cn(d):d[k];
+function filtered(){let r=D.filter(d=>(S.list==='all'||d.list===S.list)&&(S.region==='all'||d.rg===S.region)&&(!S.q||(d.t+' '+d.n).toLowerCase().includes(S.q)));
+ if(S.sort){r=[...r].sort((a,b)=>{const x=val(a,S.sort),y=val(b,S.sort);if(x==null)return 1;if(y==null)return -1;return(x>y?1:x<y?-1:0)*S.dir})}return r}
+function render(){
+ $('hd').innerHTML=COLS.map(([k,t,c=''])=>`<th class="${c}" data-k="${k}" ${S.sort===k?`aria-sort="${S.dir>0?'ascending':'descending'}"`:''}>${t}${S.sort===k?(S.dir>0?' ↑':' ↓'):''}</th>`).join('');
+ const rows=filtered(),keys=Object.keys(L).filter(k=>S.list==='all'||k===S.list);
+ const tr=d=>`<tr class="row${S.sel===d.ex+'|'+d.t?' sel':''}" tabindex="0" data-k="${esc(d.ex+'|'+d.t)}"><td><span class="tk">${esc(d.t)}</span> ${srcB(d)}<span class="sub">${esc(d.n)} · ${esc(d.ex)}</span>${d.flags[0]?`<span class="flag">${esc(d.flags[0])}</span>`:''}</td>
+  <td class="r">${N(d.cap)}</td><td class="r">${P(yld(d))}</td><td class="r">${N(d.peN,1)}</td><td class="r hide-s">${N(cn(d),2)}</td><td class="r hide-s">${d.liq==null?'<span class="dim">—</span>':`<span class="num">$${Math.round(d.liq/1000)}k</span>`}</td><td>${pips(d.rules)}</td></tr>`;
+ const card=d=>`<div class="card" tabindex="0" data-k="${esc(d.ex+'|'+d.t)}"><div class="l1"><span><span class="tk">${esc(d.t)}</span> ${srcB(d)}</span>${pips(d.rules)}</div><div class="sub">${esc(d.n)} · ${esc(d.ex)}</div>
+  <div class="l2"><span><small>שווי</small>${N(d.cap)}</span><span><small>FCF / שווי</small>${P(yld(d))}</span><span><small>P/E מנורמל</small>${N(d.peN,1)}</span></div>${d.flags[0]?`<div class="flag">${esc(d.flags[0])}</div>`:''}</div>`;
+ $('tb').innerHTML=keys.map(k=>{const g=rows.filter(d=>d.list===k);return `<tr class="grp"><td colspan="7"><b>${L[k]}</b> · <span class="num">${g.length}</span></td></tr>`+(g.length?g.map(tr).join(''):`<tr><td colspan="7" class="empty">אין חברות ברשימה הזו</td></tr>`)}).join('');
+ $('cards').innerHTML=keys.map(k=>{const g=rows.filter(d=>d.list===k);return `<div class="ghead"><b>${L[k]}</b> · <span class="num">${g.length}</span></div>`+(g.length?g.map(card).join(''):'<div class="empty">אין חברות ברשימה הזו</div>')}).join('');
+}
+$('hd').onclick=e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;S.dir=S.sort===k?-S.dir:1;S.sort=k;render()};
+const rule=(i,c,title,calc)=>`<div class="rule"><span class="pip ${c}">${i}</span><div><b>${title}</b> · ${ST[c]}${calc?`<div class="calc">${calc}</div>`:''}</div></div>`;
+function open(key){S.sel=key;const d=D.find(x=>x.ex+'|'+x.t===key);if(!d)return;render();const dr=$('dr');dr.hidden=false;$('wrap').classList.add('open');
+ const pxs=d.px==null?'—':`${CUR[d.cur]??d.cur+' '}${d.px}`;
+ const capCalc=d.sh&&d.px!=null&&d.fx!=null?`${(+d.sh).toLocaleString('en-US')} מניות (${fmtD(d.sha)}) × ${esc(pxs)} × ${d.fx} $ ליחידת מחיר = <span class="num">${N(d.cap)}</span> מ׳$${d.cur==='ILA'?'<br>המחיר באגורות: 100 אגורות = שקל אחד, והשער הוא דולר לאגורה.':''}`:'חסר נתון';
+ dr.innerHTML=`<div class="dh"><div><h2>${esc(d.t)} ${srcB(d)}</h2><div class="dim">${esc(d.n)} · ${esc(d.ex)} · ${RGN[d.rg]}</div></div><button class="x" id="cls" aria-label="סגירה">×</button></div>
+ <div class="verdict"><div class="vd"><small>המסך שלנו, מדווח</small>${pips(d.rules)}</div><div class="vd"><small>אותו מסך, מנורמל</small>${pips(d.rulesN)}</div><div class="vd"><small>גרהם קלאסי</small>${lb(d.classic)}<small>${esc(d.cw)}</small></div><div class="vd"><small>דילול בשנה</small>${d.dil==null?'<span class="dim">—</span>':`<span class="num">${d.dil}%</span>`}</div></div>
+ <h3>החשבון</h3>
+ ${rule(1,d.rules[0],'מניה רגילה','')}${rule(2,d.rules[1],'שווי שוק מתחת ל-200 מ׳$',capCalc)}
+ ${rule(3,d.rules[2],'FCF גדול משווי השוק',`מדווח ${N(d.fcf)} · מנורמל ${N(d.fcfN)} · שחרור הון חוזר ${N(d.wc)}`)}${rule(4,d.rules[3],'מכפיל רווח בין 0 ל-10',`מדווח ${N(d.pe,2)} · מנורמל ${N(d.peN,2)} · רווח ${N(d.e)} / מנורמל ${N(d.eN)}`)}
+ <h3>מאזן</h3><div class="kv"><span>מזומן והשקעות קצרות</span><span></span>${N(d.cash)}<span>חוב</span><span></span>${N(d.debt)}<span>סך התחייבויות</span><span></span>${N(d.liab)}<span>NCAV</span><span></span>${N(d.ncav)}<span>NNWC</span><span></span>${N(d.nnwc)}</div>
+ <div class="note">תקופה: ${esc(d.per)} · מאזן ${fmtD(d.bsd)} · מחיר ${fmtD(d.pd)} · שער ${fmtD(d.fxd)}</div>
+ ${d.flags.length?`<h3>דגלים</h3><ul class="t">${d.flags.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${d.note?`<h3>שורה תחתונה</h3><p>${esc(d.note)}</p>`:''}
+ ${d.he?`<h3>בדיקה חיצונית</h3><p>${esc(d.he)}${d.hs?` <a href="${esc(d.hs)}" target="_blank" rel="noopener">מקור</a>`:''}</p>`:''}
+ <h3>מקור הנתונים</h3><ul class="t">${d.src.map(u=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${d.sc==='SEC'?'דוח SEC':'Yahoo Finance'}</a></li>`).join('')}</ul>
+ <h3>לא אומת</h3><ul class="t">${d.sc==='SEC'?'':'<li>המספרים מ-Yahoo ולא מהדוח עצמו</li>'}${d.open.map(x=>`<li>${esc(x)}</li>`).join('')}<li>זמינות בפסגות</li></ul>`;
+ $('cls').onclick=close;}
+function close(){S.sel=null;$('dr').hidden=true;$('wrap').classList.remove('open');render()}
+for(const id of ['tb','cards']){$(id).onclick=e=>{const r=e.target.closest('[data-k]');if(r)open(r.dataset.k)};
+ $(id).onkeydown=e=>{const r=e.target.closest('[data-k]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(r.dataset.k)}}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sel)close()});
+render();
+const h=location.hash.slice(1);if(h)open(decodeURIComponent(h));
+}
+</script>
+</body>
+</html>
