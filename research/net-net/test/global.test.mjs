@@ -99,3 +99,11 @@ test('depositary receipts are not ordinary shares; provider figures far above th
   assert.equal(r.list, 'unresolved');
   assert.ok(r.open.some(x => /5× the market cap/.test(x)));
 });
+
+test('voting-rights certificates are not ordinary shares; a large leveraged balance sheet is not a mismatch', () => {
+  assert.equal(classifyInstrument({ symbol: 'CBR', name: 'ROBERTET CDV 87' }).include, false);
+  const F = { ...fundamentalsFromTs(ts(), { priceDate: '2026-12-10', fx }) }; F.ncav = -500e6;
+  const q = { price: 4, date: '2026-12-10', currency: 'CAD', usdPerUnit: 0.72 };
+  const r = researchRowGlobal({ company: 'Levered', venue: 'TSX', symbols: ['LV.TO'], quotes: [q], F, fx, priceDate: '2026-12-10' });
+  assert.equal(r.rules.r2, 'Confirmed');
+});

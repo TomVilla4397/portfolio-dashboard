@@ -54,7 +54,7 @@ export async function runGlobal({ src, asOf, group, taseList = null, log = () =>
         if (!ch || ch.error || !ch.meta) { quotes.push(null); continue; }
         if (ch.meta.instrumentType && ch.meta.instrumentType !== 'EQUITY') { quotes.push({ notEquity: ch.meta.instrumentType }); continue; }
         const k = closeOn(ch, asOf), u = usdPerQuoteUnit(fx, ch.meta.currency);
-        quotes.push(k ? { ...k, currency: ch.meta.currency, usdPerUnit: u, splits: ch.splits, liq: liquidity(ch, u) } : { currency: ch.meta.currency, usdPerUnit: u, price: null });
+        quotes.push(k ? { ...k, currency: ch.meta.currency, usdPerUnit: u, splits: ch.splits, liq: liquidity({ c: ch.c.slice(-30), v: ch.v.slice(-30) }, u) } : { currency: ch.meta.currency, usdPerUnit: u, price: null });
       } else c.notPricedFailsOnFundamentals++;
       if (quotes.length && quotes.every(q => q?.notEquity)) { c.nonOrdinary++; c.ordinary--; return; }
       const row = researchRowGlobal({ ...base, quotes: quotes.filter(q => !q?.notEquity), F, fx, priceDate: asOf, ts });

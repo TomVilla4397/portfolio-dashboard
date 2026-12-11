@@ -139,9 +139,9 @@ export function createGlobalSources({ cacheDir, fetchImpl = fetch, log = () => {
     return writeJ(p, { timeseries: { result }, url: url.replace(/&type=[^&]+/, '&type=…') });
   }
   async function chart(sym, date) {
-    const p = P('ych', date, `${sym}.json.gz`);
+    const p = P('ych400', date, `${sym}.json.gz`);   // 400 days, so a split after the share-count date shows up
     const c = readJ(p); if (c) return c;
-    const p2 = Math.floor(Date.parse(date) / 1000) + 2 * 86400, p1 = p2 - 45 * 86400;
+    const p2 = Math.floor(Date.parse(date) / 1000) + 2 * 86400, p1 = p2 - 400 * 86400;
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?period1=${p1}&period2=${p2}&interval=1d&events=split`;
     const j = await get(url);
     const r = j?.chart?.result?.[0];
