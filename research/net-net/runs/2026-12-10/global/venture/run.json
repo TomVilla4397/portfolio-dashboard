@@ -24,7 +24,7 @@
    "fields": "listing_market symbol listing_date trading_date status security_name security_type sector sector_tags currency outstanding_shares reserved_shares total_equity_shares_as_if_converted market_maker index recent_change sedar_filings tier company_website_url moc_eligible"
   }
  ],
- "calls": 0,
+ "calls": 1450,
  "rateLimited": 0,
  "stoppedByRateLimit": false,
  "counts": {
@@ -32,7 +32,7 @@
   "results": 2076,
   "held": 342,
   "confirmed": 3,
-  "interesting": 22,
-  "classic": 34
+  "interesting": 26,
+  "classic": 36
  }
 }
