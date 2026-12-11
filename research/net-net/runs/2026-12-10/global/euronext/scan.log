@@ -1,26 +1,26 @@
-euronext: 1774 issuers with an ordinary-share line; fx 2026-12-10
-euronext: 100/1774 (calls 0, 429s 0)
-euronext: 200/1774 (calls 0, 429s 0)
-euronext: 300/1774 (calls 0, 429s 0)
-euronext: 400/1774 (calls 0, 429s 0)
-euronext: 500/1774 (calls 0, 429s 0)
-euronext: 600/1774 (calls 0, 429s 0)
-euronext: 700/1774 (calls 0, 429s 0)
-euronext: 800/1774 (calls 0, 429s 0)
-euronext: 900/1774 (calls 0, 429s 0)
-euronext: 1000/1774 (calls 0, 429s 0)
-euronext: 1100/1774 (calls 0, 429s 0)
-euronext: 1200/1774 (calls 0, 429s 0)
-euronext: 1300/1774 (calls 0, 429s 0)
-euronext: 1400/1774 (calls 0, 429s 0)
-euronext: 1500/1774 (calls 0, 429s 0)
-euronext: 1600/1774 (calls 0, 429s 0)
-euronext: 1700/1774 (calls 0, 429s 0)
-euronext: {"issuers":1774,"results":1635,"held":451,"confirmed":0,"interesting":30,"classic":8}; calls 0; 429s 0; stopped false
-  Euronext Paris: yes  ordinary 740 match 0 held 222 interesting 18 classic 6
-  Oslo Børs: yes  ordinary 286 match 0 held 15 interesting 3 classic 1
-  Euronext Milan: yes  ordinary 428 match 0 held 55 interesting 7 classic 1
+euronext: 1773 issuers with an ordinary-share line; fx 2026-12-10
+euronext: 100/1773 (calls 78, 429s 0)
+euronext: 200/1773 (calls 164, 429s 0)
+euronext: 300/1773 (calls 246, 429s 0)
+euronext: 400/1773 (calls 334, 429s 0)
+euronext: 500/1773 (calls 417, 429s 0)
+euronext: 600/1773 (calls 504, 429s 0)
+euronext: 700/1773 (calls 587, 429s 0)
+euronext: 800/1773 (calls 671, 429s 0)
+euronext: 900/1773 (calls 760, 429s 0)
+euronext: 1000/1773 (calls 848, 429s 0)
+euronext: 1100/1773 (calls 937, 429s 0)
+euronext: 1200/1773 (calls 1021, 429s 0)
+euronext: 1300/1773 (calls 1109, 429s 0)
+euronext: 1400/1773 (calls 1200, 429s 0)
+euronext: 1500/1773 (calls 1284, 429s 0)
+euronext: 1600/1773 (calls 1369, 429s 0)
+euronext: 1700/1773 (calls 1449, 429s 0)
+euronext: {"issuers":1773,"results":1634,"held":448,"confirmed":1,"interesting":30,"classic":10}; calls 1494; 429s 0; stopped false
+  Euronext Paris: yes  ordinary 739 match 0 held 220 interesting 17 classic 7
+  Oslo Børs: yes  ordinary 286 match 1 held 14 interesting 3 classic 1
+  Euronext Milan: yes  ordinary 428 match 0 held 55 interesting 7 classic 2
   Euronext Amsterdam: yes  ordinary 117 match 0 held 8 interesting 0 classic 0
-  Euronext Brussels: yes  ordinary 117 match 0 held 14 interesting 2 classic 0
+  Euronext Brussels: yes  ordinary 117 match 0 held 14 interesting 3 classic 0
   Euronext Dublin: yes  ordinary 24 match 0 held 3 interesting 0 classic 0
   Euronext Lisbon: yes  ordinary 48 match 0 held 9 interesting 1 classic 0

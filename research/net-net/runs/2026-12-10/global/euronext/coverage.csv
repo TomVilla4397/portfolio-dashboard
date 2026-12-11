@@ -1,6 +1,6 @@
 venue,mic,region,screened,reason,lines,nonOrdinary,ordinary,capAbove,excluded,missingIssuer,fail,held,match
-Euronext Paris,XPAR,europe,yes,,757,13,740,230,0,69,449,222,0
-Oslo Børs,XOSL,europe,yes,,290,1,286,126,0,7,264,15,0
+Euronext Paris,XPAR,europe,yes,,757,14,739,231,0,69,450,220,0
+Oslo Børs,XOSL,europe,yes,,290,1,286,127,0,7,264,14,1
 Euronext Milan,XMIL,europe,yes,,433,2,428,130,0,30,343,55,0
 Euronext Amsterdam,XAMS,europe,yes,,123,5,117,73,0,7,102,8,0
 Euronext Brussels,XBRU,europe,yes,,118,1,117,66,0,5,98,14,0
