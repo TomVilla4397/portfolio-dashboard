@@ -3,7 +3,7 @@
  "mode": "snapshot",
  "priceDate": "2026-12-10",
  "priceBasis": "completed regular-session close 2026-12-10",
- "generatedAt": "2026-12-11T15:04:50.521Z",
+ "generatedAt": "2026-12-11T15:43:44.193Z",
  "rules": {
   "capMaxUSD": 200000000,
   "peMax": 10
@@ -17,7 +17,7 @@
    "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt",
    "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt"
   ],
-  "directoryFileCreated": "1211202609:16",
+  "directoryFileCreated": "1211202610:01",
   "fundamentals": "SEC XBRL companyfacts and submissions (data.sec.gov)",
   "prices": "Yahoo Finance chart endpoint (regular session)",
   "prefilter": "Nasdaq screener API provider caps (fail only above $250M)"

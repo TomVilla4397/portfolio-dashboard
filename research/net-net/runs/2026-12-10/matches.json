@@ -3,7 +3,7 @@
  "mode": "snapshot",
  "priceDate": "2026-12-10",
  "priceBasis": "completed regular-session close 2026-12-10",
- "generatedAt": "2026-12-11T15:04:50.521Z",
+ "generatedAt": "2026-12-11T15:43:44.193Z",
  "rules": {
   "capMaxUSD": 200000000,
   "peMax": 10
@@ -17,7 +17,7 @@
    "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt",
    "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt"
   ],
-  "directoryFileCreated": "1211202609:16",
+  "directoryFileCreated": "1211202610:01",
   "fundamentals": "SEC XBRL companyfacts and submissions (data.sec.gov)",
   "prices": "Yahoo Finance chart endpoint (regular session)",
   "prefilter": "Nasdaq screener API provider caps (fail only above $250M)"
@@ -305,6 +305,32 @@
      "flags": [
       "lender"
      ]
+    },
+    "shares": 21850564,
+    "sharesAsOf": "2026-10-16",
+    "ocfUSD": 360264000,
+    "capexUSD": 1433000,
+    "ttm": "2025-10-01..2026-09-30",
+    "earningsPeriod": "2025-10-01..2026-09-30",
+    "bs": {
+     "cash": 5147000,
+     "restrictedCash": 175000000,
+     "sti": null,
+     "stiUnsuffixed": null,
+     "ar": null,
+     "inventory": null,
+     "loans": null,
+     "assetsCurrent": null,
+     "assets": 4831971000,
+     "liabilitiesCurrent": null,
+     "liabilities": 4507483000,
+     "debtCurrent": null,
+     "debtNoncurrent": null,
+     "leaseLiabilities": 15533000,
+     "deposits": null,
+     "seParent": 324488000,
+     "nci": null,
+     "prefValue": null
     },
     "periodEnd": "2026-09-30",
     "bsDate": "2026-09-30",
@@ -892,6 +918,32 @@
       "dilution 15.8% in ~12 months",
       "one-offs or working capital are 133% of reported FCF"
      ]
+    },
+    "shares": 62447886,
+    "sharesAsOf": "2026-11-16",
+    "ocfUSD": 30112000,
+    "capexUSD": 141000,
+    "ttm": "2025-10-01..2026-09-30",
+    "earningsPeriod": "2025-10-01..2026-09-30",
+    "bs": {
+     "cash": 3498000,
+     "restrictedCash": null,
+     "sti": null,
+     "stiUnsuffixed": 29529000,
+     "ar": 8489000,
+     "inventory": null,
+     "loans": null,
+     "assetsCurrent": 54606000,
+     "assets": 83736000,
+     "liabilitiesCurrent": 27269000,
+     "liabilities": 35960000,
+     "debtCurrent": null,
+     "debtNoncurrent": null,
+     "leaseLiabilities": 4700000,
+     "deposits": null,
+     "seParent": 46555000,
+     "nci": 1221000,
+     "prefValue": 0
     },
     "periodEnd": "2026-09-30",
     "bsDate": "2026-09-30",
