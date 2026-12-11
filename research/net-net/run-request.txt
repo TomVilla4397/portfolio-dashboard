@@ -1,2 +1,2 @@
 2026-12-10
-rerun: balance-sheet items in rows, interesting-tier fixes
+rerun: remove gains on property sales from normalized earnings; flag large other non-operating income

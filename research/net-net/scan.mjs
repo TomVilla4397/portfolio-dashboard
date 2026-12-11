@@ -160,7 +160,8 @@ function researchRow(r, res, P, usdPerQuote, fx, oo) {
   const lf = r.lend.lender ? lenderFcf(r.cf, F.f, F.k) : null;
   const dil = dilution(r.cf)?.change ?? null, liq = liquidity(r.chart, usdPerQuote);
   const interest = interesting({ r1: rules.r1, cap: P.cap, fcfVerified: !!F.fcf.verified, earningsVerified: !!F.earnings.verified, open: [...F.missing, ...P.missing], fcfReportedUSD: norm.fcf.reportedUSD, fcfNormalizedUSD: norm.fcf.normalizedUSD,
-    earningsNormalizedUSD: norm.earnings.normalizedUSD, ncavLoUSD: nn.ncavLoUSD, lender: r.lend.lender, lenderFcfUSD: lf?.valueUSD ?? null, dilution: dil, liquidity: liq });
+    earningsNormalizedUSD: norm.earnings.normalizedUSD, ncavLoUSD: nn.ncavLoUSD, lender: r.lend.lender, lenderFcfUSD: lf?.valueUSD ?? null, dilution: dil, liquidity: liq,
+    earningsReportedUSD: norm.earnings.reportedUSD, otherNonOperatingUSD: norm.earnings.otherNonOperatingUSD });
   return {
     ...r.base, country: 'US', currency: q?.currency ?? null, price: q?.price ?? null, priceDate: q?.date ?? null,
     capUSD: cap, fxRate: q && q.currency !== 'USD' ? usdPerQuote : null, fxDate: q && q.currency !== 'USD' ? fx.date : null,

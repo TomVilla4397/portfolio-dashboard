@@ -129,6 +129,10 @@ export const ONE_OFF_CONCEPTS = [
   ['earnings', 'IncomeLossFromDiscontinuedOperationsNetOfTax', 'discontinued operations'],
   ['earnings', 'AssetImpairmentCharges', 'impairment'],
   ['earnings', 'GoodwillImpairmentLoss', 'goodwill impairment'],
+  ['earnings', 'GainLossOnSaleOfPropertyPlantEquipment', 'gain/loss on sale of property'],
+  ['earnings', 'GainLossOnDispositionOfAssets1', 'gain/loss on disposal of assets'],
+  ['earnings', 'GainLossOnDispositionOfAssets', 'gain/loss on disposal of assets'],
+  ['earnings', 'SaleAndLeasebackTransactionGainLossNet', 'sale-leaseback gain/loss'],
   ['earnings', 'OtherNonoperatingIncomeExpense', 'other non-operating income/expense']
 ];
 

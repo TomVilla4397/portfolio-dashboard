@@ -75,6 +75,8 @@ const ONE_OFF_INFLOWS = /ProceedsFromLegalSettlements|ProceedsFromInsuranceSettl
 const EARN_SIGN = { LitigationSettlementInterest: 1, GainLossRelatedToLitigationSettlement: 1, GainsLossesOnExtinguishmentOfDebt: 1, DebtSecuritiesRealizedGainLoss: 1,
   GainLossOnInvestments: 1, GainLossOnSaleOfBusiness: 1, DisposalGroupNotDiscontinuedOperationGainLossOnDisposal: 1, IncomeLossFromDiscontinuedOperationsNetOfTax: 1,
   AssetImpairmentCharges: -1, GoodwillImpairmentLoss: -1 };
+// Gains on selling or leasing back property: these tags overlap (one gain can be tagged several ways), so only the largest counts.
+const ASSET_SALE = ['GainLossOnSaleOfPropertyPlantEquipment', 'GainLossOnDispositionOfAssets1', 'GainLossOnDispositionOfAssets', 'SaleAndLeasebackTransactionGainLossNet'];
 
 function flowInWindow(cf, concept, start, end) {
   const t = ttm(cf, [`us-gaap:${concept}`], { end });
@@ -102,10 +104,16 @@ export function normalized(cf, F, oneOffs) {
     const v = flowInWindow(cf, c, e.start, e.end);
     if (v && isNum(v.value) && v.value !== 0) { earnAdj += sign * v.value * k; earnItems.push({ concept: `us-gaap:${c}`, incomeUSD: sign * v.value * k, partial: v.partial }); }
   }
+  if (e && cf) {
+    const sale = ASSET_SALE.map(c => ({ c, v: flowInWindow(cf, c, e.start, e.end) })).filter(x => x.v && isNum(x.v.value) && x.v.value !== 0)
+      .sort((a, b) => Math.abs(b.v.value) - Math.abs(a.v.value))[0];
+    if (sale) { earnAdj += sale.v.value * k; earnItems.push({ concept: `us-gaap:${sale.c}`, incomeUSD: sale.v.value * k, partial: sale.v.partial }); }
+  }
+  const other = e && cf ? flowInWindow(cf, 'OtherNonoperatingIncomeExpense', e.start, e.end) : null;
   const eR = isNum(F.earnings?.value) ? F.earnings.value : null;
   return {
     fcf: { reportedUSD: fcfR, oneOffInflowsUSD: inflows, workingCapitalReleaseUSD: wc, normalizedUSD: fcfN },
-    earnings: { reportedUSD: eR, oneOffIncomeUSD: earnAdj, items: earnItems, normalizedUSD: isNum(eR) ? eR - earnAdj : null,
+    earnings: { reportedUSD: eR, oneOffIncomeUSD: earnAdj, items: earnItems, otherNonOperatingUSD: other && isNum(other.value) ? other.value * k : null, normalizedUSD: isNum(eR) ? eR - earnAdj : null,
       note: 'pre-tax one-off amounts removed with no tax effect; XBRL one-off tags can be mis-scaled or mis-placed: confirm in the filing' }
   };
 }
@@ -150,7 +158,7 @@ export function classic({ cap = {}, ncav = {}, lender = false, unclassified = fa
 }
 
 // ---- "Interesting" tier: cheap on ≥ 2 of 3 tests (cash flow, earnings, balance sheet) even if the screen fails ----
-export function interesting({ r1 = S.ok, cap = {}, fcfVerified = true, earningsVerified = true, open = [], fcfReportedUSD, fcfNormalizedUSD, earningsNormalizedUSD, ncavLoUSD, lender = false, lenderFcfUSD, dilution: dil, liquidity: liq }) {
+export function interesting({ r1 = S.ok, cap = {}, fcfVerified = true, earningsVerified = true, open = [], fcfReportedUSD, fcfNormalizedUSD, earningsNormalizedUSD, ncavLoUSD, lender = false, lenderFcfUSD, dilution: dil, liquidity: liq, earningsReportedUSD, otherNonOperatingUSD }) {
   const A = ASSUMPTIONS.interesting, none = (status, why) => ({ status, why, tests: [], flags: [] });
   if (r1 !== S.ok) return none('No', 'not an ordinary share of an operating company');
   // No test can pass whatever the price: FCF, earnings and NCAV all known and ≤ 0.
@@ -180,6 +188,8 @@ export function interesting({ r1 = S.ok, cap = {}, fcfVerified = true, earningsV
   if (isNum(fcfReportedUSD) && isNum(fcfNormalizedUSD) && fcfReportedUSD > 0 && (fcfReportedUSD - fcfNormalizedUSD) / fcfReportedUSD > F.oneOffShareMax)
     flags.push(`one-offs or working capital are ${(100 * (fcfReportedUSD - fcfNormalizedUSD) / fcfReportedUSD).toFixed(0)}% of reported FCF`);
   if (!lender && isNum(ncavLoUSD) && ncavLoUSD <= 0) flags.push('NCAV ≤ 0');
+  if (isNum(otherNonOperatingUSD) && otherNonOperatingUSD > 0 && isNum(earningsReportedUSD) && earningsReportedUSD > 0 && otherNonOperatingUSD / earningsReportedUSD > F.oneOffShareMax)
+    flags.push(`other non-operating income is ${(100 * otherNonOperatingUSD / earningsReportedUSD).toFixed(0)}% of reported earnings: check the filing`);
   let status = passed >= A.minTests ? 'Yes' : passed + unknown >= A.minTests ? S.open : 'No';
   if (status === 'Yes' && open.length) status = S.open;   // a pass that rests on stale or missing inputs is not a pass
   return { status, why: `${passed} of ${tests.length} tests passed${unknown ? `, ${unknown} unknown` : ''}${open.length && passed >= A.minTests ? `; open: ${open.join('; ')}` : ''}`, tests, flags };

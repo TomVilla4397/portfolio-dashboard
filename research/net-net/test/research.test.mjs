@@ -65,6 +65,23 @@ test('normalized FCF and earnings sit next to reported, and remove a settlement'
   assert.equal(F.fcf.hi, n.fcf.reportedUSD, 'the screen input is untouched');
 });
 
+test('a gain on selling property is removed once even when tagged twice; other income is flagged (EDUC-shaped case)', () => {
+  const Dd = (s, e, v) => ({ start: s, end: e, val: v, accn: 'Q', form: '10-Q', filed: '2026-10-10' });
+  const cf = facts({ ocf: 0.6e6, capex: 0.4e6, ni: 1.7e6, shares: 8.5e6, extra: {
+    GainLossOnSaleOfPropertyPlantEquipment: { units: { USD: [Dd('2026-01-01', '2026-09-30', 12.6e6)] } },
+    SaleAndLeasebackTransactionGainLossNet: { units: { USD: [Dd('2026-01-01', '2026-09-30', 12.6e6)] } },
+    OtherNonoperatingIncomeExpense: { units: { USD: [Dd('2026-01-01', '2026-09-30', 12.9e6)] } } } });
+  const F = fundamentals(cf, { cik: 1, asOf: '2026-12-07', usdPerUnit: 1 });
+  const n = normalized(cf, F, { items: [] });
+  assert.ok(Math.abs(n.earnings.normalizedUSD - (1.7e6 - 12.6e6)) < 1, `gain removed once: ${n.earnings.normalizedUSD}`);
+  assert.equal(n.earnings.items.length, 1);
+  assert.ok(Math.abs(n.earnings.otherNonOperatingUSD - 12.9e6) < 1);
+  const t = interesting({ cap: { lo: 5.8e6, hi: 5.8e6, verified: true }, fcfReportedUSD: 0.2e6, fcfNormalizedUSD: 0.2e6, earningsNormalizedUSD: n.earnings.normalizedUSD,
+    ncavLoUSD: 7.2e6, dilution: 0, liquidity: { medianDailyUSD: 1e6 }, earningsReportedUSD: 1.7e6, otherNonOperatingUSD: 12.9e6 });
+  assert.equal(t.status, 'No', 'only the NCAV test passes once the gain is out');
+  assert.ok(t.flags.some(f => f.startsWith('other non-operating income is 759%')), t.flags.join('|'));
+});
+
 test('lenders: flagged, and lender FCF subtracts net finance-receivable investment', () => {
   const Dd = (s, e, v, a = 'Q', form = '10-Q', filed = '2026-11-05') => ({ start: s, end: e, val: v, accn: a, form, filed });
   const flow = (fy, ytd) => ({ units: { USD: [Dd('2025-01-01', '2025-12-31', fy, 'K', '10-K', '2026-03-01'), Dd('2026-01-01', '2026-09-30', ytd), Dd('2025-01-01', '2025-09-30', ytd)] } });
