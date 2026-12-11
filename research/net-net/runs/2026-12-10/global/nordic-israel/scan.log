@@ -1,13 +1,21 @@
-nordic-israel: 649 issuers with an ordinary-share line; fx 2026-12-10
-nordic-israel: 100/649 (calls 207, 429s 0)
-nordic-israel: 200/649 (calls 409, 429s 0)
-nordic-israel: 300/649 (calls 616, 429s 0)
-nordic-israel: 400/649 (calls 815, 429s 0)
-nordic-israel: 500/649 (calls 1012, 429s 0)
-nordic-israel: 600/649 (calls 1211, 429s 0)
-nordic-israel: {"issuers":649,"results":644,"held":17,"confirmed":0,"interesting":9,"classic":5}; calls 1304; 429s 0; stopped false
-  Nasdaq Stockholm: yes  ordinary 367 match 0 held 1 interesting 8 classic 3
+nordic-israel: 1048 issuers with an ordinary-share line; fx 2026-12-10
+nordic-israel: 100/1048 (calls 8, 429s 0)
+nordic-israel: 200/1048 (calls 8, 429s 0)
+nordic-israel: 300/1048 (calls 8, 429s 0)
+nordic-israel: 400/1048 (calls 8, 429s 0)
+nordic-israel: 500/1048 (calls 8, 429s 0)
+nordic-israel: 600/1048 (calls 8, 429s 0)
+nordic-israel: 700/1048 (calls 102, 429s 0)
+nordic-israel: 800/1048 (calls 277, 429s 0)
+nordic-israel: 900/1048 (calls 453, 429s 0)
+nordic-israel: 1000/1048 (calls 631, 429s 0)
+nordic-israel: {"issuers":1048,"results":1037,"held":38,"confirmed":1,"interesting":14,"classic":5}; calls 713; 429s 0; stopped false
+  Nasdaq Stockholm: yes  ordinary 367 match 0 held 1 interesting 8 classic 1
   Nasdaq Helsinki: yes  ordinary 143 match 0 held 7 interesting 1 classic 1
   Nasdaq Copenhagen: yes  ordinary 111 match 0 held 4 interesting 0 classic 1
   Nasdaq Iceland: yes  ordinary 28 match 0 held 0 interesting 0 classic 0
+  First North Stockholm: yes  ordinary 317 match 1 held 13 interesting 6 classic 0
+  First North Helsinki: yes  ordinary 50 match 0 held 1 interesting 0 classic 1
+  First North Copenhagen: yes  ordinary 27 match 0 held 1 interesting 0 classic 1
+  First North Iceland: yes  ordinary 5 match 0 held 0 interesting 0 classic 0
   TASE: no TASE list not available: tase.co.il refuses automated requests (HTTP 403); no free machine-readable list found ordinary 0 match 0 held 0 interesting 0 classic 0

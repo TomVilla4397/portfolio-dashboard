@@ -16,3 +16,24 @@ LOLB.CO,LOLB.CO,Lollands Bank,Nasdaq Copenhagen,XCSE,,unresolved,"cash-flow peri
 RIAS-B.CO,RIAS-B.CO,Rias B,Nasdaq Copenhagen,XCSE,,unresolved,"cash-flow period ends 2026-03-31, older than 200 days; earnings period ends 2026-03-31, older than 200 days; balance sheet dated 2026-03-31, older than 200 days; share count dated 2026-03-31, older than 200 days"
 SAMPO-DKK.CO,SAMPO-DKK.CO,Sampo Oyj A,Nasdaq Copenhagen,XCSE,,missing issuer,provider has no fundamentals for this symbol
 SKAGI.IC,SKAGI.IC,Skagi,Nasdaq Iceland,XICE,,missing issuer,provider has no fundamentals for this symbol
+PADEL.ST,PADEL.ST,Acenta Group,First North Stockholm,SSME,,unresolved,"cash-flow period ends 2023-09-30, older than 200 days; earnings period ends 2023-09-30, older than 200 days; balance sheet not available; share count not available"
+ACUVI.ST,ACUVI.ST,Acuvi,First North Stockholm,SSME,,unresolved,"cash-flow period ends 2026-03-31, older than 200 days; earnings period ends 2026-03-31, older than 200 days; balance sheet dated 2026-03-31, older than 200 days; share count dated 2026-03-31, older than 200 days"
+AIRA.ST,AIRA.ST,AI Revenue Assistant Software,First North Stockholm,SSME,,unresolved,"cash-flow period ends 2026-03-31, older than 200 days; earnings period ends 2026-03-31, older than 200 days"
+ATIN.ST,ATIN.ST,Athanase Innovation,First North Stockholm,SSME,,missing issuer,provider has no fundamentals for this symbol
+AXVIK.ST,AXVIK.ST,Axvik Group,First North Stockholm,SSME,,unresolved,"FCF not available; earnings period ends 2025-12-31, older than 200 days"
+CANDLE-B.ST,CANDLE-B.ST,Candles Scandinavia B,First North Stockholm,SSME,,unresolved,"cash-flow period ends 2025-10-31, older than 200 days; earnings period ends 2025-10-31, older than 200 days"
+DPHA.ST,DPHA.ST,Disruptive Pharma,First North Stockholm,SSME,,unresolved,"cash-flow period ends 2026-03-31, older than 200 days; earnings period ends 2026-03-31, older than 200 days; balance sheet dated 2026-03-31, older than 200 days; share count dated 2026-03-31, older than 200 days"
+IMP-A-SDB.ST,IMP-A-SDB.ST,Implantica SDB,First North Stockholm,SSME,,missing issuer,provider has no fundamentals for this symbol
+NXTCL.ST,NXTCL.ST,NextCell Pharma,First North Stockholm,SSME,,unresolved,"cash-flow period ends 2025-05-31, older than 200 days; earnings period ends 2025-12-31, older than 200 days; balance sheet dated 2025-12-31, older than 200 days; share count dated 2025-12-31, older than 200 days"
+PJ.ST,PJ.ST,Prisjakt,First North Stockholm,SSME,,unresolved,FCF not available; earnings to common not available
+RPLAN.ST,RPLAN.ST,Ranplan Group,First North Stockholm,SSME,,unresolved,"cash-flow period ends 2025-12-31, older than 200 days; earnings period ends 2025-12-31, older than 200 days; balance sheet dated 2025-12-31, older than 200 days; share count dated 2025-12-31, older than 200 days"
+S2M.ST,S2M.ST,S2Medical B,First North Stockholm,SSME,,unresolved,"cash-flow period ends 2025-12-31, older than 200 days; earnings period ends 2025-12-31, older than 200 days"
+SONE.ST,SONE.ST,Sonetel,First North Stockholm,SSME,,unresolved,"cash-flow period ends 2025-09-30, older than 200 days; earnings period ends 2025-09-30, older than 200 days"
+TSEC.ST,TSEC.ST,Tempest Security,First North Stockholm,SSME,,unresolved,"cash-flow period ends 2025-12-31, older than 200 days; earnings period ends 2025-12-31, older than 200 days; balance sheet dated 2025-12-31, older than 200 days; share count dated 2025-12-31, older than 200 days"
+UNIBAP.ST,UNIBAP.ST,Unibap Space Solutions,First North Stockholm,SSME,,missing issuer,provider has no fundamentals for this symbol
+VER.ST,VER.ST,Verve Group Media,First North Stockholm,SSME,,unresolved,"cash-flow period ends 2026-03-31, older than 200 days; earnings period ends 2026-03-31, older than 200 days"
+ASUNTO.HE,ASUNTO.HE,Asuntosalkku Oyj,First North Helsinki,FNFI,,unresolved,"cash-flow period ends 2026-03-31, older than 200 days; earnings period ends 2026-03-31, older than 200 days; balance sheet dated 2026-03-31, older than 200 days; share count dated 2026-03-31, older than 200 days"
+TDRILL.HE,TDRILL.HE,T-Drill Oyj,First North Helsinki,FNFI,,missing issuer,provider has no fundamentals for this symbol
+VARJO.HE,VARJO.HE,Varjo Technologies Oyj,First North Helsinki,FNFI,,missing issuer,provider has no fundamentals for this symbol
+SMSMED.CO,SMSMED.CO,Scandinavian Medical Solutions,First North Copenhagen,DSME,,unresolved,"cash-flow period ends 2026-03-31, older than 200 days; earnings period ends 2026-03-31, older than 200 days; balance sheet dated 2026-03-31, older than 200 days; share count dated 2026-03-31, older than 200 days"
+SFS-B.IC,SFS-B.IC,Sláturfélag Suðurlands,First North Iceland,FNIS,,missing issuer,provider has no fundamentals for this symbol
