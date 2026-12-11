@@ -4,11 +4,11 @@ phone: Israel filter rows = 15
 desktop 1280px: {"dir":"rtl","rows":125,"cards":125,"cov":4,"tableShown":true,"cardsShown":false,"overflowX":false}
 desktop: detail panel rules shown = 4
 desktop: Israel filter rows = 15
-dash-phone 390px: {"tab":"research","sel":"true","portfolioShown":false,"frameH":16856,"overflowX":false,"dashScript":true,"embed":true,"rows":125,"cards":125,"cov":4,"partialIL":true,"initialSCC":true,"initialNSTR":true}
+dash-phone 390px: {"tab":"research","sel":"true","portfolioShown":false,"frameH":17261,"overflowX":false,"dashScript":true,"embed":true,"rows":125,"cards":125,"cov":4,"partialIL":true,"initialSCC":true,"initialNSTR":true}
 dash-phone: detail panel rules shown = 4
 dash-phone: switch to portfolio {"tab":"portfolio","researchHidden":true,"hash":""}, back to research true
 dash-phone: research errors 0, other page messages 2 (outside requests are blocked in this check)
-dash-desktop 1280px: {"tab":"research","sel":"true","portfolioShown":false,"frameH":9959,"overflowX":false,"dashScript":true,"embed":true,"rows":125,"cards":125,"cov":4,"partialIL":true,"initialSCC":true,"initialNSTR":true}
+dash-desktop 1280px: {"tab":"research","sel":"true","portfolioShown":false,"frameH":10521,"overflowX":false,"dashScript":true,"embed":true,"rows":125,"cards":125,"cov":4,"partialIL":true,"initialSCC":true,"initialNSTR":true}
 dash-desktop: detail panel rules shown = 4
 dash-desktop: switch to portfolio {"tab":"portfolio","researchHidden":true,"hash":""}, back to research true
 dash-desktop: research errors 0, other page messages 2 (outside requests are blocked in this check)
