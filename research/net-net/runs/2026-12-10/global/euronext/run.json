@@ -1,0 +1,32 @@
+{
+ "schema": "net-net-research/1",
+ "scope": "non-US",
+ "group": "euronext",
+ "mode": "snapshot",
+ "priceDate": "2026-12-10",
+ "priceBasis": "completed regular-session close 2026-12-10 in each venue's time zone",
+ "fx": {
+  "date": "2026-12-10",
+  "source": "ECB euro foreign exchange reference rates"
+ },
+ "fundamentals": "Yahoo Finance fundamentals-timeseries (secondary source, not read from the filings)",
+ "sources": [
+  {
+   "list": "Euronext",
+   "source": "https://live.euronext.com/en/pd_es/data/stocks/download?mics=dm_all_stock",
+   "notes": [],
+   "fields": null
+  }
+ ],
+ "calls": 3271,
+ "rateLimited": 0,
+ "stoppedByRateLimit": false,
+ "counts": {
+  "issuers": 1774,
+  "results": 1635,
+  "held": 448,
+  "confirmed": 3,
+  "interesting": 31,
+  "classic": 12
+ }
+}

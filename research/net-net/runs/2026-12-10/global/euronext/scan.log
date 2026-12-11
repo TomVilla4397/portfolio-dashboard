@@ -1,0 +1,26 @@
+euronext: 1774 issuers with an ordinary-share line; fx 2026-12-10
+euronext: 100/1774 (calls 180, 429s 0)
+euronext: 200/1774 (calls 366, 429s 0)
+euronext: 300/1774 (calls 549, 429s 0)
+euronext: 400/1774 (calls 736, 429s 0)
+euronext: 500/1774 (calls 920, 429s 0)
+euronext: 600/1774 (calls 1107, 429s 0)
+euronext: 700/1774 (calls 1290, 429s 0)
+euronext: 800/1774 (calls 1473, 429s 0)
+euronext: 900/1774 (calls 1663, 429s 0)
+euronext: 1000/1774 (calls 1851, 429s 0)
+euronext: 1100/1774 (calls 2040, 429s 0)
+euronext: 1200/1774 (calls 2224, 429s 0)
+euronext: 1300/1774 (calls 2412, 429s 0)
+euronext: 1400/1774 (calls 2604, 429s 0)
+euronext: 1500/1774 (calls 2786, 429s 0)
+euronext: 1600/1774 (calls 2971, 429s 0)
+euronext: 1700/1774 (calls 3152, 429s 0)
+euronext: {"issuers":1774,"results":1635,"held":448,"confirmed":3,"interesting":31,"classic":12}; calls 3271; 429s 0; stopped false
+  Euronext Paris: yes  ordinary 740 match 0 held 222 interesting 18 classic 8
+  Oslo Børs: yes  ordinary 286 match 2 held 13 interesting 4 classic 1
+  Euronext Milan: yes  ordinary 428 match 0 held 55 interesting 7 classic 2
+  Euronext Amsterdam: yes  ordinary 117 match 0 held 8 interesting 0 classic 0
+  Euronext Brussels: yes  ordinary 117 match 1 held 13 interesting 4 classic 1
+  Euronext Dublin: yes  ordinary 24 match 0 held 3 interesting 0 classic 0
+  Euronext Lisbon: yes  ordinary 48 match 0 held 9 interesting 1 classic 0
