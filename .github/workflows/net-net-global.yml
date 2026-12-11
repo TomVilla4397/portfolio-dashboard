@@ -77,4 +77,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f research/net-net/runs
           git commit -m "net-net global scan ${{ needs.request.outputs.asof }} ${{ matrix.group }}" || exit 0
-          for i in 1 2 3 4 5 6; do git pull --rebase -q origin claude/net-net-audit && git push && exit 0; sleep $((i*9)); done; exit 1
+          for i in 1 2 3 4 5 6; do git pull --rebase -X theirs -q origin claude/net-net-audit && git push && exit 0; git rebase --abort 2>/dev/null; sleep $((i*9)); done; exit 1
