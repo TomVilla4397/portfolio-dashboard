@@ -5,7 +5,7 @@ name: net-net-scan
 on:
   push:
     branches: [claude/net-net-audit]
-    paths: [research/net-net/run-request.txt]
+    paths: [research/net-net/run-request.txt, .github/workflows/net-net-scan.yml]
 permissions:
   contents: write
 concurrency: net-net-scan
@@ -20,13 +20,18 @@ jobs:
       - name: Tests
         run: node --test research/net-net/test/*.test.mjs
       - name: Scan
-        env: { SEC_USER_AGENT: "${{ secrets.SEC_USER_AGENT }}" }
+        env: { SEC_USER_AGENT_RAW: "${{ secrets.SEC_USER_AGENT }}" }
         run: |
+          set -o pipefail
+          # A pasted secret can carry line breaks, which are not allowed in an HTTP header: join to one line. Never echoed.
+          SEC_USER_AGENT=$(printf '%s' "$SEC_USER_AGENT_RAW" | tr '\r\n\t' '   ' | tr -s ' ' | sed 's/^ //; s/ $//')
+          export SEC_USER_AGENT; unset SEC_USER_AGENT_RAW
           test -n "$SEC_USER_AGENT" || { echo "::error::repo secret SEC_USER_AGENT is not set"; exit 1; }
+          echo "::add-mask::$SEC_USER_AGENT"
           ASOF=$(head -1 research/net-net/run-request.txt | tr -d '[:space:]')
           echo "asof=$ASOF"
           [[ "$ASOF" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::bad date in run-request.txt"; exit 1; }
-          OUT=research/net-net/runs/$ASOF; mkdir -p research/net-net/runs
+          OUT=research/net-net/runs/$ASOF; mkdir -p "$OUT"
           node research/net-net/scan.mjs --mode snapshot --asof "$ASOF" --out "$OUT" 2>&1 | tail -200 | tee "$OUT.log"
           mv "$OUT.log" "$OUT/scan.log"
           ls -la "$OUT"
