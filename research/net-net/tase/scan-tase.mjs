@@ -11,8 +11,8 @@ import { GROUPS, runGlobal } from '../global/scan-global.mjs';
 import { createGlobalSources } from '../global/sources.mjs';
 import { taseUniverse } from './universe.mjs';
 
-export async function runTase({ src, get, asOf, listFile = null, log = () => {} }) {
-  const list = listFile && fs.existsSync(listFile) ? src.tase(listFile) : await taseUniverse({ get, log });
+export async function runTase({ src, get, asOf, listFile = null, log = () => {}, debug = null }) {
+  const list = listFile && fs.existsSync(listFile) ? src.tase(listFile) : await taseUniverse({ get, log, debug });
   GROUPS.tase = async () => [['TASE', list]];
   const res = await runGlobal({ src, asOf, group: 'tase', log });
   res.meta.scope = 'Israel (TASE)';
@@ -28,8 +28,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const here = path.dirname(fileURLToPath(import.meta.url));
   const src = createGlobalSources({ cacheDir: path.join(here, '..', '.cache', 'tase') });
   const get = async (url, { as } = {}) => { const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0' } }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return as === 'text' ? r.text() : r.json(); };
-  const res = await runTase({ src, get, asOf, listFile: arg('list'), log: s => console.log(s) });
+  let dbg = null;
+  const res = await runTase({ src, get, asOf, listFile: arg('list'), log: s => console.log(s), debug: d => { dbg = d; } });
   writeOutputs(out, res);
+  if (dbg && !res.meta.universe.companies) fs.writeFileSync(path.join(out, 'directory-debug.json'), JSON.stringify(dbg, null, 1));
   fs.writeFileSync(path.join(out, 'universe.json'), JSON.stringify(res.meta.universe, null, 1));
   console.log(`tase: ${JSON.stringify(res.meta.counts)}; universe ${res.meta.universe.companies}; calls ${res.meta.calls}; 429s ${res.meta.rateLimited}`);
   for (const n of res.meta.universe.notes) console.log(`  note: ${n}`);
