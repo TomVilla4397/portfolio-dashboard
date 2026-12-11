@@ -42,7 +42,7 @@ export async function taseUniverse({ get, log = () => {}, maxPages = 20, pause =
   for (let p = 1; p <= maxPages; p++) {
     let html;
     try { html = await get(p === 1 ? UNIVERSE_SOURCE : `${UNIVERSE_SOURCE}?page=${p}`, { as: 'text' }); } catch (e) { notes.push(`page ${p}: ${e.message}`); break; }
-    if (p === 1 && debug) debug({ length: html.length, taseMentions: (html.match(/TASE/g) || []).length, snippets: [...html.matchAll(/TASE/g)].slice(0, 12).map(m => html.slice(Math.max(0, m.index - 160), m.index + 60).replace(/\s+/g, ' ')) });
+    if (p === 1 && debug) debug({ length: html.length, taseMentions: (html.match(/TASE/g) || []).length, itemList: html.slice(html.indexOf('itemListElement'), html.indexOf('itemListElement') + 2500), body: html.slice(html.indexOf('<h1'), html.indexOf('<h1') + 5000).replace(/\s+/g, ' ') });
     const rows = parseDirectoryPage(html).filter(r => !seen.has(r.symbol));
     log(`TASE directory page ${p}: ${rows.length} new symbols`);
     if (!rows.length) break;

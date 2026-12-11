@@ -1,2 +1,2 @@
 2026-12-10
-# TASE scan via Yahoo (.TA); universe from a public third-party directory (2)
+# TASE scan via Yahoo (.TA); universe from a public third-party directory (3)
