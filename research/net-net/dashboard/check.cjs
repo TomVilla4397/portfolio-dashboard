@@ -68,6 +68,7 @@ async function dashboard(b, root, out, log, errs) {
       const top = await p.evaluate(() => ({ tab: document.body.dataset.tab, sel: document.getElementById('tab-research').getAttribute('aria-selected'),
         portfolioShown: getComputedStyle(document.getElementById('main')).display !== 'none', frameH: document.getElementById('research-frame').offsetHeight,
         overflowX: document.documentElement.scrollWidth > innerWidth + 1, dashScript: !!window.__dashReady }));
+      await f.click('#fRegion button[data-v="il"]'); await p.waitForTimeout(200);
       const q = await f.evaluate(() => ({ embed: document.documentElement.classList.contains('embed'), rows: document.querySelectorAll('#tb tr.row').length,
         cards: document.querySelectorAll('#cards .card').length, cov: document.querySelectorAll('#cov .cv').length, partialIL: /כיסוי חלקי, 397 מתוך 530/.test(document.body.textContent),
         initialSCC: [...document.querySelectorAll('[data-k="TASE|SCC.TA"] .syn')].some(x => /עברה סינון ראשוני/.test(x.textContent)),
@@ -76,7 +77,10 @@ async function dashboard(b, root, out, log, errs) {
       if (top.tab !== 'research' || top.sel !== 'true' || top.portfolioShown) errs.push(`${name}: Research tab did not take over the page`);
       if (!q.embed || !q.rows || q.cov !== 4) errs.push(`${name}: research page did not render inside the tab`);
       if (!q.partialIL || !q.initialSCC || !q.initialNSTR) errs.push(`${name}: Israel partial coverage or SCC/NSTR status labels missing`);
-      if (top.frameH < 600) errs.push(`${name}: research frame did not size to its content`);
+      await f.click('#fRegion button[data-v="all"]'); await p.waitForTimeout(400);
+      const fit = await p.evaluate(() => { const fr = document.getElementById('research-frame'); return { frameH: fr.offsetHeight, contentH: fr.contentDocument.documentElement.scrollHeight, more: !fr.contentDocument.getElementById('more').hidden }; });
+      log.push(`${name}: frame fits content ${JSON.stringify(fit)}`);
+      if (top.frameH < 600 || fit.frameH < fit.contentH - 2 || !fit.more) errs.push(`${name}: research frame did not size to its content or the show-more button is missing`);
       if (top.overflowX) errs.push(`${name}: dashboard scrolls sideways`);
       await p.screenshot({ path: path.join(out, `${name}.png`) });
       await f.click(mobile ? '#cards .card' : '#tb tr.row');

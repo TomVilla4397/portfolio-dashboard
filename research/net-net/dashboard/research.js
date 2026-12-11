@@ -17,7 +17,8 @@ const SCR = { all: 'כל המסננים', nn: 'Net-Net (גרהם)', r4: 'תזר�
 const RGN = { us: 'ארה״ב', ca: 'קנדה', eu: 'אירופה', il: 'ישראל' };
 const ST = { C: 'עובר', F: 'נכשל', U: 'לא הוכרע' };
 const CUR = { USD: '$', CAD: 'C$', EUR: '€', SEK: 'SEK ', NOK: 'NOK ', DKK: 'DKK ', ISK: 'ISK ', ILA: 'אג׳ ', ILS: '₪', GBp: 'פני ' };
-const S = { st: 'all', region: 'all', scr: 'all', q: '', sort: null, dir: 1, sel: null };
+const PAGE = 40;
+const S = { st: 'all', region: 'all', scr: 'all', q: '', sort: null, dir: 1, sel: null, lim: PAGE };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const DASH = '<span class="dim">—</span>';
@@ -46,16 +47,17 @@ $('meta').innerHTML = `<span class="chip">סגירה <span class="num">${fmtD(DA
 
 const seg = (el, k, opts) => {
   el.innerHTML = opts.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${S[k] === v}">${t}</button>`).join('');
-  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; S[k] = b.dataset.v; seg(el, k, opts); render(); };
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; S[k] = b.dataset.v; S.lim = PAGE; seg(el, k, opts); render(); };
 };
 const c = n => ` <span class="num dim">${n}</span>`;
 seg($('fStatus'), 'st', [['all', 'הכול' + c(D.length)], ...Object.keys(STL).map(k => [k, STL[k] + c(cnt(d => d.st === k))])]);
 seg($('fRegion'), 'region', [['all', 'כל האזורים'], ...Object.entries(RGN).map(([k, v]) => [k, v + (k === 'il' ? '*' : '') + c(cnt(d => d.rg === k))])]);
 $('fScr').innerHTML = Object.entries(SCR).map(([k, v]) => `<option value="${k}">${v} (${k === 'all' ? D.length : cnt(d => inScr(d, k))})</option>`).join('');
-$('fScr').onchange = e => { S.scr = e.target.value; render(); };
-$('q').oninput = e => { S.q = e.target.value.trim().toLowerCase(); render(); };
+$('fScr').onchange = e => { S.scr = e.target.value; S.lim = PAGE; render(); };
+$('q').oninput = e => { S.q = e.target.value.trim().toLowerCase(); S.lim = PAGE; render(); };
+$('more').onclick = () => { S.lim += PAGE; render(); };
 
-const COLS = [['t', 'מניה'], ['st', 'סטטוס'], ['nnR', 'Net-Net שווי/NCAV', 'r'], ['rules', 'תזרים ומכפיל'], ['cap', 'שווי מ׳$', 'r'], ['yld', 'FCF מנורמל/שווי', 'r'], ['peN', 'P/E מנורמל', 'r'], ['liq', 'מחזור יומי', 'r']];
+const COLS = [['t', 'מניה'], ['st', 'סטטוס'], ['nnR', 'Net-Net שווי/NCAV', 'r'], ['rules', 'תזרים ומכפיל'], ['cap', 'שווי מ׳$', 'r'], ['yld', 'FCF מנורמל/שווי', 'r'], ['peN', 'P/E מנורמל', 'r ho'], ['liq', 'מחזור יומי', 'r ho']];
 const SO = { ver: 0, pass: 1, fail: 2 };
 const val = (d, k) => k === 'yld' ? yld(d) : k === 'st' ? SO[d.st] : k === 'rules' ? -[...d.rules].filter(x => x === 'C').length : k === 't' ? d.t : d[k];
 function filtered() {
@@ -65,19 +67,21 @@ function filtered() {
 }
 function render() {
   $('hd').innerHTML = COLS.map(([k, t, cl = '']) => `<th class="${cl}" data-k="${k}" ${S.sort === k ? `aria-sort="${S.dir > 0 ? 'ascending' : 'descending'}"` : ''}>${t}${S.sort === k ? (S.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('');
-  const rows = filtered();
-  $('count').textContent = `${rows.length} מניות`;
+  const all = filtered(), sel = all.find(d => key(d) === S.sel), rows = all.slice(0, S.lim);
+  if (sel && !rows.includes(sel)) rows.push(sel);
+  $('count').textContent = `${all.length} מניות`;
+  $('more').hidden = all.length <= S.lim; $('more').textContent = `הצגת עוד ${Math.min(PAGE, all.length - S.lim)} (מוצגות ${Math.min(S.lim, all.length)} מתוך ${all.length})`;
   $('tb').innerHTML = rows.length ? rows.map(d => `<tr class="row${S.sel === key(d) ? ' sel' : ''}" tabindex="0" data-k="${esc(key(d))}">
-    <td><span class="tk">${esc(d.t)}</span><span class="sub">${esc(d.n)} · ${esc(d.ex)}</span></td>
+    <td class="nm"><span class="tk">${esc(d.t)}</span><span class="sub" title="${esc(d.n)}">${esc(d.n)} · ${esc(d.ex)}</span></td>
     <td>${stChip(d)}</td><td class="r">${nnCell(d)}</td><td>${pips(d.rules)}</td><td class="r">${N(d.cap)}</td>
-    <td class="r">${P(yld(d))}</td><td class="r">${N(d.peN, 1)}</td><td class="r">${liqS(d)}</td></tr>`).join('')
+    <td class="r">${P(yld(d))}</td><td class="r ho">${N(d.peN, 1)}</td><td class="r ho">${liqS(d)}</td></tr>`).join('')
     : `<tr><td colspan="8" class="empty">אין מניות שמתאימות לסינון</td></tr>`;
   $('cards').innerHTML = rows.length ? rows.map(d => `<div class="card${S.sel === key(d) ? ' sel' : ''}" tabindex="0" role="button" data-k="${esc(key(d))}">
     <div class="l1"><span class="tk">${esc(d.t)}</span>${stChip(d)}</div><div class="sub">${esc(d.n)} · ${esc(d.ex)}</div>
     <div class="l2"><span><small>שווי מ׳$</small>${N(d.cap)}</span><span><small>Net-Net</small>${nnCell(d)}</span><span><small>FCF/שווי</small>${P(yld(d))}</span><span><small>חוקים</small>${pips(d.rules)}</span></div></div>`).join('')
     : '<div class="empty">אין מניות שמתאימות לסינון</div>';
 }
-$('hd').onclick = e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k; S.dir = S.sort === k ? -S.dir : 1; S.sort = k; render(); };
+$('hd').onclick = e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k; S.dir = S.sort === k ? -S.dir : 1; S.sort = k; S.lim = PAGE; render(); };
 
 const rule = (i, cd, title, calc) => `<div class="rule"><span class="pip ${cd}">${i}</span><div><b>${title}</b> · ${ST[cd]}${calc ? `<div class="calc">${calc}</div>` : ''}</div></div>`;
 const IT = { fcfYield: 'FCF מנורמל לפחות 20% מהשווי', pe: 'מכפיל מנורמל בין 0 ל-12.5', capToNcav: 'שווי עד NCAV' };
