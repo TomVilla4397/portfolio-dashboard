@@ -265,6 +265,7 @@ test('research rows: classic Net-Net the FCF screen misses, lender flag, Israel 
   assert.equal(n.screen, 'fail');
   assert.equal(n.classic.status, 'Confirmed', 'cap 50M ≤ ⅔ × NCAV 180M');
   assert.equal(n.ncavLoUSD, 180e6);
+  assert.equal(n.bs.cash, 150e6); assert.equal(n.bs.liabilities, 20e6); assert.ok(n.shares > 0 && n.sharesAsOf, 'balance-sheet items and share count travel with the row');
   assert.equal(n.rules.r3, 'Failed');
   const l = byTicker(res.results, 'LENDR');
   assert.equal(l.screen, 'match');

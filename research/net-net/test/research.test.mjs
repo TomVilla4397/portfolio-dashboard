@@ -134,6 +134,11 @@ test('interesting tier: cheap on 2 of 3 normalized tests, flags shown but never 
   // above the cap limit, or unverified cap
   assert.equal(interesting({ cap: { lo: 260e6, hi: 260e6, verified: true } }).status, 'No');
   assert.equal(interesting({ cap: { lo: 0, hi: Infinity, verified: false } }).status, 'Unresolved');
+  // nothing can pass, even without a price → No, not Unresolved
+  assert.equal(interesting({ cap: { lo: 0, hi: Infinity, verified: false }, fcfReportedUSD: -1e6, earningsNormalizedUSD: -2e6, ncavLoUSD: -5e6 }).status, 'No');
+  // lender: a shrinking loan book is not FCF (normalized to OCF − capex when that is lower)
+  r = interesting({ cap, lender: true, fcfReportedUSD: 5e6, lenderFcfUSD: 40e6, earningsNormalizedUSD: 6e6, liquidity: liq });
+  assert.equal(r.tests[0].value, 0.1); assert.equal(r.tests[0].pass, false); assert.equal(r.status, 'Unresolved');
   // list placement: a four-rule fail that passes the tier moves to "interesting"; confirmed stays confirmed
   const rules = { r1: 'Confirmed', r2: 'Confirmed', r3: 'Failed', r4: 'Confirmed' };
   assert.equal(listFor({ screen: 'fail', rules, cap, fcfUSD: 10e6, earningsUSD: 10e6, interest: { status: 'Yes' } }), 'interesting');

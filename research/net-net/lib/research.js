@@ -153,9 +153,15 @@ export function classic({ cap = {}, ncav = {}, lender = false, unclassified = fa
 export function interesting({ r1 = S.ok, cap = {}, fcfVerified = true, earningsVerified = true, open = [], fcfReportedUSD, fcfNormalizedUSD, earningsNormalizedUSD, ncavLoUSD, lender = false, lenderFcfUSD, dilution: dil, liquidity: liq }) {
   const A = ASSUMPTIONS.interesting, none = (status, why) => ({ status, why, tests: [], flags: [] });
   if (r1 !== S.ok) return none('No', 'not an ordinary share of an operating company');
+  // No test can pass whatever the price: FCF, earnings and NCAV all known and ≤ 0.
+  const fcfAny = lender ? lenderFcfUSD : fcfReportedUSD;
+  if (isNum(fcfAny) && fcfAny <= 0 && isNum(earningsNormalizedUSD) && earningsNormalizedUSD <= 0 && (lender || (isNum(ncavLoUSD) && ncavLoUSD <= 0)))
+    return none('No', 'FCF, earnings and NCAV are all ≤ 0');
   if (!cap.verified || !isNum(cap.hi)) return none(S.open, 'market cap not verified');
   if (cap.lo >= A.capMaxUSD) return none('No', `market cap ≥ $${A.capMaxUSD / 1e6}M`);
-  const c = cap.hi, fcf = lender ? lenderFcfUSD : fcfVerified ? fcfNormalizedUSD : null, e = earningsVerified ? earningsNormalizedUSD : null;
+  // Lender FCF, normalized like working capital: a shrinking loan book (collections above purchases) is a release, not FCF.
+  const lfN = isNum(lenderFcfUSD) ? (isNum(fcfReportedUSD) ? Math.min(lenderFcfUSD, fcfReportedUSD) : lenderFcfUSD) : null;
+  const c = cap.hi, fcf = lender ? lfN : fcfVerified ? fcfNormalizedUSD : null, e = earningsVerified ? earningsNormalizedUSD : null;
   const tests = [
     { id: 'fcfYield', label: lender ? 'lender FCF / cap' : 'normalized FCF / cap', need: `≥ ${A.fcfYieldMin}`,
       value: isNum(fcf) ? fcf / c : null, pass: isNum(fcf) ? fcf / c >= A.fcfYieldMin : null },

@@ -25,6 +25,12 @@ export const CONCEPTS = {
   assetsCurrent: ['us-gaap:AssetsCurrent', 'ifrs-full:CurrentAssets'],
   assets: ['us-gaap:Assets', 'ifrs-full:Assets'],
   liabilities: ['us-gaap:Liabilities', 'ifrs-full:Liabilities'],
+  // Display only (research report); never used by the rules, NCAV or NNWC. Within each list the first tagged concept wins.
+  liabilitiesCurrent: ['us-gaap:LiabilitiesCurrent', 'ifrs-full:CurrentLiabilities'],
+  debtCurrent: ['us-gaap:LongTermDebtCurrent', 'us-gaap:DebtCurrent', 'us-gaap:ShortTermBorrowings', 'ifrs-full:CurrentBorrowings'],
+  debtNoncurrent: ['us-gaap:LongTermDebtNoncurrent', 'us-gaap:LongTermDebt', 'us-gaap:LongTermNotesPayable', 'ifrs-full:NoncurrentBorrowings'],
+  leaseLiabilities: ['us-gaap:OperatingLeaseLiability', 'ifrs-full:LeaseLiabilities'],
+  deposits: ['us-gaap:Deposits'],
   lse: ['us-gaap:LiabilitiesAndStockholdersEquity', 'ifrs-full:EquityAndLiabilities'],
   seParent: ['us-gaap:StockholdersEquity', 'ifrs-full:EquityAttributableToOwnersOfParent'],
   seTotal: ['us-gaap:StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest', 'ifrs-full:Equity'],
@@ -157,7 +163,7 @@ export function extractFundamentals(cf) {
   const items = {};
   for (const k of ['cash', 'cashInclRestricted', 'restrictedCash', 'cashAndSti', 'sti', 'stiHtm', 'stiUnsuffixed', 'ar', 'arRelated', 'loans', 'inventory',
                    'assetsCurrent', 'assets', 'liabilities', 'lse', 'seParent', 'seTotal', 'nci', 'redeemableNci', 'tempEquity', 'tempEquityLiq',
-                   'prefValue', 'prefLiq', 'prefArrears']) items[k] = at(k);
+                   'prefValue', 'prefLiq', 'prefArrears', 'liabilitiesCurrent', 'debtCurrent', 'debtNoncurrent', 'leaseLiabilities', 'deposits']) items[k] = at(k);
   items.prefShares = at('prefShares', { unitKind: 'shares' });
   const currencies = new Set(Object.values(items).filter(v => v && v.unit !== 'shares').map(v => v.unit));
   if (currencies.size > 1) flags.push('MIXED_CURRENCY_BALANCE_SHEET');
