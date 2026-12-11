@@ -1,0 +1,38 @@
+venue,mic,region,screened,reason,lines,nonOrdinary,ordinary,capAbove,excluded,missingIssuer,fail,held,match
+Nasdaq,XNAS,US,true,,5604,2215,3389,1594,222,42,1278,231,1
+NYSE,XNYS,US,true,,2870,978,1892,1657,56,13,115,28,0
+NYSE American,XASE,US,true,,312,74,238,60,2,5,147,23,1
+NYSE Arca,ARCX,US,true,,2797,2796,1,0,0,0,1,0,0
+Cboe BZX,BATS,US,true,,1712,1711,1,0,0,0,1,0,0
+IEX,IEXG,US,true,,3,3,0,0,0,0,0,0,0
+"NYSE Texas (directory code F, not defined on the Nasdaq Trader definitions page)",XNYS-TX,US,true,,31,24,7,0,0,0,5,1,0
+Directory code M (not defined on the Nasdaq Trader definitions page),CODE-M,US,true,,1,1,0,0,0,0,0,0,0
+U.S. OTC markets,OTC,US,false,out of scope: not an exchange listing,,,,,,,,,
+London Stock Exchange Main Market,XLON,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+LSE AIM (growth segment),XLON-AIM,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Deutsche Börse Xetra / Frankfurt (Prime and General Standard),XETR,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Deutsche Börse Scale (growth segment),XETR-SCALE,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Euronext Paris,XPAR,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Euronext Amsterdam,XAMS,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Euronext Brussels,XBRU,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Euronext Dublin,XDUB,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Euronext Lisbon,XLIS,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Euronext Milan,XMIL,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Euronext Oslo,XOSL,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Euronext Growth (all markets; growth segment),ALXP,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Euronext Access (growth segment),XMLI,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Euronext Growth Milan (growth segment),EXGM,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Euronext Expand Oslo (growth segment),MERK,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+SIX Swiss Exchange,XSWX,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+BME Spanish Exchanges,XMAD,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+BME Growth (growth segment),BMEX-GROWTH,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Nasdaq Stockholm,XSTO,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Nasdaq Helsinki,XHEL,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Nasdaq Copenhagen,XCSE,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Nasdaq Iceland,XICE,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Nasdaq First North (growth segment),FNSE,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Wiener Börse,XWBO,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+GPW Warsaw,XWAR,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+Athens Exchange,XATH,Europe,false,not screened: no adapter yet; the official listing directory and ESEF filings were not reachable from the build environment,,,,,,,,,
+"Tel Aviv Stock Exchange (main list, incl. TA-SME)",XTAE,Israel,false,not screened: no adapter yet; the TASE securities list and MAYA filings were not reachable from the build environment,,,,,,,,,
+TASE Preferred-Investors / TASE UP (not public trading),XTAE-PREFERRED,Israel,false,out of scope: not a public regular-session market,,,,,,,,,

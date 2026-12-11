@@ -1,0 +1,1239 @@
+{
+ "schema": "net-net-research/1",
+ "mode": "snapshot",
+ "priceDate": "2026-12-10",
+ "priceBasis": "completed regular-session close 2026-12-10",
+ "generatedAt": "2026-12-11T15:04:50.521Z",
+ "rules": {
+  "capMaxUSD": 200000000,
+  "peMax": 10
+ },
+ "fx": {
+  "date": "2026-12-10",
+  "source": "ECB euro foreign exchange reference rates"
+ },
+ "sources": {
+  "directories": [
+   "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt",
+   "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt"
+  ],
+  "directoryFileCreated": "1211202609:16",
+  "fundamentals": "SEC XBRL companyfacts and submissions (data.sec.gov)",
+  "prices": "Yahoo Finance chart endpoint (regular session)",
+  "prefilter": "Nasdaq screener API provider caps (fail only above $250M)"
+ },
+ "assumptions": {
+  "classicCapToNcavMax": 0.6666666666666666,
+  "nearMiss": {
+   "capMaxUSD": 250000000,
+   "fcfToCapMin": 0.75,
+   "peMax": 12.5
+  },
+  "lenderLoanShareOfAssets": 0.5,
+  "lenderSic": [
+   [
+    6000,
+    6199
+   ]
+  ],
+  "dilutionLookbackDays": [
+   300,
+   430
+  ],
+  "interesting": {
+   "capMaxUSD": 250000000,
+   "minTests": 2,
+   "fcfYieldMin": 0.2,
+   "peMax": 12.5,
+   "capToNcavMax": 1,
+   "flags": {
+    "dilutionMax": 0.1,
+    "medianDailyUSDMin": 50000,
+    "oneOffShareMax": 0.25
+   }
+  }
+ },
+ "counts": {
+  "issuers": 5483,
+  "matches": 2,
+  "held": 343,
+  "entries": 120,
+  "results": 1832
+ },
+ "matches": [
+  {
+   "ticker": "CPSS",
+   "allClasses": "CPSS",
+   "venue": "Nasdaq",
+   "mic": "XNAS",
+   "cik": 889609,
+   "company": "CONSUMER PORTFOLIO SERVICES, INC.",
+   "currency": "USD",
+   "exchangeName": "NasdaqGM",
+   "price": 7.54,
+   "priceTime": "2026-12-10 close",
+   "priceBasis": "completed regular-session close (daily bar)",
+   "priceSource": "https://query1.finance.yahoo.com/v8/finance/chart/CPSS?range=1mo&interval=1d&events=split",
+   "shares": 21850564,
+   "sharesAsOf": "2026-10-16",
+   "capUSD": 164753252.56,
+   "fcfUSD": 358831000,
+   "earningsUSD": 23707000,
+   "pe": 6.9495614189901715,
+   "fx": {
+    "USD": 1
+   },
+   "fxDate": null,
+   "evidence": {
+    "bsDate": "2026-09-30",
+    "latestPeriodEnd": "2026-09-30",
+    "ocf": {
+     "valueUSD": 360264000,
+     "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+     "method": "annual+ytd-prior_ytd",
+     "start": "2025-10-01",
+     "end": "2026-09-30",
+     "parts": [
+      {
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "val": 289001000,
+       "accn": "0001683168-26-001856",
+       "form": "10-K",
+       "filed": "2026-03-16",
+       "valUSD": 289001000,
+       "url": "https://www.sec.gov/Archives/edgar/data/889609/000168316826001856/0001683168-26-001856-index.htm"
+      },
+      {
+       "start": "2026-01-01",
+       "end": "2026-09-30",
+       "val": 284512000,
+       "accn": "0001683168-26-008191",
+       "form": "10-Q",
+       "filed": "2026-10-30",
+       "valUSD": 284512000,
+       "url": "https://www.sec.gov/Archives/edgar/data/889609/000168316826008191/0001683168-26-008191-index.htm"
+      },
+      {
+       "start": "2025-01-01",
+       "end": "2025-09-30",
+       "val": 213249000,
+       "accn": "0001683168-26-008191",
+       "form": "10-Q",
+       "filed": "2026-10-30",
+       "valUSD": 213249000,
+       "url": "https://www.sec.gov/Archives/edgar/data/889609/000168316826008191/0001683168-26-008191-index.htm"
+      }
+     ]
+    },
+    "capex": {
+     "valueUSD": 1433000,
+     "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+     "parts": [
+      {
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "val": 709000,
+       "accn": "0001683168-26-001856",
+       "form": "10-K",
+       "filed": "2026-03-16",
+       "valUSD": 709000,
+       "url": "https://www.sec.gov/Archives/edgar/data/889609/000168316826001856/0001683168-26-001856-index.htm"
+      },
+      {
+       "start": "2026-01-01",
+       "end": "2026-09-30",
+       "val": 1368000,
+       "accn": "0001683168-26-008191",
+       "form": "10-Q",
+       "filed": "2026-10-30",
+       "valUSD": 1368000,
+       "url": "https://www.sec.gov/Archives/edgar/data/889609/000168316826008191/0001683168-26-008191-index.htm"
+      },
+      {
+       "start": "2025-01-01",
+       "end": "2025-09-30",
+       "val": 644000,
+       "accn": "0001683168-26-008191",
+       "form": "10-Q",
+       "filed": "2026-10-30",
+       "valUSD": 644000,
+       "url": "https://www.sec.gov/Archives/edgar/data/889609/000168316826008191/0001683168-26-008191-index.htm"
+      }
+     ]
+    },
+    "earnings": {
+     "valueUSD": 23707000,
+     "concept": "us-gaap:NetIncomeLoss",
+     "basis": "net_income_to_parent_no_preferred",
+     "method": "annual+ytd-prior_ytd",
+     "start": "2025-10-01",
+     "end": "2026-09-30",
+     "parts": [
+      {
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "val": 19325000,
+       "accn": "0001683168-26-001856",
+       "form": "10-K",
+       "filed": "2026-03-16",
+       "valUSD": 19325000,
+       "url": "https://www.sec.gov/Archives/edgar/data/889609/000168316826001856/0001683168-26-001856-index.htm"
+      },
+      {
+       "start": "2026-01-01",
+       "end": "2026-09-30",
+       "val": 18726000,
+       "accn": "0001683168-26-008191",
+       "form": "10-Q",
+       "filed": "2026-10-30",
+       "valUSD": 18726000,
+       "url": "https://www.sec.gov/Archives/edgar/data/889609/000168316826008191/0001683168-26-008191-index.htm"
+      },
+      {
+       "start": "2025-01-01",
+       "end": "2025-09-30",
+       "val": 14344000,
+       "accn": "0001683168-26-008191",
+       "form": "10-Q",
+       "filed": "2026-10-30",
+       "valUSD": 14344000,
+       "url": "https://www.sec.gov/Archives/edgar/data/889609/000168316826008191/0001683168-26-008191-index.htm"
+      }
+     ]
+    },
+    "shares": {
+     "value": 21850564,
+     "classes": 1,
+     "rawFacts": 1,
+     "asOf": "2026-10-16",
+     "accn": "0001683168-26-008191",
+     "filed": "2026-10-30",
+     "form": "10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/889609/000168316826008191/0001683168-26-008191-index.htm"
+    },
+    "arithmetic": {
+     "ocf": "Operating cash flow (TTM) = FY 289.001M + YTD 284.512M − prior-year YTD 213.249M = 360.264M",
+     "capex": "Cash capex (TTM) = FY 0.709M + YTD 1.368M − prior-year YTD 0.644M = 1.433M",
+     "fcf": "FCF = OCF 360.264M − capex 1.433M = 358.831M",
+     "earnings": "Earnings to ordinary shareholders (TTM, net_income_to_parent_no_preferred) = FY 19.325M + YTD 18.726M − prior-year YTD 14.344M = 23.707M"
+    }
+   },
+   "arithmetic": {
+    "ocf": "Operating cash flow (TTM) = FY 289.001M + YTD 284.512M − prior-year YTD 213.249M = 360.264M",
+    "capex": "Cash capex (TTM) = FY 0.709M + YTD 1.368M − prior-year YTD 0.644M = 1.433M",
+    "fcf": "FCF = OCF 360.264M − capex 1.433M = 358.831M",
+    "earnings": "Earnings to ordinary shareholders (TTM, net_income_to_parent_no_preferred) = FY 19.325M + YTD 18.726M − prior-year YTD 14.344M = 23.707M",
+    "cap": "Market cap = 21,850,564 shares (cover page 2026-10-16) × 7.54 USD = 164.753M",
+    "rule3": "FCF 358.831M > market cap 164.753M (ratio 2.18)",
+    "rule4": "P/E = 164.753M / 23.707M = 6.95 (0 < P/E < 10)"
+   },
+   "nnwcSecondPass": {
+    "loUSD": -4502336000,
+    "hiUSD": 324488000,
+    "bsDate": "2026-09-30",
+    "flags": [
+     "RESTRICTED_CASH_PRESENT_EXCLUDED",
+     "CURRENT_ASSETS_NOT_TAGGED_UPPER_BOUND_USES_TOTAL_ASSETS"
+    ],
+    "ncavLoUSD": null,
+    "ncavHiUSD": null,
+    "ncavArithmetic": "NCAV not available (current assets not tagged)",
+    "arithmetic": "NNWC lower bound = cash & ST investments 5.147M + 75% receivables 0.000M + 50% inventory 0.000M − liabilities 4507.483M − senior claims 0.000M = -4502.336M",
+    "note": "unclassified balance sheet: the upper bound uses total assets, so the range is not decision-useful"
+   },
+   "research": {
+    "ticker": "CPSS",
+    "allClasses": "CPSS",
+    "venue": "Nasdaq",
+    "mic": "XNAS",
+    "cik": 889609,
+    "company": "CONSUMER PORTFOLIO SERVICES, INC.",
+    "country": "US",
+    "currency": "USD",
+    "price": 7.54,
+    "priceDate": "2026-12-10",
+    "capUSD": 164753252.56,
+    "fxRate": null,
+    "fxDate": null,
+    "fcfReportedUSD": 358831000,
+    "fcfNormalizedUSD": 358831000,
+    "workingCapitalReleaseUSD": null,
+    "earningsReportedUSD": 23707000,
+    "earningsNormalizedUSD": 23707000,
+    "pe": 6.9495614189901715,
+    "peNormalized": 6.9495614189901715,
+    "ncavLoUSD": null,
+    "ncavHiUSD": null,
+    "nnwcLoUSD": -4502336000,
+    "nnwcHiUSD": 324488000,
+    "lender": "SEC SIC 6199",
+    "lenderFcfUSD": -929586000,
+    "dilution": -0.009989648882069324,
+    "liquidity": {
+     "medianDailyUSD": 285270.001411438,
+     "sessions": 22,
+     "zeroVolumeSessions": 0
+    },
+    "oneOffItems": [],
+    "interesting": {
+     "status": "Unresolved",
+     "why": "1 of 3 tests passed, 1 unknown",
+     "tests": [
+      {
+       "id": "fcfYield",
+       "label": "lender FCF / cap",
+       "need": "≥ 0.2",
+       "value": -5.642292249504831,
+       "pass": false
+      },
+      {
+       "id": "pe",
+       "label": "cap / normalized earnings",
+       "need": "0 < P/E < 12.5",
+       "value": 6.9495614189901715,
+       "pass": true
+      },
+      {
+       "id": "capToNcav",
+       "label": "cap / NCAV (lower bound)",
+       "need": "≤ 1",
+       "value": null,
+       "pass": null
+      }
+     ],
+     "flags": [
+      "lender"
+     ]
+    },
+    "periodEnd": "2026-09-30",
+    "bsDate": "2026-09-30",
+    "sources": [
+     "https://www.sec.gov/Archives/edgar/data/889609/000168316826001856/0001683168-26-001856-index.htm",
+     "https://www.sec.gov/Archives/edgar/data/889609/000168316826008191/0001683168-26-008191-index.htm"
+    ],
+    "screen": "match",
+    "rules": {
+     "r1": "Confirmed",
+     "r2": "Confirmed",
+     "r3": "Confirmed",
+     "r4": "Confirmed"
+    },
+    "open": [],
+    "fails": [],
+    "classic": {
+     "status": "Unresolved",
+     "why": "lender: NCAV is not meaningful for a finance balance sheet"
+    },
+    "list": "confirmed"
+   },
+   "oneOffs": {
+    "items": [],
+    "fcfLessOneOffsUSD": null,
+    "note": null
+   },
+   "notes": []
+  },
+  {
+   "ticker": "TOON",
+   "allClasses": "TOON",
+   "venue": "NYSE American",
+   "mic": "XASE",
+   "cik": 1355848,
+   "company": "Kartoon Studios, Inc.",
+   "currency": "USD",
+   "exchangeName": "NYSE American",
+   "price": 0.47,
+   "priceTime": "2026-12-10 close",
+   "priceBasis": "completed regular-session close (daily bar)",
+   "priceSource": "https://query1.finance.yahoo.com/v8/finance/chart/TOON?range=1mo&interval=1d&events=split",
+   "shares": 62447886,
+   "sharesAsOf": "2026-11-16",
+   "capUSD": 29350506.419999998,
+   "fcfUSD": 29971000,
+   "earningsUSD": 9625000,
+   "pe": 3.0494032644155844,
+   "fx": {
+    "USD": 1
+   },
+   "fxDate": null,
+   "evidence": {
+    "bsDate": "2026-09-30",
+    "latestPeriodEnd": "2026-09-30",
+    "ocf": {
+     "valueUSD": 30112000,
+     "concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+     "method": "annual+ytd-prior_ytd",
+     "start": "2025-10-01",
+     "end": "2026-09-30",
+     "parts": [
+      {
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "val": -11406000,
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "valUSD": -11406000,
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      {
+       "start": "2026-01-01",
+       "end": "2026-09-30",
+       "val": 29731000,
+       "accn": "0001683168-26-008777",
+       "form": "10-Q",
+       "filed": "2026-11-16",
+       "valUSD": 29731000,
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+      },
+      {
+       "start": "2025-01-01",
+       "end": "2025-09-30",
+       "val": -11787000,
+       "accn": "0001683168-26-008777",
+       "form": "10-Q",
+       "filed": "2026-11-16",
+       "valUSD": -11787000,
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+      }
+     ]
+    },
+    "capex": {
+     "valueUSD": 141000,
+     "concept": "us-gaap:PaymentsToAcquirePropertyPlantAndEquipment",
+     "parts": [
+      {
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "val": 151000,
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "valUSD": 151000,
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      {
+       "start": "2026-01-01",
+       "end": "2026-09-30",
+       "val": 106000,
+       "accn": "0001683168-26-008777",
+       "form": "10-Q",
+       "filed": "2026-11-16",
+       "valUSD": 106000,
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+      },
+      {
+       "start": "2025-01-01",
+       "end": "2025-09-30",
+       "val": 116000,
+       "accn": "0001683168-26-008777",
+       "form": "10-Q",
+       "filed": "2026-11-16",
+       "valUSD": 116000,
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+      }
+     ]
+    },
+    "earnings": {
+     "valueUSD": 9625000,
+     "concept": "us-gaap:NetIncomeLoss",
+     "basis": "net_income_to_parent_no_preferred",
+     "method": "annual+ytd-prior_ytd",
+     "start": "2025-10-01",
+     "end": "2026-09-30",
+     "parts": [
+      {
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "val": -24532000,
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "valUSD": -24532000,
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      {
+       "start": "2026-01-01",
+       "end": "2026-09-30",
+       "val": 14898000,
+       "accn": "0001683168-26-008777",
+       "form": "10-Q",
+       "filed": "2026-11-16",
+       "valUSD": 14898000,
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+      },
+      {
+       "start": "2025-01-01",
+       "end": "2025-09-30",
+       "val": -19259000,
+       "accn": "0001683168-26-008777",
+       "form": "10-Q",
+       "filed": "2026-11-16",
+       "valUSD": -19259000,
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+      }
+     ]
+    },
+    "shares": {
+     "value": 62447886,
+     "classes": 1,
+     "rawFacts": 1,
+     "asOf": "2026-11-16",
+     "accn": "0001683168-26-008777",
+     "filed": "2026-11-16",
+     "form": "10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+    },
+    "arithmetic": {
+     "ocf": "Operating cash flow (TTM) = FY -11.406M + YTD 29.731M − prior-year YTD -11.787M = 30.112M",
+     "capex": "Cash capex (TTM) = FY 0.151M + YTD 0.106M − prior-year YTD 0.116M = 0.141M",
+     "fcf": "FCF = OCF 30.112M − capex 0.141M = 29.971M",
+     "earnings": "Earnings to ordinary shareholders (TTM, net_income_to_parent_no_preferred) = FY -24.532M + YTD 14.898M − prior-year YTD -19.259M = 9.625M"
+    }
+   },
+   "arithmetic": {
+    "ocf": "Operating cash flow (TTM) = FY -11.406M + YTD 29.731M − prior-year YTD -11.787M = 30.112M",
+    "capex": "Cash capex (TTM) = FY 0.151M + YTD 0.106M − prior-year YTD 0.116M = 0.141M",
+    "fcf": "FCF = OCF 30.112M − capex 0.141M = 29.971M",
+    "earnings": "Earnings to ordinary shareholders (TTM, net_income_to_parent_no_preferred) = FY -24.532M + YTD 14.898M − prior-year YTD -19.259M = 9.625M",
+    "cap": "Market cap = 62,447,886 shares (cover page 2026-11-16) × 0.47 USD = 29.351M",
+    "rule3": "FCF 29.971M > market cap 29.351M (ratio 1.02)",
+    "rule4": "P/E = 29.351M / 9.625M = 3.05 (0 < P/E < 10)"
+   },
+   "nnwcSecondPass": {
+    "loUSD": 2212750,
+    "hiUSD": 15302750,
+    "bsDate": "2026-09-30",
+    "flags": [
+     "STI_UNSUFFIXED_TAG_COUNTED_FITS_CURRENT_ASSETS"
+    ],
+    "ncavLoUSD": 17425000,
+    "ncavHiUSD": 17425000,
+    "ncavArithmetic": "NCAV = current assets 54.606M − liabilities 35.960M − senior claims (1.221M to 1.221M) = 17.425M to 17.425M",
+    "arithmetic": "NNWC lower bound = cash & ST investments 33.027M + 75% receivables 6.367M + 50% inventory 0.000M − liabilities 35.960M − senior claims 1.221M = 2.213M",
+    "note": null
+   },
+   "research": {
+    "ticker": "TOON",
+    "allClasses": "TOON",
+    "venue": "NYSE American",
+    "mic": "XASE",
+    "cik": 1355848,
+    "company": "Kartoon Studios, Inc.",
+    "country": "US",
+    "currency": "USD",
+    "price": 0.47,
+    "priceDate": "2026-12-10",
+    "capUSD": 29350506.419999998,
+    "fxRate": null,
+    "fxDate": null,
+    "fcfReportedUSD": 29971000,
+    "fcfNormalizedUSD": -9753000,
+    "workingCapitalReleaseUSD": 524000,
+    "earningsReportedUSD": 9625000,
+    "earningsNormalizedUSD": -17818000,
+    "pe": 3.0494032644155844,
+    "peNormalized": null,
+    "ncavLoUSD": 17425000,
+    "ncavHiUSD": 17425000,
+    "nnwcLoUSD": 2212750,
+    "nnwcHiUSD": 15302750,
+    "lender": null,
+    "lenderFcfUSD": null,
+    "dilution": 0.15846542156759424,
+    "liquidity": {
+     "medianDailyUSD": 95980.50092458725,
+     "sessions": 22,
+     "zeroVolumeSessions": 0
+    },
+    "oneOffItems": [
+     {
+      "kind": "cash",
+      "concept": "us-gaap:ProceedsFromLegalSettlements",
+      "label": "legal settlement proceeds",
+      "valueUSD": 39200000,
+      "period": "2026-01-01..2026-09-30",
+      "partial": true,
+      "filing": {
+       "accn": "0001683168-26-008777",
+       "form": "10-Q",
+       "filed": "2026-11-16",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": 39200000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       }
+      ],
+      "share": 1.3079309999666344
+     },
+     {
+      "kind": "cash",
+      "concept": "us-gaap:IncreaseDecreaseInContractWithCustomerLiability",
+      "label": "change in deferred revenue (working capital)",
+      "valueUSD": -2566000,
+      "period": "2025-10-01..2026-09-30",
+      "partial": false,
+      "filing": {
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-003977",
+        "form": "10-Q",
+        "filed": "2026-05-15",
+        "period": "2026-01-01..2026-03-31",
+        "value": -729000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826003977/0001683168-26-003977-index.htm"
+       },
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": -1479000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       },
+       {
+        "accn": "0001683168-26-008777",
+        "form": "10-Q",
+        "filed": "2026-11-16",
+        "period": "2026-01-01..2026-09-30",
+        "value": -1386000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+       }
+      ],
+      "share": -0.0856160955590404
+     },
+     {
+      "kind": "cash",
+      "concept": "us-gaap:IncreaseDecreaseInAccountsPayable",
+      "label": "change in payables (working capital)",
+      "valueUSD": 3237000,
+      "period": "2025-10-01..2026-09-30",
+      "partial": false,
+      "filing": {
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-003977",
+        "form": "10-Q",
+        "filed": "2026-05-15",
+        "period": "2026-01-01..2026-03-31",
+        "value": -4959000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826003977/0001683168-26-003977-index.htm"
+       },
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": -6425000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       },
+       {
+        "accn": "0001683168-26-008777",
+        "form": "10-Q",
+        "filed": "2026-11-16",
+        "period": "2026-01-01..2026-09-30",
+        "value": -607000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+       }
+      ],
+      "share": 0.10800440425744887
+     },
+     {
+      "kind": "earnings",
+      "concept": "us-gaap:LitigationSettlementInterest",
+      "label": "litigation settlement",
+      "valueUSD": 39238000,
+      "period": "2026-01-01..2026-09-30",
+      "partial": true,
+      "filing": {
+       "accn": "0001683168-26-008777",
+       "form": "10-Q",
+       "filed": "2026-11-16",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": 39238000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       }
+      ],
+      "share": 4.076675324675325
+     },
+     {
+      "kind": "earnings",
+      "concept": "us-gaap:GainsLossesOnExtinguishmentOfDebt",
+      "label": "debt extinguishment",
+      "valueUSD": -1295000,
+      "period": "2025-10-01..2026-09-30",
+      "partial": false,
+      "filing": {
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-003977",
+        "form": "10-Q",
+        "filed": "2026-05-15",
+        "period": "2026-01-01..2026-03-31",
+        "value": -124000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826003977/0001683168-26-003977-index.htm"
+       },
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": -754000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       },
+       {
+        "accn": "0001683168-26-008777",
+        "form": "10-Q",
+        "filed": "2026-11-16",
+        "period": "2026-01-01..2026-09-30",
+        "value": -754000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+       }
+      ],
+      "share": -0.13454545454545455
+     },
+     {
+      "kind": "earnings",
+      "concept": "us-gaap:DebtSecuritiesRealizedGainLoss",
+      "label": "realized gain on debt securities",
+      "valueUSD": 22193000,
+      "period": "2025-10-01..2026-09-30",
+      "partial": false,
+      "filing": {
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-008777",
+        "form": "10-Q",
+        "filed": "2026-11-16",
+        "period": "2026-01-01..2026-09-30",
+        "value": 22193000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+       }
+      ],
+      "share": 2.3057662337662337
+     },
+     {
+      "kind": "earnings",
+      "concept": "us-gaap:GainLossOnInvestments",
+      "label": "gain/loss on investments",
+      "valueUSD": -4357000,
+      "period": "2026-01-01..2026-09-30",
+      "partial": true,
+      "filing": {
+       "accn": "0001683168-26-008777",
+       "form": "10-Q",
+       "filed": "2026-11-16",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-003977",
+        "form": "10-Q",
+        "filed": "2026-05-15",
+        "period": "2026-01-01..2026-03-31",
+        "value": 3000000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826003977/0001683168-26-003977-index.htm"
+       },
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": 3500000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       }
+      ],
+      "share": -0.4526753246753247
+     },
+     {
+      "kind": "earnings",
+      "concept": "us-gaap:AssetImpairmentCharges",
+      "label": "impairment",
+      "valueUSD": 29136000,
+      "period": "2025-10-01..2026-09-30",
+      "partial": false,
+      "filing": {
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-003977",
+        "form": "10-Q",
+        "filed": "2026-05-15",
+        "period": "2026-01-01..2026-03-31",
+        "value": 0,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826003977/0001683168-26-003977-index.htm"
+       },
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": 0,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       },
+       {
+        "accn": "0001683168-26-008777",
+        "form": "10-Q",
+        "filed": "2026-11-16",
+        "period": "2026-01-01..2026-09-30",
+        "value": 897000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+       }
+      ],
+      "share": 3.027116883116883
+     },
+     {
+      "kind": "earnings",
+      "concept": "us-gaap:OtherNonoperatingIncomeExpense",
+      "label": "other non-operating income/expense",
+      "valueUSD": 25086000,
+      "period": "2025-10-01..2026-09-30",
+      "partial": false,
+      "filing": {
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-003977",
+        "form": "10-Q",
+        "filed": "2026-05-15",
+        "period": "2026-01-01..2026-03-31",
+        "value": -3369000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826003977/0001683168-26-003977-index.htm"
+       },
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": 27738000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       },
+       {
+        "accn": "0001683168-26-008777",
+        "form": "10-Q",
+        "filed": "2026-11-16",
+        "period": "2026-01-01..2026-09-30",
+        "value": 26614000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+       }
+      ],
+      "share": 2.6063376623376624
+     }
+    ],
+    "interesting": {
+     "status": "No",
+     "why": "0 of 3 tests passed",
+     "tests": [
+      {
+       "id": "fcfYield",
+       "label": "normalized FCF / cap",
+       "need": "≥ 0.2",
+       "value": -0.3322940960689564,
+       "pass": false
+      },
+      {
+       "id": "pe",
+       "label": "cap / normalized earnings",
+       "need": "0 < P/E < 12.5",
+       "value": null,
+       "pass": false
+      },
+      {
+       "id": "capToNcav",
+       "label": "cap / NCAV (lower bound)",
+       "need": "≤ 1",
+       "value": 1.6843906123385939,
+       "pass": false
+      }
+     ],
+     "flags": [
+      "dilution 15.8% in ~12 months",
+      "one-offs or working capital are 133% of reported FCF"
+     ]
+    },
+    "periodEnd": "2026-09-30",
+    "bsDate": "2026-09-30",
+    "sources": [
+     "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm",
+     "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+    ],
+    "screen": "match",
+    "rules": {
+     "r1": "Confirmed",
+     "r2": "Confirmed",
+     "r3": "Confirmed",
+     "r4": "Confirmed"
+    },
+    "open": [],
+    "fails": [],
+    "classic": {
+     "status": "Failed",
+     "why": "market cap above ⅔ of NCAV (1.68× NCAV)"
+    },
+    "list": "confirmed"
+   },
+   "oneOffs": {
+    "items": [
+     {
+      "kind": "cash",
+      "concept": "us-gaap:ProceedsFromLegalSettlements",
+      "label": "legal settlement proceeds",
+      "valueUSD": 39200000,
+      "period": "2026-01-01..2026-09-30",
+      "partial": true,
+      "filing": {
+       "accn": "0001683168-26-008777",
+       "form": "10-Q",
+       "filed": "2026-11-16",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": 39200000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       }
+      ],
+      "share": 1.3079309999666344
+     },
+     {
+      "kind": "cash",
+      "concept": "us-gaap:IncreaseDecreaseInContractWithCustomerLiability",
+      "label": "change in deferred revenue (working capital)",
+      "valueUSD": -2566000,
+      "period": "2025-10-01..2026-09-30",
+      "partial": false,
+      "filing": {
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-003977",
+        "form": "10-Q",
+        "filed": "2026-05-15",
+        "period": "2026-01-01..2026-03-31",
+        "value": -729000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826003977/0001683168-26-003977-index.htm"
+       },
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": -1479000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       },
+       {
+        "accn": "0001683168-26-008777",
+        "form": "10-Q",
+        "filed": "2026-11-16",
+        "period": "2026-01-01..2026-09-30",
+        "value": -1386000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+       }
+      ],
+      "share": -0.0856160955590404
+     },
+     {
+      "kind": "cash",
+      "concept": "us-gaap:IncreaseDecreaseInAccountsPayable",
+      "label": "change in payables (working capital)",
+      "valueUSD": 3237000,
+      "period": "2025-10-01..2026-09-30",
+      "partial": false,
+      "filing": {
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-003977",
+        "form": "10-Q",
+        "filed": "2026-05-15",
+        "period": "2026-01-01..2026-03-31",
+        "value": -4959000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826003977/0001683168-26-003977-index.htm"
+       },
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": -6425000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       },
+       {
+        "accn": "0001683168-26-008777",
+        "form": "10-Q",
+        "filed": "2026-11-16",
+        "period": "2026-01-01..2026-09-30",
+        "value": -607000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+       }
+      ],
+      "share": 0.10800440425744887
+     },
+     {
+      "kind": "earnings",
+      "concept": "us-gaap:LitigationSettlementInterest",
+      "label": "litigation settlement",
+      "valueUSD": 39238000,
+      "period": "2026-01-01..2026-09-30",
+      "partial": true,
+      "filing": {
+       "accn": "0001683168-26-008777",
+       "form": "10-Q",
+       "filed": "2026-11-16",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": 39238000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       }
+      ],
+      "share": 4.076675324675325
+     },
+     {
+      "kind": "earnings",
+      "concept": "us-gaap:GainsLossesOnExtinguishmentOfDebt",
+      "label": "debt extinguishment",
+      "valueUSD": -1295000,
+      "period": "2025-10-01..2026-09-30",
+      "partial": false,
+      "filing": {
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-003977",
+        "form": "10-Q",
+        "filed": "2026-05-15",
+        "period": "2026-01-01..2026-03-31",
+        "value": -124000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826003977/0001683168-26-003977-index.htm"
+       },
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": -754000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       },
+       {
+        "accn": "0001683168-26-008777",
+        "form": "10-Q",
+        "filed": "2026-11-16",
+        "period": "2026-01-01..2026-09-30",
+        "value": -754000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+       }
+      ],
+      "share": -0.13454545454545455
+     },
+     {
+      "kind": "earnings",
+      "concept": "us-gaap:DebtSecuritiesRealizedGainLoss",
+      "label": "realized gain on debt securities",
+      "valueUSD": 22193000,
+      "period": "2025-10-01..2026-09-30",
+      "partial": false,
+      "filing": {
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-008777",
+        "form": "10-Q",
+        "filed": "2026-11-16",
+        "period": "2026-01-01..2026-09-30",
+        "value": 22193000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+       }
+      ],
+      "share": 2.3057662337662337
+     },
+     {
+      "kind": "earnings",
+      "concept": "us-gaap:GainLossOnInvestments",
+      "label": "gain/loss on investments",
+      "valueUSD": -4357000,
+      "period": "2026-01-01..2026-09-30",
+      "partial": true,
+      "filing": {
+       "accn": "0001683168-26-008777",
+       "form": "10-Q",
+       "filed": "2026-11-16",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-003977",
+        "form": "10-Q",
+        "filed": "2026-05-15",
+        "period": "2026-01-01..2026-03-31",
+        "value": 3000000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826003977/0001683168-26-003977-index.htm"
+       },
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": 3500000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       }
+      ],
+      "share": -0.4526753246753247
+     },
+     {
+      "kind": "earnings",
+      "concept": "us-gaap:AssetImpairmentCharges",
+      "label": "impairment",
+      "valueUSD": 29136000,
+      "period": "2025-10-01..2026-09-30",
+      "partial": false,
+      "filing": {
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-003977",
+        "form": "10-Q",
+        "filed": "2026-05-15",
+        "period": "2026-01-01..2026-03-31",
+        "value": 0,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826003977/0001683168-26-003977-index.htm"
+       },
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": 0,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       },
+       {
+        "accn": "0001683168-26-008777",
+        "form": "10-Q",
+        "filed": "2026-11-16",
+        "period": "2026-01-01..2026-09-30",
+        "value": 897000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+       }
+      ],
+      "share": 3.027116883116883
+     },
+     {
+      "kind": "earnings",
+      "concept": "us-gaap:OtherNonoperatingIncomeExpense",
+      "label": "other non-operating income/expense",
+      "valueUSD": 25086000,
+      "period": "2025-10-01..2026-09-30",
+      "partial": false,
+      "filing": {
+       "accn": "0001683168-26-002452",
+       "form": "10-K",
+       "filed": "2026-03-31",
+       "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826002452/0001683168-26-002452-index.htm"
+      },
+      "alsoReportedIn": [
+       {
+        "accn": "0001683168-26-003977",
+        "form": "10-Q",
+        "filed": "2026-05-15",
+        "period": "2026-01-01..2026-03-31",
+        "value": -3369000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826003977/0001683168-26-003977-index.htm"
+       },
+       {
+        "accn": "0001683168-26-006405",
+        "form": "10-Q",
+        "filed": "2026-08-14",
+        "period": "2026-01-01..2026-06-30",
+        "value": 27738000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826006405/0001683168-26-006405-index.htm"
+       },
+       {
+        "accn": "0001683168-26-008777",
+        "form": "10-Q",
+        "filed": "2026-11-16",
+        "period": "2026-01-01..2026-09-30",
+        "value": 26614000,
+        "url": "https://www.sec.gov/Archives/edgar/data/1355848/000168316826008777/0001683168-26-008777-index.htm"
+       }
+      ],
+      "share": 2.6063376623376624
+     }
+    ],
+    "fcfLessOneOffsUSD": -9229000,
+    "note": "Shown for review only; the screen uses reported FCF unchanged. XBRL does not show which cash-flow section a settlement sits in: confirm it is inside operating activities in the filing."
+   },
+   "notes": []
+  }
+ ]
+}
