@@ -19,6 +19,15 @@ test('directory parser: symbols, names, duplicates, scripts ignored', () => {
   assert.deepEqual(parseDirectoryPage('<p>no symbols</p>'), []);
 });
 
+test('directory parser: schema.org ItemList in the server-rendered page', () => {
+  const j = { mainEntity: { '@type': 'ItemList', numberOfItems: 3, itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Teva Pharmaceutical Industries Limited', url: 'https://6ix.com/stock/tase-teva/teva-pharmaceutical-industries-ltd' },
+    { '@type': 'ListItem', position: 2, name: 'Bank Leumi Le-Israel B.M.', url: 'https://6ix.com/stock/tase-lumi/bank-leumi-le-israel-bm' },
+    { '@type': 'ListItem', position: 3, name: 'Breadcrumb', url: 'https://6ix.com/stocks' }] } };
+  const html = `<head><script type="application/ld+json">${JSON.stringify(j)}</script></head><body>TASE: OTHER</body>`;
+  assert.deepEqual(parseDirectoryPage(html), [{ symbol: 'TEVA', name: 'Teva Pharmaceutical Industries Limited' }, { symbol: 'LUMI', name: 'Bank Leumi Le-Israel B.M.' }]);
+});
+
 test('robots.txt is respected', () => {
   assert.equal(robotsAllows('User-agent: *\nDisallow: /stocks/', '/stocks/exchange/tase'), false);
   assert.equal(robotsAllows('User-agent: *\nDisallow: /admin', '/stocks/exchange/tase'), true);

@@ -10,6 +10,18 @@ const text = s => s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g
 
 // Returns [{ symbol, name }] in page order. A name is the nearest preceding text line that is not a label or a count.
 export function parseDirectoryPage(html) {
+  // Server-rendered schema.org ItemList: [{ name, url: https://6ix.com/stock/tase-<symbol>/<slug> }]
+  const ld = [], seenLd = new Set();
+  for (const [, body] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    let j; try { j = JSON.parse(body); } catch { continue; }
+    for (const it of j?.mainEntity?.itemListElement || []) {
+      const m = String(it?.url || '').match(/\/stock\/tase-([a-z0-9][a-z0-9.\-]{0,11})\//i);
+      if (!m) continue;
+      const symbol = m[1].toUpperCase();
+      if (!seenLd.has(symbol)) { seenLd.add(symbol); ld.push({ symbol, name: it.name || null }); }
+    }
+  }
+  if (ld.length) return ld;
   const lines = text(html).split('\n').map(s => s.trim()).filter(Boolean), out = [], seen = new Set();
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^TASE\s*:\s*([A-Z0-9][A-Z0-9.\-]{0,11})$/) || (lines[i] === 'TASE:' && /^[A-Z0-9][A-Z0-9.\-]{0,11}$/.test(lines[i + 1] || '') ? [null, lines[i + 1]] : null);
@@ -42,7 +54,7 @@ export async function taseUniverse({ get, log = () => {}, maxPages = 20, pause =
   for (let p = 1; p <= maxPages; p++) {
     let html;
     try { html = await get(p === 1 ? UNIVERSE_SOURCE : `${UNIVERSE_SOURCE}?page=${p}`, { as: 'text' }); } catch (e) { notes.push(`page ${p}: ${e.message}`); break; }
-    if (p === 1 && debug) debug({ length: html.length, taseMentions: (html.match(/TASE/g) || []).length, itemList: html.slice(html.indexOf('itemListElement'), html.indexOf('itemListElement') + 2500), body: html.slice(html.indexOf('<h1'), html.indexOf('<h1') + 5000).replace(/\s+/g, ' ') });
+    if (p === 1 && debug) debug({ length: html.length, taseMentions: (html.match(/TASE/g) || []).length, head: html.slice(0, 1500).replace(/\s+/g, ' ') });
     const rows = parseDirectoryPage(html).filter(r => !seen.has(r.symbol));
     log(`TASE directory page ${p}: ${rows.length} new symbols`);
     if (!rows.length) break;
