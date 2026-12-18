@@ -1,160 +1,277 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="he">
+<html dir="rtl" lang="he" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>דשבורד תיק — סטופים ויעדים</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="dashboard.css">
   <link rel="icon" href="icons/32.png">
   <script src="boot.js"></script>
 </head>
 <body>
+  <div class="chrome">
   <header class="top">
-    <div class="top__title">
-      <h1>התיק שלי</h1>
-      <p class="muted" id="updated" aria-live="polite">טוען נתונים…</p>
+    <div class="top__brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg></span>
+      <div>
+        <h1>התיק שלי</h1>
+        <p class="top__sub" id="updated" aria-live="polite">טוען נתונים…</p>
+      </div>
     </div>
     <div class="top__actions">
       <span class="chip" id="market"></span>
-      <button class="btn btn--primary" id="refresh" type="button">רענון</button>
+      <button class="btn btn--ghost cmdk-btn" id="cmdk-open" type="button" aria-keyshortcuts="Control+K Meta+K" title="חיפוש ופקודות מהירות (Ctrl+K)">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="cmdk-btn__label">חיפוש ופקודות</span><kbd>⌘K</kbd>
+      </button>
+      <button class="btn btn--icon" id="theme" type="button" aria-label="החלפת ערכת צבעים" title="בהיר / כהה">
+        <svg class="ic ic--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+        <svg class="ic ic--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button class="btn btn--primary" id="refresh" type="button">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>רענון</span>
+      </button>
     </div>
   </header>
+
+  <nav class="sheets" aria-label="גיליונות">
+    <div class="sheets__track" role="tablist" id="tabs">
+      <button role="tab" type="button" data-go="overview" id="tab-overview" aria-controls="sheet-overview"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>סקירה<span class="count" id="cnt-overview" hidden></span></button>
+      <button role="tab" type="button" data-go="orders" id="tab-orders" aria-controls="sheet-orders"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>פקודות לברוקר<span class="count" id="cnt-orders" hidden></span></button>
+      <button role="tab" type="button" data-go="positions" id="tab-positions" aria-controls="sheet-positions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>מניות<span class="count" id="cnt-positions" hidden></span></button>
+      <button role="tab" type="button" data-go="glide" id="tab-glide" aria-controls="sheet-glide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l7 7 4-4 7 7"/><path d="M21 10v6h-6"/></svg>תוכנית ירידה<span class="count" id="cnt-glide" hidden></span></button>
+      <button role="tab" type="button" data-go="money" id="tab-money" aria-controls="sheet-money"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/><path d="M6 6l9-3 2 3"/></svg>כסף פנוי</button>
+      <button role="tab" type="button" data-go="funds" id="tab-funds" aria-controls="sheet-funds"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>מדדים וקרנות<span class="count" id="cnt-funds" hidden></span></button>
+      <button role="tab" type="button" data-go="journal" id="tab-journal" aria-controls="sheet-journal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7h6"/></svg>יומן</button>
+      <button role="tab" type="button" data-go="settings" id="tab-settings" aria-controls="sheet-settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הגדרות וגיבוי</button>
+    </div>
+  </nav>
+  </div>
 
   <div class="boot-error card" id="boot-error" hidden role="alert"></div>
 
   <main id="main">
-    <section aria-labelledby="h-onboard" class="card" id="onboard" hidden>
+    <section aria-labelledby="h-onboard" class="card onboard" id="onboard" hidden>
+      <span class="onboard__icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg></span>
       <h2 id="h-onboard">טעינת התיק</h2>
       <p>ההחזקות שלך לא שמורות באתר, כי הקוד ציבורי. טען את קובץ התיק (<code>portfolio.json</code>, או קובץ שייצאת מהדשבורד). הוא נשמר רק בדפדפן הזה.</p>
       <label class="btn btn--primary" for="import-first">בחירת קובץ תיק</label>
       <input id="import-first" type="file" accept="application/json,.json" hidden>
     </section>
 
-    <section aria-labelledby="h-actions" class="card">
-      <h2 id="h-actions">מה צריך לעשות עכשיו</h2>
-      <ul class="alerts" id="alerts"><li class="skeleton">בודק את הכללים…</li></ul>
+    <!-- ============ סקירה ============ -->
+    <section class="sheet" id="sheet-overview" role="tabpanel" aria-labelledby="tab-overview" data-sheet="overview">
+      <section class="hero card" aria-label="שווי התיק">
+        <div class="hero__main">
+          <span class="eyebrow">שווי התיק</span>
+          <div class="hero__value" id="pv">—</div>
+          <div class="hero__delta" id="pv-delta"></div>
+          <div class="hero__meta" id="pv-meta"></div>
+        </div>
+        <div class="alloc" id="alloc"></div>
+      </section>
+
+      <section aria-label="מדדי תיק" class="kpis" id="kpis"></section>
+
+      <div class="grid2 grid2--wide">
+        <section aria-labelledby="h-actions" class="card">
+          <div class="card__head">
+            <h2 id="h-actions">מה צריך לעשות עכשיו</h2>
+            <span class="pill" id="alerts-count"></span>
+          </div>
+          <ul class="alerts" id="alerts"><li class="skeleton">בודק את הכללים…</li></ul>
+        </section>
+        <section aria-labelledby="h-next" class="card">
+          <div class="card__head">
+            <h2 id="h-next">פקודות לביצוע בברוקר</h2>
+            <button class="btn btn--sm btn--ghost" data-go="orders" type="button">לכל הפקודות<svg class="ic ic--flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          </div>
+          <div id="next-orders"></div>
+        </section>
+      </div>
+
+      <section aria-labelledby="h-tiles" class="card">
+        <div class="card__head">
+          <h2 id="h-tiles">המניות במבט אחד</h2>
+          <span class="legend-inline" aria-hidden="true"><i class="lg lg--stop"></i>סטופ<i class="lg lg--sugg"></i>סטופ מוצע<i class="lg lg--t"></i>יעדים<i class="lg lg--dot"></i>מחיר</span>
+        </div>
+        <div class="tiles" id="tiles"></div>
+      </section>
     </section>
 
-    <section aria-label="מדדי תיק" class="kpis" id="kpis"></section>
+    <!-- ============ פקודות ============ -->
+    <section class="sheet" id="sheet-orders" role="tabpanel" aria-labelledby="tab-orders" data-sheet="orders" hidden>
+      <div class="sheet__head">
+        <div>
+          <h2>פקודות לברוקר</h2>
+          <p class="muted">מה להזין עכשיו, ומה אמור לעמוד בברוקר אחרי זה. כל שורה מוכנה להעתקה.</p>
+        </div>
+        <div class="stat-row" id="orders-stats"></div>
+      </div>
 
-    <section aria-labelledby="h-pos" class="card">
-      <div class="card__head">
-        <h2 id="h-pos">מניות בודדות: מחירי יציאה</h2>
-        <button class="btn btn--ghost" id="add-stock" type="button">הוספת מניה</button>
-      </div>
-      <p class="muted small">סטופ מוצע = הגבוה מבין הסטופ הפעיל לבין שיא הסגירה מאז ההפעלה פחות 2×ATR(14, Wilder). מחושב מסגירות שהושלמו בלבד. סטופ פעיל לא יורד לעולם.</p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="טבלת מניות">
-        <table class="tbl" id="positions">
-          <thead><tr>
-            <th scope="col">מניה</th>
-            <th scope="col" class="num">מחיר</th>
-            <th scope="col" class="num">יומי</th>
-            <th scope="col" class="num">סטופ פעיל</th>
-            <th scope="col" class="num">סטופ מוצע</th>
-            <th scope="col" class="num">מרחק לסטופ</th>
-            <th scope="col" class="num">יעד 1</th>
-            <th scope="col" class="num">יעד 2</th>
-            <th scope="col" class="track-col" title="אדום: סטופ · כתום: סטופ מוצע · ירוק: יעדים · נקודה: מחיר">מיקום בין סטופ ליעדים</th>
-            <th scope="col" class="num">רווח ₪ / מס</th>
-            <th scope="col" class="num">משקל</th>
-            <th scope="col" class="num">סיכון</th>
-            <th scope="col">סטטוס</th>
-            <th scope="col"><span class="sr-only">פעולות</span></th>
-          </tr></thead>
-          <tbody><tr><td colspan="14" class="skeleton">טוען…</td></tr></tbody>
-        </table>
-      </div>
-      <div id="sold-wrap" hidden>
-        <h3>מניות שנמכרו: מעקב חזרה</h3>
+      <section aria-labelledby="h-new" class="card">
+        <div class="card__head"><h2 id="h-new">פקודות חדשות להזנה</h2><button class="btn btn--sm btn--ghost" id="copy-all" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>העתקת הכול</button></div>
+        <div class="tickets" id="tickets"></div>
+      </section>
+
+      <section aria-labelledby="h-orders" class="card">
+        <div class="card__head"><h2 id="h-orders">פקודות עומדות ורמות מימוש</h2></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="פקודות עומדות בברוקר">
+          <table class="tbl" id="orders"><thead><tr>
+            <th scope="col" rowspan="2">מניה</th>
+            <th scope="col" colspan="2" class="grp grp--stop">עומדת בברוקר: Stop MKT</th>
+            <th scope="col" rowspan="2" class="num">אחרי העדכון</th>
+            <th scope="col" colspan="2" class="grp grp--tp">התראה: יעד 1</th>
+            <th scope="col" colspan="2" class="grp grp--tp">התראה: יעד 2</th>
+            <th scope="col" rowspan="2">מה עושים ביעד</th></tr><tr>
+            <th scope="col" class="num">טריגר</th><th scope="col" class="num">כמות</th>
+            <th scope="col" class="num">טריגר</th><th scope="col" class="num">כמות</th>
+            <th scope="col" class="num">טריגר</th><th scope="col" class="num">כמות</th>
+          </tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <details class="card explain">
+        <summary><h2>איך זה עובד מול הברוקר</h2></summary>
+        <p class="muted">הברוקר מאפשר פקודת מכירה אחת על אותן מניות. לכן הפקודה העומדת היא תמיד <b>Stop MKT</b> (GTC) על כל הכמות. Stop LMT עלול לא להתבצע בפער פתיחה.
+          היעדים אינם פקודות: הדשבורד מתריע כשהמחיר במרחק 2% מהיעד וכשהוא מגיע אליו. אז מבטלים את ה־Stop MKT, מוכרים, ומציבים Stop MKT חדש על היתרה. בדיקה ברקע כל 5 דקות.</p>
+      </details>
+    </section>
+
+    <!-- ============ מניות ============ -->
+    <section class="sheet" id="sheet-positions" role="tabpanel" aria-labelledby="tab-positions" data-sheet="positions" hidden>
+      <section aria-labelledby="h-pos" class="card">
+        <div class="card__head">
+          <h2 id="h-pos">מניות בודדות: מחירי יציאה</h2>
+          <button class="btn btn--ghost" id="add-stock" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>הוספת מניה</button>
+        </div>
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="סינון" id="pos-filter">
+            <button type="button" data-filter="all" aria-pressed="true">הכול</button>
+            <button type="button" data-filter="action" aria-pressed="false">דורש פעולה</button>
+            <button type="button" data-filter="near" aria-pressed="false">קרוב לסטופ</button>
+            <button type="button" data-filter="target" aria-pressed="false">קרוב ליעד</button>
+            <button type="button" data-filter="trail" aria-pressed="false">סטופ נגרר</button>
+          </div>
+          <label class="search"><span class="sr-only">חיפוש מניה</span>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="pos-search" type="search" placeholder="חיפוש סימול או שם" autocomplete="off"></label>
+        </div>
+        <p class="muted small">סטופ מוצע = הגבוה מבין הסטופ הפעיל לבין שיא הסגירה מאז ההפעלה פחות 2×ATR(14, Wilder). מחושב מסגירות שהושלמו בלבד. סטופ פעיל לא יורד לעולם.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="טבלת מניות">
+          <table class="tbl tbl--pos" id="positions">
+            <thead><tr>
+              <th scope="col">מניה</th>
+              <th scope="col" class="num">מחיר</th>
+              <th scope="col" class="num">יומי</th>
+              <th scope="col" class="num">סטופ פעיל</th>
+              <th scope="col" class="num">סטופ מוצע</th>
+              <th scope="col" class="num">מרחק לסטופ</th>
+              <th scope="col" class="num">יעד 1</th>
+              <th scope="col" class="num">יעד 2</th>
+              <th scope="col" class="track-col" title="אדום: סטופ · כתום: סטופ מוצע · ירוק: יעדים · נקודה: מחיר">מיקום בין סטופ ליעדים</th>
+              <th scope="col" class="num">רווח ₪ / מס</th>
+              <th scope="col" class="num">משקל</th>
+              <th scope="col" class="num">סיכון</th>
+              <th scope="col">סטטוס</th>
+              <th scope="col"><span class="sr-only">פעולות</span></th>
+            </tr></thead>
+            <tbody><tr><td colspan="14" class="skeleton">טוען…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card" id="sold-wrap" hidden aria-labelledby="h-sold">
+        <h2 id="h-sold">מניות שנמכרו: מעקב חזרה</h2>
         <div class="table-wrap"><table class="tbl" id="sold"><thead><tr>
           <th scope="col">מניה</th><th scope="col" class="num">מחיר</th><th scope="col" class="num">רמת חזרה</th>
           <th scope="col" class="num">ימי מסחר מאז המכירה</th><th scope="col">סטטוס</th><th scope="col"><span class="sr-only">פעולות</span></th>
         </tr></thead><tbody></tbody></table></div>
-      </div>
+      </section>
     </section>
 
-    <section aria-labelledby="h-orders" class="card">
-      <h2 id="h-orders">פקודה עומדת בברוקר ורמות מימוש</h2>
-      <p class="muted small">הברוקר מאפשר פקודת מכירה אחת על אותן מניות. לכן הפקודה העומדת היא תמיד <b>Stop MKT</b> (GTC) על כל הכמות. Stop LMT עלול לא להתבצע בפער פתיחה.
-        היעדים אינם פקודות: הדשבורד מתריע כשהמחיר במרחק 2% מהיעד וכשהוא מגיע אליו. אז מבטלים את ה־Stop MKT, מוכרים, ומציבים Stop MKT חדש על היתרה. בדיקה ברקע כל 5 דקות.</p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="פקודות לברוקר">
-        <table class="tbl" id="orders"><thead><tr>
-          <th scope="col" rowspan="2">מניה</th>
-          <th scope="col" colspan="2" class="grp grp--stop">פקודה עומדת: Stop MKT</th>
-          <th scope="col" colspan="2" class="grp grp--tp">התראה: יעד 1</th>
-          <th scope="col" colspan="2" class="grp grp--tp">התראה: יעד 2</th>
-          <th scope="col" rowspan="2">הערה</th></tr><tr>
-          <th scope="col" class="num">טריגר</th><th scope="col" class="num">כמות</th>
-          <th scope="col" class="num">טריגר</th><th scope="col" class="num">כמות</th>
-          <th scope="col" class="num">טריגר</th><th scope="col" class="num">כמות</th>
-        </tr></thead><tbody></tbody></table>
-      </div>
-    </section>
-
-    <section aria-labelledby="h-glide" class="card">
-      <h2 id="h-glide">תוכנית ירידה ל־20% מניות בודדות</h2>
-      <p class="muted small" id="glide-sub"></p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="תוכנית ירידה">
-        <table class="tbl" id="glide"><thead><tr>
-          <th scope="col">מניה</th><th scope="col" class="num">כמות למכירה</th><th scope="col" class="num">סכום ₪</th><th scope="col" class="num">רווח ממומש ₪</th><th scope="col" class="num">מס משוער ₪</th><th scope="col">סיבה</th><th scope="col"><span class="sr-only">פעולות</span></th>
-        </tr></thead><tbody></tbody></table>
-      </div>
-    </section>
-
-    <div class="grid2">
-      <section aria-labelledby="h-vix" class="card">
-        <h2 id="h-vix">VIX ותקציב לכסף פנוי</h2>
-        <div id="vix"></div>
-        <div class="field">
-          <label for="cash">מזומן זמין בחשבון (₪)</label>
-          <input id="cash" type="number" inputmode="decimal" min="0" step="100">
+    <!-- ============ תוכנית ירידה ============ -->
+    <section class="sheet" id="sheet-glide" role="tabpanel" aria-labelledby="tab-glide" data-sheet="glide" hidden>
+      <section aria-labelledby="h-glide" class="card">
+        <h2 id="h-glide">תוכנית ירידה ל־20% מניות בודדות</h2>
+        <div class="glide-progress" id="glide-progress"></div>
+        <p class="muted small" id="glide-sub"></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="תוכנית ירידה">
+          <table class="tbl" id="glide"><thead><tr>
+            <th scope="col">מניה</th><th scope="col" class="num">כמות למכירה</th><th scope="col" class="num">סכום ₪</th><th scope="col" class="num">רווח ממומש ₪</th><th scope="col" class="num">מס משוער ₪</th><th scope="col">סיבה</th><th scope="col"><span class="sr-only">פעולות</span></th>
+          </tr></thead><tbody></tbody></table>
         </div>
-        <div id="budget"></div>
       </section>
-
-      <section aria-labelledby="h-div" class="card">
-        <h2 id="h-div">אות קרן דיבידנד</h2>
-        <div id="div"></div>
-      </section>
-    </div>
-
-    <section aria-labelledby="h-idx" class="card">
-      <h2 id="h-idx">מדדים וקרנות: כללי יציאה</h2>
-      <p class="muted small">ת״א־35 ובנקים מתעדכנים אוטומטית לפי המדד שהם עוקבים אחריו. קרנות פעילות ולונג/שורט מתעדכנות ידנית: הזן את המחיר באגורות מדף הברוקר. ההשוואה היא לת״א־125, מדד מחיר ללא דיבידנדים, ולכן מקלה עם הקרנות.</p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="מדדים וקרנות">
-        <table class="tbl" id="funds"><thead><tr>
-          <th scope="col">נייר</th><th scope="col" class="num">שווי ₪</th><th scope="col" class="num">משקל</th><th scope="col" class="num">רווח</th>
-          <th scope="col" class="num">מחיר (אג׳)</th><th scope="col">תאריך קנייה</th><th scope="col" class="num">שנתי מול מדד</th><th scope="col">כלל</th>
-        </tr></thead><tbody></tbody></table>
-      </div>
-      <p class="muted small" id="fund-caps"></p>
     </section>
 
-    <section aria-labelledby="h-journal" class="card">
-      <h2 id="h-journal">יומן עסקאות ומדידה</h2>
-      <div id="journal-stats" class="kpis kpis--inner"></div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="יומן">
-        <table class="tbl" id="journal"><thead><tr>
-          <th scope="col">תאריך</th><th scope="col">מניה</th><th scope="col">פעולה</th><th scope="col" class="num">כמות</th><th scope="col" class="num">מחיר</th>
-          <th scope="col" class="num">R</th><th scope="col" class="num">רווח ממומש ₪</th><th scope="col">סיבה</th><th scope="col"><span class="sr-only">מחיקה</span></th>
-        </tr></thead><tbody></tbody></table>
+    <!-- ============ כסף פנוי ============ -->
+    <section class="sheet" id="sheet-money" role="tabpanel" aria-labelledby="tab-money" data-sheet="money" hidden>
+      <div class="grid2">
+        <section aria-labelledby="h-vix" class="card">
+          <h2 id="h-vix">VIX ותקציב לכסף פנוי</h2>
+          <div id="vix"></div>
+          <div class="field">
+            <label for="cash">מזומן זמין בחשבון (₪)</label>
+            <input id="cash" type="number" inputmode="decimal" min="0" step="100">
+          </div>
+          <div id="budget"></div>
+        </section>
+        <section aria-labelledby="h-div" class="card">
+          <h2 id="h-div">אות קרן דיבידנד</h2>
+          <div id="div"></div>
+        </section>
       </div>
     </section>
 
-    <details class="card settings">
-      <summary><h2>הגדרות וגיבוי</h2></summary>
-      <form id="settings-form" class="settings__grid"></form>
-      <div class="settings__actions">
-        <button class="btn btn--ghost" id="export" type="button">ייצוא JSON</button>
-        <label class="btn btn--ghost" for="import">ייבוא JSON</label>
-        <input id="import" type="file" accept="application/json" hidden>
-        <button class="btn btn--danger-ghost" id="reset" type="button">איפוס לברירת המחדל</button>
-      </div>
-      <p class="muted small">הנתונים נשמרים רק בדפדפן הזה. מחירים מ־Yahoo Finance, מחיר המסחר הרגיל. הכלי מבצע את הכללים שהגדרת. הוא אינו ייעוץ השקעות ואינו ייעוץ מס.</p>
-    </details>
+    <!-- ============ מדדים וקרנות ============ -->
+    <section class="sheet" id="sheet-funds" role="tabpanel" aria-labelledby="tab-funds" data-sheet="funds" hidden>
+      <section aria-labelledby="h-idx" class="card">
+        <h2 id="h-idx">מדדים וקרנות: כללי יציאה</h2>
+        <p class="muted small">ת״א־35 ובנקים מתעדכנים אוטומטית לפי המדד שהם עוקבים אחריו. קרנות פעילות ולונג/שורט מתעדכנות ידנית: הזן את המחיר באגורות מדף הברוקר. ההשוואה היא לת״א־125, מדד מחיר ללא דיבידנדים, ולכן מקלה עם הקרנות.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="מדדים וקרנות">
+          <table class="tbl" id="funds"><thead><tr>
+            <th scope="col">נייר</th><th scope="col" class="num">שווי ₪</th><th scope="col" class="num">משקל</th><th scope="col" class="num">רווח</th>
+            <th scope="col" class="num">מחיר (אג׳)</th><th scope="col">תאריך קנייה</th><th scope="col" class="num">שנתי מול מדד</th><th scope="col">כלל</th>
+          </tr></thead><tbody></tbody></table>
+        </div>
+        <p class="muted small" id="fund-caps"></p>
+      </section>
+    </section>
+
+    <!-- ============ יומן ============ -->
+    <section class="sheet" id="sheet-journal" role="tabpanel" aria-labelledby="tab-journal" data-sheet="journal" hidden>
+      <section aria-labelledby="h-journal" class="card">
+        <h2 id="h-journal">יומן עסקאות ומדידה</h2>
+        <div id="journal-stats" class="kpis kpis--inner"></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="יומן">
+          <table class="tbl" id="journal"><thead><tr>
+            <th scope="col">תאריך</th><th scope="col">מניה</th><th scope="col">פעולה</th><th scope="col" class="num">כמות</th><th scope="col" class="num">מחיר</th>
+            <th scope="col" class="num">R</th><th scope="col" class="num">רווח ממומש ₪</th><th scope="col">סיבה</th><th scope="col"><span class="sr-only">מחיקה</span></th>
+          </tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ הגדרות ============ -->
+    <section class="sheet" id="sheet-settings" role="tabpanel" aria-labelledby="tab-settings" data-sheet="settings" hidden>
+      <section class="card backup" aria-labelledby="h-backup">
+        <div class="card__head"><h2 id="h-backup">גיבוי והעברה</h2></div>
+        <p class="muted small">הנתונים נשמרים רק בדפדפן הזה. התוסף והשרת המקומי שומרים כל אחד בנפרד. אחרי שינוי בתיק: ייצוא, ואז <code>עדכון ענן.command</code> לעדכון ההתראות מהענן.</p>
+        <div class="settings__actions">
+          <button class="btn btn--primary" id="export" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>ייצוא JSON</button>
+          <label class="btn btn--ghost" for="import"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>ייבוא JSON</label>
+          <input id="import" type="file" accept="application/json" hidden>
+          <button class="btn btn--danger-ghost" id="reset" type="button">איפוס לברירת המחדל</button>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="h-settings">
+        <h2 id="h-settings">כללים והגדרות</h2>
+        <form id="settings-form" class="settings"></form>
+        <p class="muted small">מחירים מ־Yahoo Finance, מחיר המסחר הרגיל. הכלי מבצע את הכללים שהגדרת. הוא אינו ייעוץ השקעות ואינו ייעוץ מס.</p>
+      </section>
+    </section>
   </main>
 
   <dialog id="edit" aria-labelledby="edit-title">
@@ -180,7 +297,17 @@
     </form>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="cmdk" class="cmdk" aria-label="חיפוש ופקודות מהירות">
+    <div class="cmdk__field">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="cmdk-q" type="text" placeholder="מה לעשות? מניה, גיליון או פעולה" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list">
+      <kbd>Esc</kbd>
+    </div>
+    <ul id="cmdk-list" role="listbox" aria-label="תוצאות"></ul>
+    <div class="cmdk__foot"><span><kbd>↑</kbd><kbd>↓</kbd> מעבר</span><span><kbd>Enter</kbd> ביצוע</span><span><kbd>1</kbd>–<kbd>8</kbd> מעבר בין גיליונות</span></div>
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
   <script type="module" src="dashboard.js"></script>
 </body>
 </html>

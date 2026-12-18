@@ -1,11 +1,14 @@
 // סקריפט רגיל (לא module): רץ גם כשהדף נפתח כקובץ, ומסביר למה אין נתונים.
 (function () {
+  // ערכת צבעים לפני הציור הראשון, כדי שלא יהבהב: dark כברירת מחדל
+  try { var t = localStorage.getItem('theme'); document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark'; } catch (e) {}
   function show(html) {
     var el = document.getElementById('boot-error');
     var main = document.getElementById('main');
     if (!el) return;
     el.innerHTML = html; el.hidden = false;
     if (main) main.hidden = true;
+    var nav = document.querySelector('.sheets'); if (nav) nav.hidden = true;
     var u = document.getElementById('updated'); if (u) u.textContent = 'אין חיבור לנתונים';
   }
   var HOW = '<h2>הדף נפתח ישירות כקובץ, ולכן אין נתונים חיים</h2>' +
