@@ -23,6 +23,11 @@
     </div>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="לשוניות">
+    <button class="tabs__tab" role="tab" id="tab-portfolio" aria-controls="main" aria-selected="true" type="button">תיק</button>
+    <button class="tabs__tab" role="tab" id="tab-research" aria-controls="research-panel" aria-selected="false" tabindex="-1" type="button">מחקר Net-Net</button>
+  </nav>
+
   <div class="boot-error card" id="boot-error" hidden role="alert"></div>
 
   <main id="main">
@@ -180,7 +185,12 @@
     </form>
   </dialog>
 
+  <section class="research" id="research-panel" role="tabpanel" aria-labelledby="tab-research" hidden>
+    <iframe id="research-frame" title="מחקר Net-Net" loading="lazy"></iframe>
+  </section>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="research-tab.js"></script>
   <script type="module" src="dashboard.js"></script>
 </body>
 </html>

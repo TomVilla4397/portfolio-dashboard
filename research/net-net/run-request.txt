@@ -1,0 +1,2 @@
+2026-12-10
+rerun: remove gains on property sales from normalized earnings; flag large other non-operating income

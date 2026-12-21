@@ -6,3 +6,6 @@ portfolio-*.json
 build-site/
 __pycache__/
 .DS_Store
+# פלט סריקות עם נתוני Yahoo: מקומי בלבד
+research/net-net/runs/
+research/net-net/dashboard/research-data.js

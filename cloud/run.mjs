@@ -10,7 +10,7 @@ const CACHE = path.join(ROOT, '.cache');
 const SITE = path.join(ROOT, 'build-site')  // לא '_site': Chrome מסרב לטעון תוסף עם תיקייה שמתחילה ב־_;
 const DRY = process.env.DRY_RUN === '1';
 const SITE_URL = process.env.SITE_URL || '';
-const SITE_FILES = ['dashboard.html', 'dashboard.css', 'dashboard.js', 'core.js', 'config.js', 'boot.js'];
+const SITE_FILES = ['dashboard.html', 'dashboard.css', 'dashboard.js', 'core.js', 'config.js', 'boot.js', 'research-tab.js', 'research/net-net/dashboard/index.html'];
 
 const store = {
   get: async k => { try { return JSON.parse(await fs.readFile(path.join(CACHE, `${k}.json`), 'utf8')); } catch { return null; } },
@@ -52,7 +52,7 @@ async function main() {
   // --- אתר: קבצי הדשבורד + נתוני שוק בלבד ---
   await fs.rm(SITE, { recursive: true, force: true });
   await fs.mkdir(path.join(SITE, 'data'), { recursive: true });
-  for (const f of SITE_FILES) await fs.copyFile(path.join(ROOT, f), path.join(SITE, f));
+  for (const f of SITE_FILES) { await fs.mkdir(path.dirname(path.join(SITE, f)), { recursive: true }); await fs.copyFile(path.join(ROOT, f), path.join(SITE, f)); }
   await fs.cp(path.join(ROOT, 'icons'), path.join(SITE, 'icons'), { recursive: true });
   await fs.writeFile(path.join(SITE, 'index.html'), '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=dashboard.html"><title>תיק</title>');
   await fs.writeFile(path.join(SITE, '.nojekyll'), '');

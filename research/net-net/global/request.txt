@@ -1,0 +1,3 @@
+2026-12-10
+scan
+# 4: voting certificates out, leverage no longer read as a mismatch, 400-day chart for splits
