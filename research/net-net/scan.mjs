@@ -156,7 +156,8 @@ function researchRow(r, res, P, usdPerQuote, fx, oo) {
   const F = r.F, q = r.quote, nn = nnwc(F), norm = normalized(r.cf, F, oo);
   const rules = ruleStatus({ r1: 'Confirmed', cap: P.cap, fcf: F.fcf, earnings: F.earnings });
   const cap = P.cap.verified ? P.cap.lo : null;
-  const cl = classic({ cap: P.cap, ncav: { lo: nn.ncavLoUSD, hi: nn.ncavHiUSD }, lender: r.lend.lender, unclassified: !isNum(nn.ncavHiUSD) });
+  const cl = classic({ cap: P.cap, ncav: { lo: nn.ncavLoUSD, hi: nn.ncavHiUSD }, lender: r.lend.lender, unclassified: !isNum(nn.ncavHiUSD),
+    stale: F.missing.find(m => /^current filings/.test(m)) || null });
   const lf = r.lend.lender ? lenderFcf(r.cf, F.f, F.k) : null;
   const dil = dilution(r.cf)?.change ?? null, liq = liquidity(r.chart, usdPerQuote);
   const interest = interesting({ r1: rules.r1, cap: P.cap, fcfVerified: !!F.fcf.verified, earningsVerified: !!F.earnings.verified, open: [...F.missing, ...P.missing], fcfReportedUSD: norm.fcf.reportedUSD, fcfNormalizedUSD: norm.fcf.normalizedUSD,

@@ -146,11 +146,12 @@ export function liquidity(ch, usdPerUnit) {
 }
 
 // ---- Classic Graham screen: market cap ≤ ⅔ NCAV, kept separate from the four-rule screen ----
-export function classic({ cap = {}, ncav = {}, lender = false, unclassified = false }) {
+export function classic({ cap = {}, ncav = {}, lender = false, unclassified = false, stale = null }) {
   const t = ASSUMPTIONS.classicCapToNcavMax;
   if (lender) return { status: 'Unresolved', why: 'lender: NCAV is not meaningful for a finance balance sheet' };
   if (unclassified || !isNum(ncav.hi)) return { status: 'Unresolved', why: 'current assets not tagged (unclassified balance sheet)' };
   if (ncav.hi <= 0) return { status: 'Failed', why: 'NCAV ≤ 0' };
+  if (stale) return { status: 'Unresolved', why: `balance sheet too old: ${stale}` };
   const capLo = isNum(cap.lo) ? cap.lo : 0, capHi = isNum(cap.hi) ? cap.hi : Infinity;
   if (capLo > t * ncav.hi) return { status: 'Failed', why: `market cap above ⅔ of NCAV (${(capLo / ncav.hi).toFixed(2)}× NCAV)` };
   if (cap.verified && isNum(ncav.lo) && capHi <= t * ncav.lo) return { status: 'Confirmed', why: `market cap ${(capHi / ncav.lo).toFixed(2)}× NCAV` };

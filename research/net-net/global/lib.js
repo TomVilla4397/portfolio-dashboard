@@ -161,7 +161,8 @@ export function researchRowGlobal({ company, venue, symbols, quotes, F, fx, pric
   if (isNum(F.dilution) && F.dilution < -0.5) open.push('share count fell by more than half in a year: check for a share consolidation after the share-count date');
   const rules = ruleStatus({ r1: 'Confirmed', cap, fcf: F.fcf, earnings: F.earnings });
   const screen = [rules.r1, rules.r2, rules.r3, rules.r4].every(x => x === 'Confirmed') ? 'match' : 'fail';
-  const cl = classic({ cap, ncav: { lo: F.ncav, hi: F.ncav }, lender: F.lender, unclassified: F.unclassified });
+  const cl = classic({ cap, ncav: { lo: F.ncav, hi: F.ncav }, lender: F.lender, unclassified: F.unclassified,
+    stale: F.missing.find(m => /^balance sheet dated/.test(m)) || null });
   const q0 = priced.sort((a, b) => (b.liq?.medianDailyUSD || 0) - (a.liq?.medianDailyUSD || 0))[0] || quotes[0] || {};
   const liq = q0?.liq || null;
   const interest = interesting({ r1: rules.r1, cap, fcfVerified: !!F.fcf.verified, earningsVerified: !!F.earnings.verified, open: [...open].filter(x => !/not every share class/.test(x)),

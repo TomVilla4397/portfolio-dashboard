@@ -1,5 +1,11 @@
 # Net-Net research scanner (handoff)
 
+> **עדכון 21.12.2026.** לשונית Research נבנית עכשיו מ-`shortlist.json` (מאזנים מדוחות החברות + מסקנות):
+> `node research/net-net/dashboard/build-shortlist.mjs`, ובדיקה עם `check-shortlist.cjs`.
+> הבנייה הישנה (`build.mjs`, `research.js`, `template.html`) מציגה נתוני Yahoo ומיועדת לשימוש מקומי בלבד.
+> פלט סריקה נשמר ב-`out/` (מחוץ ל-Git). אימות מול SEC: כותבים כתובות ב-`research/filings/request.txt`, וה-workflow `research-filings` מוריד אותן.
+> סטופ, יעד ומחיר כניסה: [`research/core/METHOD.md`](../core/METHOD.md).
+
 A portable command-line scanner for the agreed four-rule screen. It writes derived results only. It never places orders, contacts a broker, scores or ranks names, or makes recommendations. It also reads no holdings, orders, stops or private configuration.
 
 The Research tab UI is **not** part of this branch. It is delivered separately as a patch, and its base commit is stated with it. The old GitHub Pages clone of this repository is not the live private dashboard. Integration into the private dashboard is handled by the owner.

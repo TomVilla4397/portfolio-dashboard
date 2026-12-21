@@ -1,15 +1,7 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="he">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>מחקר Net-Net</title>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>מחקר Net-Net</title>
+<!-- נבנה מ-shortlist.json על ידי build-shortlist.mjs. לא לערוך ידנית. -->
 <style>
-/* VOICE: a research terminal: calm, dense, honest about what is unknown.
-   IDEA: an analyst's screening sheet with a working-paper drawer per company.
-   PICTURE: the comparison table itself, with four rule pips per row.
-   COLOUR and TYPE: the dashboard's own DESIGN.md: Linear-dark surfaces, periwinkle accent, status palette; Heebo + Inter tabular numbers.
-   LAYOUT: header, coverage strip, filters, table first; detail drawer beside it on desktop, as a sheet on phones (media query at 760px). */
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f7f9,#08090a);--card:light-dark(#fff,#0f1011);--el:light-dark(#f0f2f5,#161718);--line:light-dark(#e2e5ea,#23252a);
 --ink:light-dark(#0f1011,#fff);--body:light-dark(#2b2f36,#d0d6e0);--mut:light-dark(#646b76,#8a8f98);--acc:light-dark(#4a63d8,#8fa8ff);
@@ -22,140 +14,75 @@ body{margin:0;background:var(--bg);color:var(--body);font:14px/1.5 Heebo,system-
 h1{font-size:24px;font-weight:600;color:var(--ink);margin:0;line-height:1.2}
 h2{font-size:17px;font-weight:600;color:var(--ink);margin:0 0 8px}
 h3{font-size:14px;font-weight:600;color:var(--ink);margin:16px 0 6px}
-.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.chip{display:inline-block;white-space:nowrap;max-width:100%;border:1px solid var(--line);border-radius:4px;padding:2px 8px;font-size:12px;color:var(--mut);background:var(--card)}
-.chip.syn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
-.cov{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 16px}
-.cv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.cv b{display:block;color:var(--ink);font-weight:600}.cv small{color:var(--mut);font-size:12px;display:block}
-.bar{height:4px;border-radius:2px;background:var(--el);margin:6px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
-.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
-.seg button{all:unset;cursor:pointer;padding:0 12px;min-height:36px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
-.seg button[aria-pressed=true]{background:var(--el);color:var(--ink)}
-.seg button:focus-visible,.row:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-input[type=search]{font:inherit;font-size:16px;min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 10px;width:180px}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.wrap.open{grid-template-columns:minmax(0,1fr) 420px}
-.tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th{font-size:12px;font-weight:500;color:var(--mut);text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
-th[aria-sort] {color:var(--ink)}
-td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-td.r,th.r{text-align:end}
-tr.grp td{background:var(--el);font-size:12px;color:var(--mut);font-weight:500;padding:6px 10px}
-tr.grp b{color:var(--ink);font-weight:600}
-.row{cursor:pointer}.row:hover td,.row.sel td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
-.tk{font-weight:600;color:var(--ink)}.sub{display:block;font-size:12px;color:var(--mut)}
-.pips{display:inline-flex;gap:3px}.pip{width:18px;height:18px;border-radius:4px;font:600 11px/18px Inter,sans-serif;text-align:center}
-.C{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.F{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.U{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
-.badge{display:inline-block;border-radius:4px;padding:1px 7px;font-size:12px;font-weight:500;white-space:nowrap}
-.neg{color:var(--bad)}.dim{color:var(--mut)}
-.flag{font-size:12px;color:var(--warn)}
-.drawer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
-.drawer[hidden]{display:none}
-.dh{display:flex;justify-content:space-between;gap:8px;align-items:start}
-.x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:6px;color:var(--mut);font-size:20px}
-.x:hover{background:var(--el)}
-.verdict{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.vd{border:1px solid var(--line);border-radius:6px;padding:8px 10px}.vd small{color:var(--mut);font-size:12px;display:block}
-.rule{border-top:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
-.rule p{margin:2px 0 0;font-size:12px;color:var(--mut)}
-.calc{font-size:12px;background:var(--el);border-radius:6px;padding:8px 10px;margin:4px 0;line-height:1.7}
-.kv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;font-size:13px}.kv .h{font-size:12px;color:var(--mut)}
-ul.t{margin:4px 0;padding-inline-start:18px}ul.t li{margin:3px 0}
-a{color:var(--acc)}
-.note{font-size:12px;color:var(--mut);margin-top:14px}
-.empty{padding:24px;text-align:center;color:var(--mut)}
-.cards{display:none}
-@media (max-width:760px){
- .wrap.open{grid-template-columns:minmax(0,1fr)}
- .drawer{position:fixed;inset:auto 0 0 0;max-height:82vh;border-radius:12px 12px 0 0;z-index:5;box-shadow:0 -1px 0 var(--line)}
- .cov{grid-template-columns:repeat(2,minmax(0,1fr))}
- .cards{display:block}.tbl{display:none}
- .hide-s{display:none}
- input[type=search]{width:100%}
- .filters .seg{flex-wrap:wrap;max-width:100%}
-}
 
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
-.card .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.card .l2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px;font-size:12px}
-.card .l2 small{display:block;color:var(--mut)}
-.ghead{font-size:13px;color:var(--mut);margin:14px 2px 6px}.ghead b{color:var(--ink)}
-.sec{color:var(--warn)}.pri{color:var(--ok)}
-details.srcs{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-details.srcs summary{cursor:pointer;color:var(--ink);font-weight:500;min-height:28px}
-.vtbl{width:100%;font-size:12px}.vtbl td,.vtbl th{padding:5px 6px}
-.chip.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
-html.embed body{background:transparent}html.embed #app{padding:0 0 12px;max-width:none}html.embed .top h1{font-size:17px}html.embed .drawer{position:relative;top:auto;max-height:none}
-@media (max-width:760px){html.embed .drawer{position:static;max-height:none;box-shadow:none;border-radius:12px}html.embed .wrap.open>aside{order:-1}}
-.small{font-size:12px}
-.filters select{font:inherit;font-size:14px;min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 8px}
-.top{align-items:baseline}.top .meta{margin-top:0}
-.why{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:10px;font-size:13px}
-.nn.C{color:var(--ok);background:none}.nn.F{color:var(--mut);background:none}.nn.U{color:var(--warn);background:none}
-.vd b.C{color:var(--ok);background:none}.vd b.F{color:var(--bad);background:none}.vd b.U{color:var(--warn);background:none}
-.chip.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
-.warn{color:var(--warn)}
-.dtw{overflow-x:auto}.dt{font-size:12px}.dt td{padding:5px 6px;border-bottom:1px solid var(--line)}
-#method>summary{font-size:15px}#method .cov{margin-top:6px}
-.card.sel{border-color:var(--acc)}
-td.nm{max-width:230px}td.nm .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (min-width:761px){.wrap.open .ho{display:none}.wrap.open{grid-template-columns:minmax(0,1fr) 400px}}
-.more{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;min-height:40px;line-height:40px;margin-top:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--acc);font-size:13px}
-.more[hidden]{display:none}.more:focus-visible{outline:2px solid var(--acc)}
-@media (max-width:760px){.filters .seg{display:flex;flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.seg button{white-space:nowrap;flex:none}.card .l2{grid-template-columns:repeat(4,minmax(0,1fr))}.filters select{flex:1}.top{flex-direction:column;align-items:start;gap:6px}}
-</style>
-</head>
-<body>
-<div id="app">
- <div class="top">
-  <h1>מחקר Net-Net</h1>
-  <div class="meta" id="meta"></div>
- </div>
- <div class="filters">
-  <div class="seg" role="group" aria-label="סטטוס" id="fStatus"></div>
-  <div class="seg" role="group" aria-label="אזור" id="fRegion"></div>
-  <select id="fScr" aria-label="מסנן"></select>
-  <input type="search" id="q" placeholder="חיפוש טיקר או שם" aria-label="חיפוש">
-  <span class="dim small" id="count" aria-live="polite"></span>
- </div>
- <div class="wrap" id="wrap">
-  <div>
-   <div class="tbl"><table id="tbl"><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
-   <div class="cards" id="cards"></div>
-   <button type="button" class="more" id="more" hidden></button>
-  </div>
-  <aside class="drawer" id="dr" hidden aria-live="polite"></aside>
- </div>
- <p class="note">רשימת מחקר בלבד, לא הוראה ולא המלצת קנייה. מספרים במיליוני דולר. * ישראל: כיסוי חלקי.</p>
- <details class="srcs" id="method"><summary>כיסוי ומתודולוגיה</summary>
-  <h3>כיסוי</h3>
-  <div class="cov" id="cov"></div>
-  <details class="srcs"><summary>אילו בורסות נסרקו, ומה לא</summary><div id="venues"></div></details>
-  <h3>שלושת הסטטוסים</h3>
-  <ul class="t small">
-   <li><b>אומתה מול המקור:</b> מחיר, מספר מניות ומאזן נבדקו ידנית מול הדוח הרשמי (SEC), והמספרים תאמו.</li>
-   <li><b>עברה סינון ראשוני:</b> עברה לפחות מסנן אחד על נתונים שנקראו אוטומטית. בארה״ב מדוחות SEC, ובקנדה, באירופה ובישראל מ-Yahoo, מקור משני. נבדקה ידנית רק אם כתוב בפרטים.</li>
-   <li><b>לא עברה:</b> נכשלה בבדיקה ידנית, או שעברה את 4 החוקים רק על המספרים המדווחים ונפלה על המנורמלים, בלי לעבור Net-Net.</li>
-  </ul>
-  <h3>שני מסננים נפרדים</h3>
-  <ul class="t small">
-   <li><b>Net-Net (גרהם):</b> NCAV = נכסים שוטפים − כל ההתחייבויות − מניות בכורה וזכויות מיעוט. עוברת כששווי השוק עד ⅔ מה-NCAV. NNWC מוצג לצד זה: מזומן + 75% לקוחות + 50% מלאי − התחייבויות.</li>
-   <li><b>תזרים ומכפיל (4 החוקים):</b> 1. מניה רגילה. 2. שווי מתחת ל-200 מ׳$. 3. FCF גדול מהשווי. 4. מכפיל רווח בין 0 ל-10. אין בהם מבחן נכסים, ולכן הם לא Net-Net.</li>
-   <li>"מנורמל" מוריד רווח ותזרים חד-פעמיים ושחרור הון חוזר. "מעניינת" עוברת 2 מתוך 3: FCF מנורמל לפחות 20% מהשווי, מכפיל מנורמל עד 12.5, שווי עד NCAV.</li>
-  </ul>
-  <h3>תיקונים שתועדו</h3>
-  <ul class="t small">
-   <li><b>עדכניות ב-Net-Net:</b> מסנן גרהם לא בדק את גיל המאזן ומספר המניות, בעוד 4 החוקים דורשים עד 200 יום (lib/research.js, הפונקציה classic, מול periodMaxAgeDays ב-global/lib.js). כאן 11 מעברים עם נתון ישן יותר מוצגים כלא הוכרעו. דוגמה: DSWL, מאזן מ-31.3.2026. כללי הסורק עצמם לא שונו.</li>
-   <li><b>בנקים וחברות אשראי:</b> ה-FCF שלהם כלל תזרים מהלוואות שנמכרו. כלל 3 המנורמל משתמש ב-FCF אחרי קניית הלוואות. דוגמה: CPSS, FCF מדווח 359 מ׳$ מול ‎−930 מ׳$ אחרי קניית הלוואות. בארה״ב "מעניינות" ירדו מ-16 ל-13 (FGBI, FUSB, LARK).</li>
-  </ul>
-  <h3>מקורות</h3>
-  <p class="small">בארה״ב: דוחות SEC (XBRL). בקנדה, באירופה ובישראל: Yahoo, מקור משני. שערים: ECB. בתל אביב: רשימת מניות חיצונית (6ix.com) ומחירים באגורות שהומרו לשקלים. דוחות מאיה לא נקראו, ולא נעשה שימוש ב-API של הבורסה או בשירות בתשלום. זמינות בפסגות לא נבדקה.</p>
- </details>
-</div>
-<script src="research-data.js"></script>
-<script src="research.js"></script>
-</body>
-</html>
+h2{margin:28px 0 10px}h3{margin:0;font-size:16px}h4{margin:12px 0 4px;font-size:13px;font-weight:600;color:var(--ink)}p{margin:6px 0}
+.sub{color:var(--mut);font-size:12.5px;display:block}.hd{display:flex;gap:8px;justify-content:space-between;align-items:start}
+.chip{border:1px solid currentColor;border-radius:4px;padding:1px 8px;font-size:12px;white-space:nowrap}.ok{color:var(--ok)}.warn{color:var(--warn)}.info{color:var(--info)}.bad{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px;align-items:start}
+.co{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0;padding:10px 0;border-block:1px solid var(--line)}.lv small{display:block;color:var(--mut);font-size:12px}.lv b{color:var(--ink);font-weight:600}
+@media (max-width:480px){.lv{grid-template-columns:repeat(2,minmax(0,1fr))}.hd{flex-wrap:wrap}}
+summary{cursor:pointer;color:var(--acc);min-height:32px;line-height:32px}summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+ul{margin:4px 0;padding-inline-start:18px}li{margin:4px 0}a{color:var(--acc);overflow-wrap:anywhere}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th{font-size:12px;font-weight:500;color:var(--mut);text-align:start}th,td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}td:first-child{width:32%}
+html.embed body{background:transparent}html.embed #app{padding:0 0 12px;max-width:none}
+</style></head><body><div id="app">
+<h1>מחקר Net-Net</h1>
+<p>2 מועמדות אחרי בדיקה מול הדוחות המקוריים, ועוד 1 רק במחיר נמוך יותר. <a href="https://github.com/TomVilla4397/portfolio-dashboard/blob/main/research/reports/2026-12-21/report.he.md" target="_blank" rel="noopener">הדוח המלא</a></p>
+<p class="sub">סריקה: <span class="num">18.12.2026</span>. מחקר בלבד, לא הוראת קנייה. מחיר הכניסה מחושב כך שהרווח האפשרי הוא לפחות פי 1.5 מהסיכון.</p>
+<h2>מועמדות</h2><div class="grid" id="best"><article class="co" data-t="AKW.PA"><div class="hd"><h3><bdi>AKWEL</bdi></h3><span class="chip ok">מועמדת</span></div><p class="sub"><span class="num">AKW.PA</span> · אירופה (פריז)</p><p>יצרנית חלקי רכב רווחית, כמעט בלי חוב פיננסי. NCAV של כ-10.30 אירו למניה, ומתוכו כ-5.2 אירו מזומן ופיקדונות. התזרים מפעילות חיובי והדיבידנד 0.30 אירו.</p>
+<div class="lv"><div><small>כניסה עד</small><b><span class="num">€7.26</span></b></div><div><small>סטופ מהכניסה</small><b><span class="num">−28.0%</span></b></div><div><small>NCAV למניה</small><b><span class="num">€10.30</span></b></div><div><small>גרסה שמרנית</small><b><span class="num">€5.71</span></b></div></div>
+<p class="sub">גודל מוצע: עד 0.5% מהתיק</p>
+<details><summary>סיכונים, חישוב ומקור</summary><h4>סיכונים</h4><ul><li>ההכנסות יורדות: 603.4 מיליון אירו ב-9 חודשים (−17.4%). ההנהלה צופה חזרה לרמת 2025 רק ב-2029–2030.</li><li>המלאי עולה: 153 מיליון אירו. אם ענף הרכב יחלש, חלק ממנו יימחק.</li><li>משפחת Coutier מחזיקה כ-71%, ולכן אין לחץ חיצוני להצפת ערך.</li><li>הפרשות של כ-28 מיליון אירו ופנסיה של כ-13 מיליון אירו (כבר בתוך ההתחייבויות).</li></ul>
+<h4>מה בודקים בהמשך</h4><p>סוף פברואר–אפריל 2027: דוח שנתי. לצאת אם ה-NCAV למניה יורד מתחת ל-8.75 אירו.</p>
+<h4>החישוב, מאזן <span class="num">30.6.2026</span></h4><p>נכסים שוטפים <span class="num">€472.8M</span> פחות התחייבויות ומיעוט <span class="num">€199.3M</span> = NCAV <span class="num">€273.5M</span>. לפי <span class="num">26.5M</span> מניות.</p>
+<p class="sub">מקור: <a href="https://akwel-automotive.com/wp-content/uploads/2026/09/AKWEL_Rapport_Financier_Semestriel_2026.pdf" target="_blank" rel="noopener">AKWEL: דוח חצי-שנתי 2026 ופרסומים</a></p></details></article><article class="co" data-t="DSWL"><div class="hd"><h3><bdi>Deswell Industries</bdi></h3><span class="chip ok">מועמדת</span></div><p class="sub"><span class="num">DSWL</span> · ארה&quot;ב (Nasdaq)</p><p>יצרנית קטנה של חלקי פלסטיק ואלקטרוניקה. המזומן, הפיקדונות וניירות הערך (77.1 מיליון דולר) גדולים מכל ההתחייבויות פי שלושה ומשווי השוק. אין חוב, אין דילול ויש דיבידנד קבוע.</p>
+<div class="lv"><div><small>כניסה עד</small><b><span class="num">$3.64</span></b></div><div><small>סטופ מהכניסה</small><b><span class="num">−33.4%</span></b></div><div><small>NCAV למניה</small><b><span class="num">$5.46</span></b></div><div><small>גרסה שמרנית</small><b><span class="num">$4.62</span></b></div></div>
+<p class="sub">גודל מוצע: עד 0.5% מהתיק</p>
+<details><summary>סיכונים, חישוב ומקור</summary><h4>סיכונים</h4><ul><li>36.5 מיליון דולר מהנזילות הם מניות סחירות. הן יכולות לרדת, ורוב הרווח האחרון הגיע מהן.</li><li>הרווח התפעולי קטן: 0.88 מיליון דולר בחצי שנה, מול 2.5 מיליון.</li><li>חברת BVI עם מפעלים בסין, ובעל שליטה עם 62%. למיעוט אין דרך לכפות חלוקה.</li><li>שני לקוחות הם 36.5% מהמכירות. המאזן האחרון לא מבוקר.</li></ul>
+<h4>מה בודקים בהמשך</h4><p>יולי 2027: דוח 20-F מבוקר. לצאת אם המזומן וניירות הערך יורדים מתחת ל-60 מיליון דולר בלי חלוקה לבעלי המניות.</p>
+<h4>החישוב, מאזן <span class="num">30.9.2026</span></h4><p>נכסים שוטפים <span class="num">$110.4M</span> פחות התחייבויות <span class="num">$23.6M</span> = NCAV <span class="num">$86.8M</span>. לפי <span class="num">15.9M</span> מניות.</p>
+<p class="sub">מקור: <a href="https://www.sec.gov/Archives/edgar/data/946936/000117184326007380/0001171843-26-007380.txt" target="_blank" rel="noopener">SEC 6-K, 12.11.2026</a></p></details></article><article class="co" data-t="ALEXA.PA"><div class="hd"><h3><bdi>Exacompta Clairefontaine</bdi></h3><span class="chip warn">מועמדת רק במחיר נמוך יותר</span></div><p class="sub"><span class="num">ALEXA.PA</span> · אירופה (פריז)</p><p>יצרנית נייר ומחברות ותיקה ורווחית. ה-NCAV יציב (216–217 מיליון אירו) למרות עונתיות, מכפיל הרווח כ-6 והדיבידנד כ-5%.</p>
+<div class="lv"><div><small>כניסה עד</small><b><span class="num">€134.18</span></b></div><div><small>סטופ מהכניסה</small><b><span class="num">−28.2%</span></b></div><div><small>NCAV למניה</small><b><span class="num">€190.88</span></b></div><div><small>גרסה שמרנית</small><b><span class="num">€19.07</span></b></div></div>
+<p class="sub">גודל מוצע: עד 0.25% מהתיק, רק בפקודת לימיט</p>
+<details><summary>סיכונים, חישוב ומקור</summary><h4>סיכונים</h4><ul><li>הסחירות זעומה: 2,857 מניות בחצי שנה. יציאה מהירה לא אפשרית, ואין טעם בפקודת סטופ בשוק.</li><li>ה-NCAV נשען על מלאי של 273 מיליון אירו. בגרסה השמרנית נשארים רק כ-19 אירו למניה.</li><li>חוב ברוטו של 200 מיליון אירו, מתוכו 60 מיליון הלוואה מחברת האם.</li><li>חברת האם מחזיקה 80.5% וגובה עמלות ושכר דירה.</li></ul>
+<h4>מה בודקים בהמשך</h4><p>אפריל 2027: דוח שנתי מבוקר.</p>
+<h4>החישוב, מאזן <span class="num">30.6.2026</span></h4><p>נכסים שוטפים <span class="num">€611.5M</span> פחות התחייבויות <span class="num">€395.5M</span> = NCAV <span class="num">€216.0M</span>. לפי <span class="num">1.1M</span> מניות.</p>
+<p class="sub">מקור: <a href="https://www.exacomptaclairefontaine.fr/wp-content/uploads/2026/09/Rapport-financier-semestriel-2026_anglais-1.pdf" target="_blank" rel="noopener">Exacompta Clairefontaine: דוח חצי-שנתי 2026</a></p></details></article></div>
+<h2>מעקב</h2><div class="grid" id="watch"><article class="co" data-t="GSFI.TA"><div class="hd"><h3><bdi>גן שמואל מזון</bdi></h3><span class="chip info">מעקב</span></div><p class="sub"><span class="num">GSFI.TA</span> · ישראל (ת&quot;א)</p><p>יצרנית רכזי הדרים עם חוב בנקאי נמוך (8.3 מיליון דולר) ורווח נקי של 16.1 מיליון דולר ב-2025. המניה נפלה עם מחיר רכז התפוזים.</p>
+<div class="lv"><div><small>כניסה עד</small><b><span class="num">₪15.86</span></b></div><div><small>סטופ מהכניסה</small><b><span class="num">−30.4%</span></b></div><div><small>NCAV למניה</small><b><span class="num">₪23.08</span></b></div><div><small>גרסה שמרנית</small><b><span class="num">₪8.55</span></b></div></div>
+<p class="sub">גודל מוצע: עד 0.5% מהתיק, אחרי הדוח</p>
+<details><summary>סיכונים, חישוב ומקור</summary><h4>סיכונים</h4><ul><li>הרווח התפעולי במחצית ירד ל-4.0 מיליון דולר מ-17.7, וברבעון השני היה 0.7 בלבד.</li><li>95.5 מיליון דולר מהנכסים הם מלאי, בזמן שמחיר הרכז יורד. מחיקה תפגע ישר ב-NCAV.</li><li>הקיבוץ השולט משכיר לחברה את המפעל, מעמיד לה עובדים וחלק מהנהלתה.</li></ul>
+<h4>מה בודקים בהמשך</h4><p>חוסם: דוח הרבעון השלישי של 2026 לא נמצא. להיכנס רק אם אין בו מחיקת מלאי גדולה וה-NCAV נשאר מעל 95 מיליון דולר.</p>
+<h4>החישוב, מאזן <span class="num">30.6.2026</span></h4><p>נכסים שוטפים <span class="num">$175.9M</span> פחות התחייבויות ומיעוט <span class="num">$71.4M</span> = NCAV <span class="num">$104.5M</span>. לפי <span class="num">15.0M</span> מניות.</p>
+<p class="sub">מקור: <a href="https://mayafiles.tase.co.il/rpdf/1764001-1765000/P1764205-00.pdf" target="_blank" rel="noopener">מאיה: דוח חצי-שנתי 2026 (P1764205)</a></p></details></article><article class="co" data-t="MED"><div class="hd"><h3><bdi>Medifast</bdi></h3><span class="chip info">מעקב</span></div><p class="sub"><span class="num">MED</span> · ארה&quot;ב (NYSE)</p><p>מזומן והשקעות של 172.5 מיליון דולר (15.4 דולר למניה) ובלי חוב. קרן Steamboat מחזיקה 8.6%, יושבת בדירקטוריון וקנתה מניות בשוק עד נובמבר.</p>
+<div class="lv"><div><small>כניסה עד</small><b><span class="num">$7.96</span></b></div><div><small>סטופ מהכניסה</small><b><span class="num">−40.0%</span></b></div><div><small>NCAV למניה</small><b><span class="num">$12.74</span></b></div><div><small>גרסה שמרנית</small><b><span class="num">$11.06</span></b></div></div>
+<p class="sub">גודל מוצע: 0 כרגע</p>
+<details><summary>סיכונים, חישוב ומקור</summary><h4>סיכונים</h4><ul><li>העסק מתכווץ מהר: הכנסות הרבעון השלישי ירדו 19.4%, ומספר המאמנים ירד ל-10,200 מ-19,500.</li><li>הפסד של 22.7 מיליון דולר ב-9 חודשים.</li><li>המזומן הולך למיתוג מחדש ולא לרכישה עצמית, אף שיש אישור ל-1.32 מיליון מניות.</li><li>המנכ&quot;ל מכר כ-19 אלף מניות בסוף ספטמבר.</li></ul>
+<h4>מה בודקים בהמשך</h4><p>מה ישנה את דעתי: רכישה עצמית משמעותית או דיבידנד, או רבעון עם תזרים חיובי וירידת הכנסות קטנה מ-10%.</p>
+<h4>החישוב, מאזן <span class="num">30.9.2026</span></h4><p>נכסים שוטפים <span class="num">$201.9M</span> פחות התחייבויות <span class="num">$59.5M</span> = NCAV <span class="num">$142.4M</span>. לפי <span class="num">11.2M</span> מניות.</p>
+<p class="sub">מקור: <a href="https://www.sec.gov/Archives/edgar/data/910329/000162828026067165/0001628280-26-067165.txt" target="_blank" rel="noopener">SEC 10-Q, 30.9.2026</a></p></details></article><article class="co" data-t="GROW"><div class="hd"><h3><bdi>U.S. Global Investors</bdi></h3><span class="chip info">מעקב</span></div><p class="sub"><span class="num">GROW</span> · ארה&quot;ב (Nasdaq)</p><p>מנהלת קרנות קטנה בלי חוב. כמעט כל השווי הוא מזומן וניירות ערך. קונה מניות בעקביות ומשלמת דיבידנד חודשי. Gator Capital נכנסה ב-2.50 דולר.</p>
+<div class="lv"><div><small>כניסה עד</small><b><span class="num">$1.83</span></b></div><div><small>סטופ מהכניסה</small><b><span class="num">−36.3%</span></b></div><div><small>NCAV למניה</small><b><span class="num">$2.83</span></b></div><div><small>גרסה שמרנית</small><b><span class="num">$2.64</span></b></div></div>
+<p class="sub">גודל מוצע: 0 כרגע</p>
+<details><summary>סיכונים, חישוב ומקור</summary><h4>סיכונים</h4><ul><li>ההכנסות תלויות במחירי זהב ותעופה (קרנות GOAU ו-JETS).</li><li>המנכ&quot;ל מחזיק 99.81% ממניות ההצבעה.</li><li>מרווח הביטחון קטן: המניה נסחרת ב-0.77 מה-NCAV.</li></ul>
+<h4>מה בודקים בהמשך</h4><p>להיכנס רק במחיר המקסימלי שבטבלה.</p>
+<h4>החישוב, מאזן <span class="num">30.9.2026</span></h4><p>נכסים שוטפים <span class="num">$37.0M</span> פחות התחייבויות <span class="num">$2.6M</span> = NCAV <span class="num">$34.5M</span>. לפי <span class="num">12.2M</span> מניות.</p>
+<p class="sub">מקור: <a href="https://www.sec.gov/Archives/edgar/data/754811/000143774926036578/0001437749-26-036578.txt" target="_blank" rel="noopener">SEC 10-Q, 30.9.2026</a></p></details></article><article class="co" data-t="NORTHM.CO"><div class="hd"><h3><bdi>North Media</bdi></h3><span class="chip info">מעקב</span></div><p class="sub"><span class="num">NORTHM.CO</span> · אירופה (קופנהגן)</p><p>חברת חלוקה ופורטלים עם תיק ניירות ערך של 990 מיליון כתר, גדול משווי השוק. העסק עצמו רווחי.</p>
+<div class="lv"><div><small>כניסה עד</small><b><span class="num">DKK 34.35</span></b></div><div><small>סטופ מהכניסה</small><b><span class="num">−26.3%</span></b></div><div><small>NCAV למניה</small><b><span class="num">DKK 47.90</span></b></div><div><small>גרסה שמרנית</small><b><span class="num">DKK 44.49</span></b></div></div>
+<p class="sub">גודל מוצע: 0 כרגע</p>
+<details><summary>סיכונים, חישוב ומקור</summary><h4>סיכונים</h4><ul><li>אין מרווח ביטחון: המחיר הוא 0.95 מה-NCAV.</li><li>הנכס המרכזי הוא תיק מניות תנודתי.</li></ul>
+<h4>מה בודקים בהמשך</h4><p>להיכנס רק במחיר המקסימלי שבטבלה.</p>
+<h4>החישוב, מאזן <span class="num">30.9.2026</span></h4><p>נכסים שוטפים <span class="num">DKK 1,211.3M</span> פחות התחייבויות <span class="num">DKK 347.9M</span> = NCAV <span class="num">DKK 863.4M</span>. לפי <span class="num">18.0M</span> מניות.</p>
+<p class="sub">מקור: <a href="https://www.globenewswire.com/news-release/2026/11/04/3395567/0/en/north-media-q3-2026-earnings-growth-driven-by-last-mile-and-a-narrowing-of-guidance-for-2026.html" target="_blank" rel="noopener">North Media: דוח רבעון שלישי 2026 (GlobeNewswire)</a></p></details></article></div>
+<h2>זולות לפי הסורק, עוד לא אומתו</h2><div class="box" id="unv"><table><thead><tr><th>חברה</th><th>למה</th></tr></thead><tbody><tr><td><b><bdi>Trilogiq</bdi></b><span class="sub"><span class="num">ALTRI.PA</span> · אירופה (פריז)</span></td><td>ראשונה בתור לאימות. לפי תקציר עיתונאי של הדוח מ-18.12.2026: מזומן נטו 27.1 מיליון אירו, יותר משווי השוק, ובלי חוב. הרווח התפעולי ירד 82%, המייסד מחזיק כ-77%, והסחירות אפסית. המאזן המקורי עוד לא נקרא.<span class="sub"><a href="https://www.ideal-investisseur.fr/actions-b/trilogiq-renoue-avec-les-benefices-malgre-une-chute-de-82-de-son-resultat-dexploitation/32055.html" target="_blank" rel="noopener">סיכום הדוח, ideal-investisseur</a> · <a href="https://www.webdisclosure.fr/press-release/trilogiq-epa-altri-trilogiq-comptes-consolides-semestriels-au-30-septembre-2026-Q1gv0D3D54p" target="_blank" rel="noopener">הודעת החברה, 18.12.2026</a></span></td></tr><tr><td><b><bdi>Passat</bdi></b><span class="sub"><span class="num">ALPAS.PA</span> · אירופה (פריז)</span></td><td>שנייה בתור לאימות. לפי הסורק היא נסחרת בכחצי מה-NCAV ומתחת לגרסה השמרנית, עם רווח ותזרים חיוביים. הדוח החצי-שנתי פורסם, אבל האתר שמארח אותו חוסם גישה אוטומטית.</td></tr><tr><td><b><bdi>MGI Digital</bdi></b><span class="sub"><span class="num">ALMDG.PA</span> · אירופה (פריז)</span></td><td>הרווח, המזומן והחוב אומתו מהודעת החברה (לא מבוקר). המאזן המלא לא נקרא.<span class="sub"><a href="https://www.webdisclosure.fr/press-release/mgi-digital-graphi-epa-almdg-mgi-digital-technology-premier-semestre-2026-chiffre-daffaires-260-m-63UpKynZTpk" target="_blank" rel="noopener">הודעת החברה</a></span></td></tr><tr><td><b><bdi>Kumulus Vape</bdi></b><span class="sub"><span class="num">ALVAP.PA</span> · אירופה (פריז)</span></td><td>רווחית וקונה מניות, אבל ההכנסות ירדו 8.3%, ויש סיכון מס ורגולציה על מוצרי אידוי. המאזן המלא לא נקרא.</td></tr><tr><td><b><bdi>MG International</bdi></b><span class="sub"><span class="num">ALMGI.PA</span> · אירופה (פריז)</span></td><td>זולה לפי הסורק, אבל בשליטת Maytronics, כמעט לא סחירה והרווח אפסי. הדוח לא נקרא.</td></tr><tr><td><b><bdi>S.D. Standard ETC</bdi></b><span class="sub"><span class="num">SDSD.OL</span> · אירופה (אוסלו)</span></td><td>חברת השקעות: כמעט כל הנכסים הם מזומן וניירות ערך, והערך תלוי במה שההנהלה תקנה. הדוח לא נקרא.</td></tr></tbody></table></div>
+<details><summary><b>פסולות (21)</b></summary><div class="box" id="rej"><table><thead><tr><th>חברה</th><th>למה</th></tr></thead><tbody><tr><td><b><bdi>Nano Dimension</bdi></b><span class="sub"><span class="num">NNDM</span> · ארה&quot;ב (Nasdaq)</span></td><td>המחיר כחצי מה-NCAV, אבל יש תביעות מהותיות, שריפת מזומן ותחלופת הנהלה. אי אפשר לדעת כמה מזומן יישאר.<span class="sub"><a href="https://www.sec.gov/Archives/edgar/data/1643303/000119312526449911/0001193125-26-449911.txt" target="_blank" rel="noopener">SEC 10-Q, 30.9.2026</a></span></td></tr><tr><td><b><bdi>Universal Electronics</bdi></b><span class="sub"><span class="num">UEIC</span> · ארה&quot;ב (Nasdaq)</span></td><td>הפסדים, תלות בקווי אשראי, ודירקטור שמוכר ברצף בנובמבר ובדצמבר.<span class="sub"><a href="https://www.sec.gov/Archives/edgar/data/101984/000010198426000141/0000101984-26-000141.txt" target="_blank" rel="noopener">SEC 10-Q, 30.9.2026</a></span></td></tr><tr><td><b><bdi>Identiv</bdi></b><span class="sub"><span class="num">INVE</span> · ארה&quot;ב (Nasdaq)</span></td><td>מכרה את העסק הפעיל ומחפשת רכישה. חלק גדול מהמזומן כבר הושקע במניות בכורה של חברה פרטית.<span class="sub"><a href="https://www.sec.gov/Archives/edgar/data/1036044/000119312526460908/0001193125-26-460908.txt" target="_blank" rel="noopener">SEC 10-Q, 30.9.2026</a></span></td></tr><tr><td><b><bdi>DouYu</bdi></b><span class="sub"><span class="num">DOYU</span> · ארה&quot;ב (Nasdaq)</span></td><td>ההכנסות יורדות 14%, הפסד תפעולי, ומבנה VIE סיני שלא נותן בעלות ישירה על הנכסים.<span class="sub"><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=0001762417" target="_blank" rel="noopener">SEC EDGAR</a></span></td></tr><tr><td><b><bdi>China Automotive Systems</bdi></b><span class="sub"><span class="num">CAAS</span> · ארה&quot;ב (Nasdaq)</span></td><td>נסחרת ב-0.93 מה-NCAV. אין מרווח ביטחון.<span class="sub"><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=0002037400" target="_blank" rel="noopener">SEC EDGAR</a></span></td></tr><tr><td><b><bdi>חממה מאיר סחר</bdi></b><span class="sub"><span class="num">HMAM.TA</span> · ישראל (ת&quot;א)</span></td><td>ממוזגת עם חברת אשראי חוץ-בנקאי. הבעלים החדשים יקבלו 76.85% והעסק הקיים יימכר, כך שה-NCAV הנוכחי כבר לא רלוונטי.<span class="sub"><a href="https://www.sponser.co.il/Article.aspx?ArticleId=120500" target="_blank" rel="noopener">ספונסר</a></span></td></tr><tr><td><b><bdi>Foresight</bdi></b><span class="sub"><span class="num">FRSX.TA</span> · ישראל (ת&quot;א)</span></td><td>שורפת בשנה יותר מה-NCAV כולו, ודיללה את בעלי המניות פי כמה.</td></tr><tr><td><b><bdi>Can-Fite</bdi></b><span class="sub"><span class="num">CANF.TA</span> · ישראל (ת&quot;א)</span></td><td>שורפת בשנה יותר מה-NCAV כולו, ודיללה את בעלי המניות פי כמה.</td></tr><tr><td><b><bdi>Cavendish Hydrogen</bdi></b><span class="sub"><span class="num">CAVEN.OL</span> · אירופה (אוסלו)</span></td><td>שורפת כשני שלישים מה-NCAV בשנה.</td></tr><tr><td><b><bdi>BioInvent</bdi></b><span class="sub"><span class="num">BINV.ST</span> · אירופה (סטוקהולם)</span></td><td>שורפת בשנה פי כמה מה-NCAV.</td></tr><tr><td><b><bdi>Cell Impact</bdi></b><span class="sub"><span class="num">CI.ST</span> · אירופה (סטוקהולם)</span></td><td>הפסדים ודילול של יותר מפי שלושה בשנה.</td></tr><tr><td><b><bdi>Dontnod</bdi></b><span class="sub"><span class="num">ALDNE.PA</span> · אירופה (פריז)</span></td><td>ההפסד השנתי גדול מה-NCAV.</td></tr><tr><td><b><bdi>EuroAPI</bdi></b><span class="sub"><span class="num">EAPI.PA</span> · אירופה (פריז)</span></td><td>ה-NNWC שלילי מאוד, עם הפסד ושריפת מזומן.</td></tr><tr><td><b><bdi>Bonava</bdi></b><span class="sub"><span class="num">BONAV-A.ST</span> · אירופה (סטוקהולם)</span></td><td>יזמית נדל&quot;ן: הנכסים השוטפים הם קרקעות ומלאי, ובגרסה השמרנית השווי שלילי.</td></tr><tr><td><b><bdi>Stradim</bdi></b><span class="sub"><span class="num">ALSAS.PA</span> · אירופה (פריז)</span></td><td>יזמית נדל&quot;ן: בגרסה השמרנית השווי שלילי מאוד.</td></tr><tr><td><b><bdi>Spartoo</bdi></b><span class="sub"><span class="num">ALSPT.PA</span> · אירופה (פריז)</span></td><td>הפסדים, ובגרסה השמרנית השווי שלילי.</td></tr><tr><td><b><bdi>CSP International</bdi></b><span class="sub"><span class="num">CSP.MI</span> · אירופה (מילאנו)</span></td><td>תזרים שלילי, ובגרסה השמרנית השווי שלילי.</td></tr><tr><td><b><bdi>Duell</bdi></b><span class="sub"><span class="num">DUELL.HE</span> · אירופה (הלסינקי)</span></td><td>הפסד גדול, ובגרסה השמרנית כמעט לא נשאר ערך.</td></tr><tr><td><b><bdi>Ambromobiliare</bdi></b><span class="sub"><span class="num">AMB.MI</span> · אירופה (מילאנו)</span></td><td>שווי שוק של כ-1.3 מיליון דולר, הפסד ותזרים שלילי.</td></tr><tr><td><b><bdi>FOM Technologies</bdi></b><span class="sub"><span class="num">FOM.CO</span> · אירופה (קופנהגן)</span></td><td>הפסד שנתי קרוב ל-NCAV ודילול של 45%.</td></tr><tr><td><b><bdi>Elecster</bdi></b><span class="sub"><span class="num">ELEAV.HE</span> · אירופה (הלסינקי)</span></td><td>הרווח נעלם, ובגרסה השמרנית הערך נמוך מהמחיר.</td></tr></tbody></table></div></details>
+<details><summary><b>כיסוי הסריקה</b></summary><div class="box" id="cov"><table><thead><tr><th>שוק</th><th>מניות רגילות</th><th>גדולות מדי</th><th>נבדקו</th><th>בלי נתונים</th><th>נתונים ישנים או חסרים</th></tr></thead><tbody><tr><td>אירופה</td><td><span class="num">2,797</span></td><td><span class="num">1,081</span></td><td><span class="num">2,666</span></td><td><span class="num">131</span></td><td><span class="num">351</span></td></tr><tr><td>ישראל</td><td><span class="num">530</span></td><td><span class="num">198</span></td><td><span class="num">396</span></td><td><span class="num">134</span></td><td><span class="num">14</span></td></tr></tbody></table></div>
+<p class="sub">קטגוריות עשויות לחפוף: מניה עם נתונים חסרים יכולה להופיע גם בין אלה שנבדקו. באירופה נסרקו Euronext ו-Nasdaq Nordic. לא נסרקו: לונדון, פרנקפורט, ציריך, מדריד, וינה, ורשה ואתונה.</p></details>
+</div><script>
+if (new URLSearchParams(location.search).get('embed') === '1') {
+  document.documentElement.classList.add('embed'); document.documentElement.dataset.theme = 'dark';
+  var send = function () { parent.postMessage({ type: 'netnet-height', h: document.getElementById('app').offsetHeight + 8 }, '*'); };
+  new ResizeObserver(send).observe(document.getElementById('app')); send();
+}
+</script></body></html>

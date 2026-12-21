@@ -31,6 +31,7 @@ test('classic screen: cap ≤ ⅔ NCAV, strict about unknowns', () => {
   assert.equal(classic({ cap: V(10e6), ncav: { lo: null, hi: null } }).status, 'Unresolved', 'unclassified balance sheet');
   assert.equal(classic({ cap: V(10e6), ncav: { lo: 90e6, hi: 90e6 }, lender: true }).status, 'Unresolved', 'lender');
   assert.equal(classic({ cap: { lo: 0, hi: Infinity, verified: false }, ncav: { lo: 90e6, hi: 90e6 } }).status, 'Unresolved', 'no price');
+  assert.equal(classic({ cap: V(10e6), ncav: { lo: 90e6, hi: 90e6 }, stale: 'balance sheet dated 2025-12-31' }).status, 'Unresolved', 'stale balance sheet never confirms');
 });
 
 test('NCAV is computed separately from NNWC, without double counting claims', () => {
