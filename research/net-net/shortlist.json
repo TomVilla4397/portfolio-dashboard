@@ -3,6 +3,17 @@
  "asOf": "2026-12-18",
  "coverage": [
   {
+   "region": "ארה\"ב",
+   "listed": 5522,
+   "capAbove": 3319,
+   "results": 1877,
+   "held": 337,
+   "noData": 56,
+   "heldOther": 281,
+   "belowNcav": 0,
+   "classic": 93
+  },
+  {
    "region": "אירופה",
    "listed": 2797,
    "capAbove": 1081,
@@ -385,6 +396,15 @@
    "status": "watch",
    "verified": false,
    "why": "זולה לפי הסורק, אבל בשליטת Maytronics, כמעט לא סחירה והרווח אפסי. הדוח לא נקרא.",
+   "sources": []
+  },
+  {
+   "ticker": "GIGM",
+   "name": "GigaMedia",
+   "market": "ארה\"ב (Nasdaq)",
+   "status": "watch",
+   "verified": false,
+   "why": "נסחרת בכ-0.43 מה-NCAV לפי הסורק, וכמעט כולו מזומן. אבל היא מפסידה כ-2 מיליון דולר בשנה, ולא נמצאה חלוקה לבעלי המניות. חשד למלכודת ערך. הדוח לא נקרא.",
    "sources": []
   },
   {
