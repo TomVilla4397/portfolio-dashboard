@@ -80,8 +80,10 @@ html.embed body{background:transparent}html.embed #app{padding:0 0 12px;max-widt
 <details><summary><b>כיסוי הסריקה</b></summary><div class="box" id="cov"><table><thead><tr><th>שוק</th><th>מניות רגילות</th><th>גדולות מדי</th><th>נבדקו</th><th>בלי נתונים</th><th>נתונים ישנים או חסרים</th></tr></thead><tbody><tr><td>ארה&quot;ב</td><td><span class="num">5,522</span></td><td><span class="num">3,319</span></td><td><span class="num">1,877</span></td><td><span class="num">56</span></td><td><span class="num">281</span></td></tr><tr><td>אירופה</td><td><span class="num">2,797</span></td><td><span class="num">1,081</span></td><td><span class="num">2,666</span></td><td><span class="num">131</span></td><td><span class="num">351</span></td></tr><tr><td>ישראל</td><td><span class="num">530</span></td><td><span class="num">198</span></td><td><span class="num">396</span></td><td><span class="num">134</span></td><td><span class="num">14</span></td></tr></tbody></table></div>
 <p class="sub">קטגוריות עשויות לחפוף: מניה עם נתונים חסרים יכולה להופיע גם בין אלה שנבדקו. באירופה נסרקו Euronext ו-Nasdaq Nordic. לא נסרקו: לונדון, פרנקפורט, ציריך, מדריד, וינה, ורשה ואתונה.</p></details>
 </div><script>
-if (new URLSearchParams(location.search).get('embed') === '1') {
-  document.documentElement.classList.add('embed'); document.documentElement.dataset.theme = 'dark';
+var q = new URLSearchParams(location.search), theme = q.get('theme') || (q.get('embed') === '1' ? 'dark' : 'auto');
+if (theme !== 'auto') document.documentElement.dataset.theme = theme;
+if (q.get('embed') === '1') {
+  document.documentElement.classList.add('embed');
   var send = function () { parent.postMessage({ type: 'netnet-height', h: document.getElementById('app').offsetHeight + 8 }, '*'); };
   new ResizeObserver(send).observe(document.getElementById('app')); send();
 }

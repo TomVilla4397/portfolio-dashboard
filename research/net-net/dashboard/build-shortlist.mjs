@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// בונה את לשונית Research מהרשימה הקצרה: node research/net-net/dashboard/build-shortlist.mjs [OUT.html]
+// בונה את לשונית Research מהרשימה הקצרה: node research/net-net/dashboard/build-shortlist.mjs [OUT.html] [REPORT_URL]
+// הקובץ עומד בפני עצמו (בלי בקשות רשת). בתוך iframe: ?embed=1&theme=dark|light|auto, והעמוד שולח {type:'netnet-height', h}.
 // הקלט: shortlist.json (נתוני מאזן מדוחות החברות + מסקנות). העמוד לא מציג טבלאות מחירים או נתוני Yahoo, כי תנאי השימוש לא מתירים.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { netnetValue } from '../../core/levels.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), out = process.argv[2] || path.join(here, 'index.html');
 const D = JSON.parse(fs.readFileSync(path.join(here, '../shortlist.json')));
-const REPORT = 'https://github.com/TomVilla4397/portfolio-dashboard/blob/main/research/reports/2026-12-21/report.he.md';
+const REPORT = process.argv[3] || 'https://github.com/TomVilla4397/portfolio-dashboard/blob/main/research/reports/2026-12-21/report.he.md';
 const css = fs.readFileSync(path.join(here, 'template.html'), 'utf8').match(/:root\{color-scheme[\s\S]*?(?=\.top\{)/)[0];
 const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SYM = { EUR: '€', USD: '$', ILS: '₪', ILA: '₪', DKK: 'DKK ' };
@@ -59,8 +60,10 @@ html.embed body{background:transparent}html.embed #app{padding:0 0 12px;max-widt
 <details><summary><b>כיסוי הסריקה</b></summary><div class="box" id="cov"><table><thead><tr><th>שוק</th><th>מניות רגילות</th><th>גדולות מדי</th><th>נבדקו</th><th>בלי נתונים</th><th>נתונים ישנים או חסרים</th></tr></thead><tbody>${D.coverage.map(c => `<tr><td>${e(c.region)}</td>${[c.listed, c.capAbove, c.results, c.noData, c.heldOther].map(x => `<td>${num(n(x, 0))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
 <p class="sub">קטגוריות עשויות לחפוף: מניה עם נתונים חסרים יכולה להופיע גם בין אלה שנבדקו. באירופה נסרקו Euronext ו-Nasdaq Nordic. לא נסרקו: לונדון, פרנקפורט, ציריך, מדריד, וינה, ורשה ואתונה.</p></details>
 </div><script>
-if (new URLSearchParams(location.search).get('embed') === '1') {
-  document.documentElement.classList.add('embed'); document.documentElement.dataset.theme = 'dark';
+var q = new URLSearchParams(location.search), theme = q.get('theme') || (q.get('embed') === '1' ? 'dark' : 'auto');
+if (theme !== 'auto') document.documentElement.dataset.theme = theme;
+if (q.get('embed') === '1') {
+  document.documentElement.classList.add('embed');
   var send = function () { parent.postMessage({ type: 'netnet-height', h: document.getElementById('app').offsetHeight + 8 }, '*'); };
   new ResizeObserver(send).observe(document.getElementById('app')); send();
 }
