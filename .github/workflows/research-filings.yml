@@ -1,0 +1,31 @@
+# מוריד מסמכי SEC ציבוריים (www.sec.gov בלבד) לאימות מול הדוח המקורי, ומעלה אותם כ-artifact ליומיים. לא מפרסם ולא פורס דבר.
+# הבקשה: research/filings/request.txt, כתובת אחת בכל שורה. נדרש הסוד SEC_USER_AGENT ("Name email"), לפי מדיניות ה-SEC.
+name: research-filings
+on:
+  push:
+    branches: [claude/quirky-archimedes-f68ill]
+    paths: [research/filings/request.txt]
+permissions:
+  contents: read
+concurrency: research-filings
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch
+        env: { UA_RAW: "${{ secrets.SEC_USER_AGENT }}" }
+        run: |
+          UA=$(printf '%s' "$UA_RAW" | tr '\r\n\t' '   ' | tr -s ' ' | sed 's/^ //; s/ $//')
+          test -n "$UA" || { echo "::error::repo secret SEC_USER_AGENT is not set"; exit 1; }
+          echo "::add-mask::$UA"
+          mkdir -p files; n=0
+          while read -r u; do
+            [[ "$u" =~ ^https://www\.sec\.gov/ ]] || continue
+            f=$(printf '%s' "${u#https://www.sec.gov/}" | tr '/?=&' '____')
+            code=$(curl -s --compressed -A "$UA" -o "files/$f" -w '%{http_code}' "$u"); echo "$code $u"; n=$((n+1)); sleep 0.2
+          done < research/filings/request.txt
+          echo "requested $n"; du -sh files
+      - uses: actions/upload-artifact@v4
+        with: { name: filings, path: files, retention-days: 2, compression-level: 9 }
