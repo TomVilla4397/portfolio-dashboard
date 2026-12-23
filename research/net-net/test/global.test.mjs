@@ -73,7 +73,9 @@ test('close on the price date in the venue time zone', () => {
   const t = Date.parse('2026-12-10T14:30:00Z') / 1000;
   const ch = { meta: { gmtoffset: 3600 }, t: [t - 86400, t], c: [1, 2], v: [10, 20] };
   assert.deepEqual(closeOn(ch, '2026-12-10'), { price: 2, date: '2026-12-10', volume: 20 });
-  assert.equal(closeOn(ch, '2026-12-11'), null);
+  assert.equal(closeOn(ch, '2026-12-11').date, '2026-12-10', 'a thin stock keeps its last close, dated truthfully');
+  assert.equal(closeOn(ch, '2026-12-18'), null, 'a close older than 7 days is not a price');
+  assert.equal(closeOn(ch, '2026-12-08'), null, 'never a price from after the date');
 });
 
 test('instrument filter and symbols', () => {

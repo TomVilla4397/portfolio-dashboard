@@ -1,7 +1,7 @@
 // Non-U.S. Net-Net research (Canada, Israel, Europe): pure functions, no network.
 // Fundamentals come from Yahoo Finance's fundamentals-timeseries data, a SECONDARY source derived from company filings.
 // Nothing here is read from the filing itself, and every row says so. Missing values stay null, never zero.
-import { isNum, days } from '../lib/util.js';
+import { isNum, days, MAX_PRICE_AGE_DAYS } from '../lib/util.js';
 import { ruleStatus, classic, interesting, listFor, liquidity, usdPerQuoteUnit, ASSUMPTIONS } from '../lib/research.js';
 import { RULES } from '../lib/rules.js';
 
@@ -24,7 +24,11 @@ export const VENUES = {
   'Nasdaq Stockholm': { region: 'europe', mic: 'XSTO', suffix: '.ST' }, 'Nasdaq Helsinki': { region: 'europe', mic: 'XHEL', suffix: '.HE' },
   'Nasdaq Copenhagen': { region: 'europe', mic: 'XCSE', suffix: '.CO' }, 'Nasdaq Iceland': { region: 'europe', mic: 'XICE', suffix: '.IC' },
   'First North Stockholm': { region: 'europe', mic: 'SSME', suffix: '.ST' }, 'First North Helsinki': { region: 'europe', mic: 'FNFI', suffix: '.HE' },
-  'First North Copenhagen': { region: 'europe', mic: 'DSME', suffix: '.CO' }, 'First North Iceland': { region: 'europe', mic: 'FNIS', suffix: '.IC' }
+  'First North Copenhagen': { region: 'europe', mic: 'DSME', suffix: '.CO' }, 'First North Iceland': { region: 'europe', mic: 'FNIS', suffix: '.IC' },
+  // Venues whose universe comes from the Yahoo screener (world/universe.mjs).
+  London: { region: 'europe', mic: 'XLON', suffix: '.L' }, Xetra: { region: 'europe', mic: 'XETR', suffix: '.DE' },
+  Zurich: { region: 'europe', mic: 'XSWX', suffix: '.SW' }, Madrid: { region: 'europe', mic: 'XMAD', suffix: '.MC' },
+  Vienna: { region: 'europe', mic: 'XWBO', suffix: '.VI' }, Warsaw: { region: 'europe', mic: 'XWAR', suffix: '.WA' }, Athens: { region: 'europe', mic: 'XATH', suffix: '.AT' }
 };
 
 // Euronext market label → venue. Growth / Access / Expand segments trade on the same Yahoo suffix as the main market.
@@ -63,7 +67,7 @@ export function closeOn(chart, date) {
   if (!chart?.t?.length || !isNum(off)) return null;
   for (let i = chart.t.length - 1; i >= 0; i--) {
     const d = new Date((chart.t[i] + off) * 1000).toISOString().slice(0, 10);
-    if (d === date && isNum(chart.c[i])) return { price: chart.c[i], date: d, volume: chart.v?.[i] ?? null };
+    if (d <= date && isNum(chart.c[i])) return days(d, date) > MAX_PRICE_AGE_DAYS ? null : { price: chart.c[i], date: d, volume: chart.v?.[i] ?? null };
   }
   return null;
 }

@@ -7,3 +7,4 @@ export const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400
 export const nyDate = sec => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(sec * 1000));
 export const accnUrl = (cik, accn) => `https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${String(accn).replace(/-/g, '')}/${accn}-index.htm`;
 export const m = x => (isNum(x) ? (x / 1e6).toFixed(3) + 'M' : 'n/a');
+export const MAX_PRICE_AGE_DAYS = 7;   // a thin stock may not trade on the price date; an older close is not a price

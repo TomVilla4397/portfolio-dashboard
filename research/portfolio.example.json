@@ -1,0 +1,14 @@
+{
+ "version": 2,
+ "cashILS": 20000,
+ "stocks": [
+  { "sym": "KO", "name": "Coca-Cola (דוגמה בדויה)", "qty": 10, "costILS": 2400, "volatile": false, "tech": false }
+ ],
+ "etfs": [
+  { "sym": "SPY", "name": "S&P 500 (דוגמה בדויה)", "qty": 20, "costILS": 40000 }
+ ],
+ "funds": [
+  { "id": "ta125", "name": "קרן מחקה ת\"א 125 (דוגמה בדויה)", "type": "מדד", "kind": "index", "units": 10000, "priceILA": 250.5, "priceDate": "2026-12-22", "costILS": 20000 }
+ ],
+ "journal": []
+}

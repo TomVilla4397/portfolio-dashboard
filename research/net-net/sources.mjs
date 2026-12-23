@@ -72,6 +72,10 @@ export function createSources({ cacheDir = '.cache/net-net-research', fetchImpl 
       const j = await get(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, '0')}.json`, { headers: { 'User-Agent': SEC_UA }, pause: 120 });
       return writeJ(p, j && Object.fromEntries(['cik', 'name', 'entityType', 'sic', 'sicDescription', 'tickers', 'exchanges', 'stateOfIncorporation', 'addresses', 'category'].map(k => [k, j[k]])));
     },
+    async warm(cik) {
+      if (!fs.existsSync(P('sec', 'subs', `${cik}.json`))) await this.submissions(cik);
+      if (!fs.existsSync(P('sec', 'cf', `${cik}.json.gz`))) await this.companyfacts(cik);
+    },
     // Daily bars + regular-session meta + splits from Yahoo's chart endpoint (cached per symbol per scan date).
     async chart(sym, date, { fresh = false } = {}) {
       const p = P('charts', date, `${sym}.json`);

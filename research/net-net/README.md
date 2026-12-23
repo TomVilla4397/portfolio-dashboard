@@ -10,6 +10,10 @@ A portable command-line scanner for the agreed four-rule screen. It writes deriv
 
 The Research tab UI is **not** part of this branch. It is delivered separately as a patch, and its base commit is stated with it. The old GitHub Pages clone of this repository is not the live private dashboard. Integration into the private dashboard is handled by the owner.
 
+> **עדכון 23.12.2026.** פקודה אחת לכל השווקים ולפקודות הברוקר: `node research/netnet.mjs`.
+> אירופה וישראל נסרקות עכשיו דרך `world/`, מה-screener של Yahoo. הסורקים הישנים (`global/`, `tase/`) נשארו לשימוש נפרד.
+> מניה שלא נסחרה ביום הסריקה מקבלת את הסגירה האחרונה, עד 7 ימים אחורה. קודם היא נפלה על "אין מחיר".
+
 ## The screen (unchanged; all comparisons strict)
 
 1. Operating-company shares, primary listing on a U.S. or major European exchange.

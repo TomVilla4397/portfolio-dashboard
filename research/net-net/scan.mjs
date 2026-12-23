@@ -16,7 +16,7 @@ import { classify, failsWithoutPrice, entryCeiling, RULES } from './lib/rules.js
 import { fundamentals, priceInputs, nnwc, oneOffs } from './lib/issuer.js';
 import { nnwcBounds } from './lib/xbrl.js';
 import { ruleStatus, lenderFlag, lenderFcf, normalized, dilution, liquidity, classic, listFor, interesting, usdPerQuoteUnit, ASSUMPTIONS } from './lib/research.js';
-import { isNum, nyDate, m } from './lib/util.js';
+import { isNum, nyDate, m, days, MAX_PRICE_AGE_DAYS } from './lib/util.js';
 import { createSources } from './sources.mjs';
 import { writeOutputs } from './lib/output.js';
 
@@ -49,6 +49,12 @@ export async function runScan({ src, mode = 'snapshot', asOf, cikMapFile = null,
   }
 
   // ---- 2. Prefilter on bulk provider cap; SEC record; fundamentals ----
+  // Warm the on-disk cache first: 4 workers with the sources' own pause stay below SEC's 10 requests per second.
+  const tooBig = I => Math.max(0, ...I.symbols.map(x => bulk[x]?.capUSD || 0)) > RULES.capMaxUSD * PROVIDER_FAIL_MARGIN;
+  if (src.warm) {
+    const queue = [...issuers.values()].filter(I => I.cik && !tooBig(I)); let n = 0; const all = queue.length;
+    await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { await src.warm(queue.shift().cik).catch(() => null); if (++n % 250 === 0) log(`SEC records ${n}/${all}`); } }));
+  }
   const rows = [];
   let i = 0;
   for (const I of issuers.values()) {
@@ -85,6 +91,10 @@ export async function runScan({ src, mode = 'snapshot', asOf, cikMapFile = null,
   }
 
   // ---- 3. Verified prices only where price can decide the outcome ----
+  if (src.warm && mode === 'snapshot') {   // fill the price cache with 3 workers; the loop below then reads from disk
+    const queue = rows.filter(r => r.needsPrice); let n = 0; const all = queue.length;
+    await Promise.all(Array.from({ length: 3 }, async () => { while (queue.length) { await src.chart(queue.shift().sym, priceDate).catch(() => null); if (++n % 250 === 0) log(`prices ${n}/${all}`); } }));
+  }
   for (const r of rows) {
     if (!r.needsPrice) continue;
     const ch = await src.chart(r.sym, priceDate, { fresh: mode === 'discover' }).catch(e => ({ error: e.message }));
@@ -191,11 +201,14 @@ export function quoteFrom(ch, mode, priceDate) {
   const meta = ch.meta, px = v => Math.round(v * 1e4) / 1e4;   // Yahoo returns float32 noise (7.940000057)
   const base = { currency: meta.currency, exchange: meta.fullExchangeName || meta.exchangeName, url: ch.url };
   if (mode === 'snapshot') {
-    const i = ch.t.findIndex(t => nyDate(t) === priceDate);
-    if (i < 0 || !isNum(ch.c[i])) return null;
+    // Thin names skip sessions: take the last completed close, at most MAX_PRICE_AGE_DAYS old, and date it truthfully.
+    let i = ch.t.length - 1;
+    while (i >= 0 && !(nyDate(ch.t[i]) <= priceDate && isNum(ch.c[i]))) i--;
+    if (i < 0 || days(nyDate(ch.t[i]), priceDate) > MAX_PRICE_AGE_DAYS) return null;
+    const date = nyDate(ch.t[i]);
     const close = meta.currentTradingPeriod?.regular && nyDate(meta.currentTradingPeriod.regular.start) === priceDate ? meta.currentTradingPeriod.regular.end : null;
-    if (nyDate(Date.now() / 1000) === priceDate && close && Date.now() / 1000 < close) return null;   // session not completed yet
-    return { ...base, price: px(ch.c[i]), date: priceDate, time: ch.t[i], timeIso: `${priceDate} close`, basis: 'completed regular-session close (daily bar)' };
+    if (nyDate(Date.now() / 1000) === date && close && Date.now() / 1000 < close) return null;   // session not completed yet
+    return { ...base, price: px(ch.c[i]), date, time: ch.t[i], timeIso: `${date} close`, basis: 'completed regular-session close (daily bar)' };
   }
   if (!isNum(meta.regularMarketPrice)) return null;
   return { ...base, price: px(meta.regularMarketPrice), date: nyDate(meta.regularMarketTime), time: meta.regularMarketTime,
