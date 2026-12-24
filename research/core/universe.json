@@ -1,0 +1,5 @@
+{
+  "_note": "רשימת סינון ציבורית למניות איכות, דיבידנד צומח וערך. זו לא רשימת אחזקות. אחזקות אישיות נכנסות רק ל-holdings.local.json, שמוחרג מ-Git.",
+  "adjust": { "MDT": { "period": "2026-10-30", "ni": -2000000000, "why": "בלי רווח של כ-2.0 מיליארד $ מהפרדת MiniMed" } },
+  "screen": ["MSFT","GOOGL","V","MA","JNJ","PG","KO","ABBV","MRK","UNH","HD","LOW","TXN","ADP","ACN","BLK","SPGI","MCO","CVX","XOM","LMT","GD","ITW","CAT","DE","UNP","NEE","LIN","SHW","NKE","PM","MDT","ABT","TMO","DHR","ZTS","SBUX","TGT","COST","WMT","ADBE","CRM","ORCL","INTU","QCOM","AMAT","LRCX","NVDA","FDS","CTAS","PAYX","ROST","TJX","LULU","DECK","BKNG","MNST","GPC","EOG","COP","CMCSA","VZ","PFE","BMY","AMGN","GILD","UPS","HON","MMM","CL","KMB","GIS","HSY","MDLZ","ELV","CI","CVS","NVR","PHM","AOS","GWW","FAST","SNA","TROW","PYPL","FISV","EA","NTAP","CSCO"]
+}

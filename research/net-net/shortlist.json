@@ -1,0 +1,656 @@
+{
+ "_note": "נתוני מאזן מדוחות החברות, במיליונים. סטופ, יעד ומחיר כניסה הם חישוב מחקרי (research/core/METHOD.md), לא הוראה.",
+ "asOf": "2026-12-18",
+ "coverage": [
+  {
+   "region": "ארה\"ב",
+   "listed": 5522,
+   "capAbove": 3319,
+   "results": 1877,
+   "held": 337,
+   "noData": 56,
+   "heldOther": 281,
+   "belowNcav": 0,
+   "classic": 93
+  },
+  {
+   "region": "אירופה",
+   "listed": 2797,
+   "capAbove": 1081,
+   "results": 2666,
+   "held": 482,
+   "noData": 131,
+   "heldOther": 351,
+   "belowNcav": 0,
+   "classic": 17
+  },
+  {
+   "region": "ישראל",
+   "listed": 530,
+   "capAbove": 198,
+   "results": 396,
+   "held": 148,
+   "noData": 134,
+   "heldOther": 14,
+   "belowNcav": 0,
+   "classic": 2
+  }
+ ],
+ "companies": [
+  {
+   "ticker": "AKW.PA",
+   "name": "AKWEL",
+   "market": "אירופה (פריז)",
+   "status": "candidate",
+   "verified": true,
+   "reportCurrency": "EUR",
+   "shares": 26.544196,
+   "sharesUnit": "מיליון",
+   "bsDate": "2026-06-30",
+   "bs": {
+    "cash": 138.423,
+    "receivables": 181.11,
+    "inventory": 153.26,
+    "currentAssets": 472.793,
+    "liabilities": 198.776,
+    "minority": 0.5
+   },
+   "size": "עד 0.5% מהתיק",
+   "thesis": "יצרנית חלקי רכב רווחית, כמעט בלי חוב פיננסי. NCAV של כ-10.30 אירו למניה, ומתוכו כ-5.2 אירו מזומן ופיקדונות. התזרים מפעילות חיובי והדיבידנד 0.30 אירו.",
+   "risks": [
+    "ההכנסות יורדות: 603.4 מיליון אירו ב-9 חודשים (−17.4%). ההנהלה צופה חזרה לרמת 2025 רק ב-2029–2030.",
+    "המלאי עולה: 153 מיליון אירו. אם ענף הרכב יחלש, חלק ממנו יימחק.",
+    "משפחת Coutier מחזיקה כ-71%, ולכן אין לחץ חיצוני להצפת ערך.",
+    "הפרשות של כ-28 מיליון אירו ופנסיה של כ-13 מיליון אירו (כבר בתוך ההתחייבויות)."
+   ],
+   "check": "סוף פברואר–אפריל 2027: דוח שנתי. לצאת אם ה-NCAV למניה יורד מתחת ל-8.75 אירו.",
+   "sources": [
+    {
+     "t": "AKWEL: דוח חצי-שנתי 2026 ופרסומים",
+     "u": "https://akwel-automotive.com/wp-content/uploads/2026/09/AKWEL_Rapport_Financier_Semestriel_2026.pdf"
+    }
+   ],
+   "levels": {
+    "asOf": "2026-12-18",
+    "unit": "EUR",
+    "maxEntry": 7.26,
+    "stopPct": 0.28,
+    "stop": 4.9,
+    "target": 10.2,
+    "ncavPs": 10.3,
+    "nnwcPs": 5.71
+   }
+  },
+  {
+   "ticker": "DSWL",
+   "name": "Deswell Industries",
+   "market": "ארה\"ב (Nasdaq)",
+   "status": "candidate",
+   "verified": true,
+   "reportCurrency": "USD",
+   "shares": 15.885239,
+   "sharesUnit": "מיליון",
+   "bsDate": "2026-09-30",
+   "bs": {
+    "cash": 75.493,
+    "receivables": 15.623,
+    "inventory": 16.423,
+    "currentAssets": 108.806,
+    "liabilities": 23.605
+   },
+   "size": "עד 0.5% מהתיק",
+   "thesis": "יצרנית קטנה של חלקי פלסטיק ואלקטרוניקה. המזומן, הפיקדונות וניירות הערך (77.1 מיליון דולר) גדולים מכל ההתחייבויות פי שלושה ומשווי השוק. אין חוב, אין דילול ויש דיבידנד קבוע.",
+   "risks": [
+    "36.5 מיליון דולר מהנזילות הם מניות סחירות. הן יכולות לרדת, ורוב הרווח האחרון הגיע מהן.",
+    "הרווח התפעולי קטן: 0.88 מיליון דולר בחצי שנה, מול 2.5 מיליון.",
+    "חברת BVI עם מפעלים בסין, ובעל שליטה עם 62%. למיעוט אין דרך לכפות חלוקה.",
+    "שני לקוחות הם 36.5% מהמכירות. המאזן האחרון לא מבוקר."
+   ],
+   "check": "יולי 2027: דוח 20-F מבוקר. לצאת אם המזומן וניירות הערך יורדים מתחת ל-60 מיליון דולר בלי חלוקה לבעלי המניות.",
+   "sources": [
+    {
+     "t": "SEC 6-K, 12.11.2026",
+     "u": "https://www.sec.gov/Archives/edgar/data/946936/000117184326007380/0001171843-26-007380.txt"
+    }
+   ],
+   "levels": {
+    "asOf": "2026-12-18",
+    "unit": "USD",
+    "maxEntry": 3.64,
+    "stopPct": 0.334,
+    "stop": 1.86,
+    "target": 4.2,
+    "ncavPs": 5.46,
+    "nnwcPs": 4.62
+   },
+   "note": "מהמזומן הופחת דיבידנד של 0.10 דולר למניה (1.589 מיליון) ששולם ב-23.12.2026."
+  },
+  {
+   "ticker": "ALEXA.PA",
+   "name": "Exacompta Clairefontaine",
+   "market": "אירופה (פריז)",
+   "status": "limit",
+   "verified": true,
+   "reportCurrency": "EUR",
+   "shares": 1.13148,
+   "sharesUnit": "מיליון",
+   "bsDate": "2026-06-30",
+   "bs": {
+    "cash": 127.546,
+    "receivables": 204.138,
+    "inventory": 272.925,
+    "currentAssets": 611.512,
+    "liabilities": 395.534
+   },
+   "size": "עד 0.25% מהתיק, רק בפקודת לימיט",
+   "thesis": "יצרנית נייר ומחברות ותיקה ורווחית. ה-NCAV יציב (216–217 מיליון אירו) למרות עונתיות, מכפיל הרווח כ-6 והדיבידנד כ-5%.",
+   "risks": [
+    "הסחירות זעומה: 2,857 מניות בחצי שנה. יציאה מהירה לא אפשרית, ואין טעם בפקודת סטופ בשוק.",
+    "ה-NCAV נשען על מלאי של 273 מיליון אירו. בגרסה השמרנית נשארים רק כ-19 אירו למניה.",
+    "חוב ברוטו של 200 מיליון אירו, מתוכו 60 מיליון הלוואה מחברת האם.",
+    "חברת האם מחזיקה 80.5% וגובה עמלות ושכר דירה."
+   ],
+   "check": "אפריל 2027: דוח שנתי מבוקר.",
+   "sources": [
+    {
+     "t": "Exacompta Clairefontaine: דוח חצי-שנתי 2026",
+     "u": "https://www.exacomptaclairefontaine.fr/wp-content/uploads/2026/09/Rapport-financier-semestriel-2026_anglais-1.pdf"
+    }
+   ],
+   "levels": {
+    "asOf": "2026-12-18",
+    "unit": "EUR",
+    "maxEntry": 134.18,
+    "stopPct": 0.282,
+    "stop": 101.28,
+    "target": 190.88,
+    "ncavPs": 190.88,
+    "nnwcPs": 19.07
+   }
+  },
+  {
+   "ticker": "GSFI.TA",
+   "name": "גן שמואל מזון",
+   "market": "ישראל (ת\"א)",
+   "status": "candidate",
+   "verified": true,
+   "reportCurrency": "USD",
+   "shares": 15.014204,
+   "sharesUnit": "מיליון",
+   "bsDate": "2026-09-30",
+   "bs": {
+    "cash": 13.589,
+    "receivables": 57.179,
+    "inventory": 94.189,
+    "currentAssets": 166.653,
+    "liabilities": 61.348,
+    "minority": 0.349
+   },
+   "fxToPrice": 3.3173,
+   "priceDivisor": 100,
+   "priceUnit": "ILS",
+   "size": "עד 0.25% מהתיק",
+   "thesis": "יצרנית רכזי הדרים עם חוב בנקאי נמוך (6.6 מיליון דולר). דוח הרבעון השלישי, שהיה חסר, פורסם: ה-NCAV הוא 105.0 מיליון דולר, מעל רף ה-95 שנקבע.",
+   "risks": [
+    "הרבעון השלישי עבר להפסד תפעולי של 0.6 מיליון דולר, והרווח הגולמי ירד ל-9.2 מיליון מ-17.2.",
+    "94.2 מיליון דולר מהנכסים הם מלאי, בזמן שמחיר הרכז יורד. מחיקה תפגע ישר ב-NCAV.",
+    "הפסד מיוחס של 3.1 מיליון דולר ב-12 חודשים, כולל ירידת ערך של נכס פיננסי ב-4.1 מיליון.",
+    "הקיבוץ השולט משכיר לחברה את המפעל, מעמיד לה עובדים וחלק מהנהלתה."
+   ],
+   "check": "מרץ 2027: דוח שנתי. לצאת אם יש מחיקת מלאי גדולה או שה-NCAV יורד מתחת ל-95 מיליון דולר.",
+   "sources": [
+    {
+     "t": "מאיה: דוח רבעון שלישי 2026 (P1785666)",
+     "u": "https://mayafiles.tase.co.il/rpdf/1785001-1786000/P1785666-00.pdf"
+    }
+   ],
+   "levels": {
+    "asOf": "2026-12-18",
+    "unit": "ILS",
+    "maxEntry": 15.86,
+    "stopPct": 0.304,
+    "stop": 10.76,
+    "target": 23.08,
+    "ncavPs": 23.08,
+    "nnwcPs": 8.55
+   }
+  },
+  {
+   "ticker": "MED",
+   "name": "Medifast",
+   "market": "ארה\"ב (NYSE)",
+   "status": "watch",
+   "verified": true,
+   "reportCurrency": "USD",
+   "shares": 11.1826,
+   "sharesUnit": "מיליון",
+   "bsDate": "2026-09-30",
+   "bs": {
+    "cash": 172.534,
+    "receivables": 0,
+    "inventory": 21.202,
+    "currentAssets": 201.935,
+    "liabilities": 59.486
+   },
+   "size": "0 כרגע",
+   "thesis": "מזומן והשקעות של 172.5 מיליון דולר (15.4 דולר למניה) ובלי חוב. קרן Steamboat מחזיקה 8.6%, יושבת בדירקטוריון וקנתה מניות בשוק עד נובמבר.",
+   "risks": [
+    "העסק מתכווץ מהר: הכנסות הרבעון השלישי ירדו 19.4%, ומספר המאמנים ירד ל-10,200 מ-19,500.",
+    "הפסד של 22.7 מיליון דולר ב-9 חודשים.",
+    "המזומן הולך למיתוג מחדש ולא לרכישה עצמית, אף שיש אישור ל-1.32 מיליון מניות.",
+    "המנכ\"ל מכר כ-19 אלף מניות בסוף ספטמבר."
+   ],
+   "check": "מה ישנה את דעתי: רכישה עצמית משמעותית או דיבידנד, או רבעון עם תזרים חיובי וירידת הכנסות קטנה מ-10%.",
+   "sources": [
+    {
+     "t": "SEC 10-Q, 30.9.2026",
+     "u": "https://www.sec.gov/Archives/edgar/data/910329/000162828026067165/0001628280-26-067165.txt"
+    }
+   ],
+   "levels": {
+    "asOf": "2026-12-18",
+    "unit": "USD",
+    "maxEntry": 7.96,
+    "stopPct": 0.4,
+    "stop": 6.22,
+    "target": 12.74,
+    "ncavPs": 12.74,
+    "nnwcPs": 11.06
+   }
+  },
+  {
+   "ticker": "GROW",
+   "name": "U.S. Global Investors",
+   "market": "ארה\"ב (Nasdaq)",
+   "status": "watch",
+   "verified": true,
+   "reportCurrency": "USD",
+   "shares": 12.1984,
+   "sharesUnit": "מיליון",
+   "bsDate": "2026-09-30",
+   "bs": {
+    "cash": 34.054,
+    "receivables": 1.026,
+    "inventory": 0,
+    "currentAssets": 37.047,
+    "liabilities": 2.585
+   },
+   "size": "0 כרגע",
+   "thesis": "מנהלת קרנות קטנה בלי חוב. כמעט כל השווי הוא מזומן וניירות ערך. קונה מניות בעקביות ומשלמת דיבידנד חודשי. Gator Capital נכנסה ב-2.50 דולר.",
+   "risks": [
+    "ההכנסות תלויות במחירי זהב ותעופה (קרנות GOAU ו-JETS).",
+    "המנכ\"ל מחזיק 99.81% ממניות ההצבעה.",
+    "מרווח הביטחון קטן: המניה נסחרת ב-0.77 מה-NCAV."
+   ],
+   "check": "להיכנס רק במחיר המקסימלי שבטבלה.",
+   "sources": [
+    {
+     "t": "SEC 10-Q, 30.9.2026",
+     "u": "https://www.sec.gov/Archives/edgar/data/754811/000143774926036578/0001437749-26-036578.txt"
+    }
+   ],
+   "levels": {
+    "asOf": "2026-12-18",
+    "unit": "USD",
+    "maxEntry": 1.83,
+    "stopPct": 0.363,
+    "stop": 1.39,
+    "target": 2.83,
+    "ncavPs": 2.83,
+    "nnwcPs": 2.64
+   }
+  },
+  {
+   "ticker": "NORTHM.CO",
+   "name": "North Media",
+   "market": "אירופה (קופנהגן)",
+   "status": "watch",
+   "verified": true,
+   "reportCurrency": "DKK",
+   "shares": 18.024903,
+   "sharesUnit": "מיליון",
+   "bsDate": "2026-09-30",
+   "bs": {
+    "cash": 1065.6,
+    "receivables": 109.9,
+    "inventory": 3.7,
+    "currentAssets": 1211.3,
+    "liabilities": 347.9
+   },
+   "size": "0 כרגע",
+   "thesis": "חברת חלוקה ופורטלים עם תיק ניירות ערך של 990 מיליון כתר, גדול משווי השוק. העסק עצמו רווחי.",
+   "risks": [
+    "אין מרווח ביטחון: המחיר הוא 0.95 מה-NCAV.",
+    "הנכס המרכזי הוא תיק מניות תנודתי."
+   ],
+   "check": "להיכנס רק במחיר המקסימלי שבטבלה.",
+   "sources": [
+    {
+     "t": "North Media: דוח רבעון שלישי 2026 (GlobeNewswire)",
+     "u": "https://www.globenewswire.com/news-release/2026/11/04/3395567/0/en/north-media-q3-2026-earnings-growth-driven-by-last-mile-and-a-narrowing-of-guidance-for-2026.html"
+    }
+   ],
+   "levels": {
+    "asOf": "2026-12-18",
+    "unit": "DKK",
+    "maxEntry": 34.35,
+    "stopPct": 0.263,
+    "stop": 33.68,
+    "target": 47.9,
+    "ncavPs": 47.9,
+    "nnwcPs": 44.49
+   }
+  },
+  {
+   "ticker": "ALTRI.PA",
+   "name": "Trilogiq",
+   "market": "אירופה (פריז)",
+   "status": "candidate",
+   "verified": true,
+   "sources": [
+    {
+     "t": "Trilogiq: דוח חצי-שנתי, 30.9.2026",
+     "u": "https://assets.trilogiq-store.com/assets/documents/financial/TRILOGIQ%20-%20Comptes%20consolide%CC%81s%20semestriels%2030.09.2026.pdf"
+    }
+   ],
+   "reportCurrency": "EUR",
+   "shares": 3.472376,
+   "sharesUnit": "מיליון",
+   "bsDate": "2026-09-30",
+   "bs": {
+    "cash": 27.116,
+    "receivables": 3.834,
+    "inventory": 3.416,
+    "currentAssets": 36.038,
+    "liabilities": 3.84
+   },
+   "size": "עד 0.5% מהתיק",
+   "thesis": "יצרנית ציוד לוגיסטיקה למפעלים, בלי חוב פיננסי. המזומן וניירות הערך (27.1 מיליון אירו, כ-7.8 אירו למניה) גדולים מכל שווי השוק. רווח של 1.36 מיליון אירו ב-12 חודשים.",
+   "risks": [
+    "המייסד מחזיק כ-77%, ולכן המיעוט לא יכול לכפות חלוקת מזומן.",
+    "הסחירות אפסית: יש ימים בלי אף עסקה. יציאה יכולה לקחת שבועות.",
+    "הרווח השוטף נמוך והכנסות המחצית ירדו ל-10.7 מיליון אירו מ-10.8.",
+    "הדוח החצי-שנתי לא מבוקר."
+   ],
+   "check": "יולי 2027: דוח שנתי. לצאת אם המזומן וניירות הערך יורדים מתחת ל-22 מיליון אירו בלי חלוקה לבעלי המניות."
+  },
+  {
+   "ticker": "ALPAS.PA",
+   "name": "Passat",
+   "market": "אירופה (פריז)",
+   "status": "watch",
+   "verified": false,
+   "why": "שנייה בתור לאימות. לפי הסורק היא נסחרת בכחצי מה-NCAV ומתחת לגרסה השמרנית, עם רווח ותזרים חיוביים. הדוח החצי-שנתי פורסם, אבל האתר שמארח אותו חוסם גישה אוטומטית.",
+   "sources": []
+  },
+  {
+   "ticker": "ALMDG.PA",
+   "name": "MGI Digital",
+   "market": "אירופה (פריז)",
+   "status": "watch",
+   "verified": false,
+   "why": "הרווח, המזומן והחוב אומתו מהודעת החברה (לא מבוקר). המאזן המלא לא נקרא.",
+   "sources": [
+    {
+     "t": "הודעת החברה",
+     "u": "https://www.webdisclosure.fr/press-release/mgi-digital-graphi-epa-almdg-mgi-digital-technology-premier-semestre-2026-chiffre-daffaires-260-m-63UpKynZTpk"
+    }
+   ]
+  },
+  {
+   "ticker": "ALVAP.PA",
+   "name": "Kumulus Vape",
+   "market": "אירופה (פריז)",
+   "status": "watch",
+   "verified": false,
+   "why": "רווחית וקונה מניות, אבל ההכנסות ירדו 8.3%, ויש סיכון מס ורגולציה על מוצרי אידוי. המאזן המלא לא נקרא.",
+   "sources": []
+  },
+  {
+   "ticker": "ALMGI.PA",
+   "name": "MG International",
+   "market": "אירופה (פריז)",
+   "status": "watch",
+   "verified": false,
+   "why": "זולה לפי הסורק, אבל בשליטת Maytronics, כמעט לא סחירה והרווח אפסי. הדוח לא נקרא.",
+   "sources": []
+  },
+  {
+   "ticker": "GIGM",
+   "name": "GigaMedia",
+   "market": "ארה\"ב (Nasdaq)",
+   "status": "watch",
+   "verified": false,
+   "why": "נסחרת בכ-0.43 מה-NCAV לפי הסורק, וכמעט כולו מזומן. אבל היא מפסידה כ-2 מיליון דולר בשנה, ולא נמצאה חלוקה לבעלי המניות. חשד למלכודת ערך. הדוח לא נקרא.",
+   "sources": []
+  },
+  {
+   "ticker": "SDSD.OL",
+   "name": "S.D. Standard ETC",
+   "market": "אירופה (אוסלו)",
+   "status": "watch",
+   "verified": false,
+   "why": "חברת השקעות: כמעט כל הנכסים הם מזומן וניירות ערך, והערך תלוי במה שההנהלה תקנה. הדוח לא נקרא.",
+   "sources": []
+  },
+  {
+   "ticker": "NNDM",
+   "name": "Nano Dimension",
+   "market": "ארה\"ב (Nasdaq)",
+   "status": "rejected",
+   "verified": true,
+   "why": "המחיר כחצי מה-NCAV, אבל יש תביעות מהותיות, שריפת מזומן ותחלופת הנהלה. אי אפשר לדעת כמה מזומן יישאר.",
+   "sources": [
+    {
+     "t": "SEC 10-Q, 30.9.2026",
+     "u": "https://www.sec.gov/Archives/edgar/data/1643303/000119312526449911/0001193125-26-449911.txt"
+    }
+   ]
+  },
+  {
+   "ticker": "UEIC",
+   "name": "Universal Electronics",
+   "market": "ארה\"ב (Nasdaq)",
+   "status": "rejected",
+   "verified": true,
+   "why": "הפסדים, תלות בקווי אשראי, ודירקטור שמוכר ברצף בנובמבר ובדצמבר.",
+   "sources": [
+    {
+     "t": "SEC 10-Q, 30.9.2026",
+     "u": "https://www.sec.gov/Archives/edgar/data/101984/000010198426000141/0000101984-26-000141.txt"
+    }
+   ]
+  },
+  {
+   "ticker": "INVE",
+   "name": "Identiv",
+   "market": "ארה\"ב (Nasdaq)",
+   "status": "rejected",
+   "verified": true,
+   "why": "מכרה את העסק הפעיל ומחפשת רכישה. חלק גדול מהמזומן כבר הושקע במניות בכורה של חברה פרטית.",
+   "sources": [
+    {
+     "t": "SEC 10-Q, 30.9.2026",
+     "u": "https://www.sec.gov/Archives/edgar/data/1036044/000119312526460908/0001193125-26-460908.txt"
+    }
+   ]
+  },
+  {
+   "ticker": "DOYU",
+   "name": "DouYu",
+   "market": "ארה\"ב (Nasdaq)",
+   "status": "rejected",
+   "verified": true,
+   "why": "ההכנסות יורדות 14%, הפסד תפעולי, ומבנה VIE סיני שלא נותן בעלות ישירה על הנכסים.",
+   "sources": [
+    {
+     "t": "SEC EDGAR",
+     "u": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001762417"
+    }
+   ]
+  },
+  {
+   "ticker": "CAAS",
+   "name": "China Automotive Systems",
+   "market": "ארה\"ב (Nasdaq)",
+   "status": "rejected",
+   "verified": true,
+   "why": "נסחרת ב-0.93 מה-NCAV. אין מרווח ביטחון.",
+   "sources": [
+    {
+     "t": "SEC EDGAR",
+     "u": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0002037400"
+    }
+   ]
+  },
+  {
+   "ticker": "HMAM.TA",
+   "name": "חממה מאיר סחר",
+   "market": "ישראל (ת\"א)",
+   "status": "rejected",
+   "verified": true,
+   "why": "ממוזגת עם חברת אשראי חוץ-בנקאי. הבעלים החדשים יקבלו 76.85% והעסק הקיים יימכר, כך שה-NCAV הנוכחי כבר לא רלוונטי.",
+   "sources": [
+    {
+     "t": "ספונסר",
+     "u": "https://www.sponser.co.il/Article.aspx?ArticleId=120500"
+    }
+   ]
+  },
+  {
+   "ticker": "FRSX.TA",
+   "name": "Foresight",
+   "market": "ישראל (ת\"א)",
+   "status": "rejected",
+   "verified": false,
+   "why": "שורפת בשנה יותר מה-NCAV כולו, ודיללה את בעלי המניות פי כמה.",
+   "sources": []
+  },
+  {
+   "ticker": "CANF.TA",
+   "name": "Can-Fite",
+   "market": "ישראל (ת\"א)",
+   "status": "rejected",
+   "verified": false,
+   "why": "שורפת בשנה יותר מה-NCAV כולו, ודיללה את בעלי המניות פי כמה.",
+   "sources": []
+  },
+  {
+   "ticker": "CAVEN.OL",
+   "name": "Cavendish Hydrogen",
+   "market": "אירופה (אוסלו)",
+   "status": "rejected",
+   "verified": false,
+   "why": "שורפת כשני שלישים מה-NCAV בשנה.",
+   "sources": []
+  },
+  {
+   "ticker": "BINV.ST",
+   "name": "BioInvent",
+   "market": "אירופה (סטוקהולם)",
+   "status": "rejected",
+   "verified": false,
+   "why": "שורפת בשנה פי כמה מה-NCAV.",
+   "sources": []
+  },
+  {
+   "ticker": "CI.ST",
+   "name": "Cell Impact",
+   "market": "אירופה (סטוקהולם)",
+   "status": "rejected",
+   "verified": false,
+   "why": "הפסדים ודילול של יותר מפי שלושה בשנה.",
+   "sources": []
+  },
+  {
+   "ticker": "ALDNE.PA",
+   "name": "Dontnod",
+   "market": "אירופה (פריז)",
+   "status": "rejected",
+   "verified": false,
+   "why": "ההפסד השנתי גדול מה-NCAV.",
+   "sources": []
+  },
+  {
+   "ticker": "EAPI.PA",
+   "name": "EuroAPI",
+   "market": "אירופה (פריז)",
+   "status": "rejected",
+   "verified": false,
+   "why": "ה-NNWC שלילי מאוד, עם הפסד ושריפת מזומן.",
+   "sources": []
+  },
+  {
+   "ticker": "BONAV-A.ST",
+   "name": "Bonava",
+   "market": "אירופה (סטוקהולם)",
+   "status": "rejected",
+   "verified": false,
+   "why": "יזמית נדל\"ן: הנכסים השוטפים הם קרקעות ומלאי, ובגרסה השמרנית השווי שלילי.",
+   "sources": []
+  },
+  {
+   "ticker": "ALSAS.PA",
+   "name": "Stradim",
+   "market": "אירופה (פריז)",
+   "status": "rejected",
+   "verified": false,
+   "why": "יזמית נדל\"ן: בגרסה השמרנית השווי שלילי מאוד.",
+   "sources": []
+  },
+  {
+   "ticker": "ALSPT.PA",
+   "name": "Spartoo",
+   "market": "אירופה (פריז)",
+   "status": "rejected",
+   "verified": false,
+   "why": "הפסדים, ובגרסה השמרנית השווי שלילי.",
+   "sources": []
+  },
+  {
+   "ticker": "CSP.MI",
+   "name": "CSP International",
+   "market": "אירופה (מילאנו)",
+   "status": "rejected",
+   "verified": false,
+   "why": "תזרים שלילי, ובגרסה השמרנית השווי שלילי.",
+   "sources": []
+  },
+  {
+   "ticker": "DUELL.HE",
+   "name": "Duell",
+   "market": "אירופה (הלסינקי)",
+   "status": "rejected",
+   "verified": false,
+   "why": "הפסד גדול, ובגרסה השמרנית כמעט לא נשאר ערך.",
+   "sources": []
+  },
+  {
+   "ticker": "AMB.MI",
+   "name": "Ambromobiliare",
+   "market": "אירופה (מילאנו)",
+   "status": "rejected",
+   "verified": false,
+   "why": "שווי שוק של כ-1.3 מיליון דולר, הפסד ותזרים שלילי.",
+   "sources": []
+  },
+  {
+   "ticker": "FOM.CO",
+   "name": "FOM Technologies",
+   "market": "אירופה (קופנהגן)",
+   "status": "rejected",
+   "verified": false,
+   "why": "הפסד שנתי קרוב ל-NCAV ודילול של 45%.",
+   "sources": []
+  },
+  {
+   "ticker": "ELEAV.HE",
+   "name": "Elecster",
+   "market": "אירופה (הלסינקי)",
+   "status": "rejected",
+   "verified": false,
+   "why": "הרווח נעלם, ובגרסה השמרנית הערך נמוך מהמחיר.",
+   "sources": []
+  }
+ ]
+}

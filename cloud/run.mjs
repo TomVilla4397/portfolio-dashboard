@@ -10,7 +10,7 @@ const CACHE = path.join(ROOT, '.cache');
 const SITE = path.join(ROOT, 'build-site')  // לא '_site': Chrome מסרב לטעון תוסף עם תיקייה שמתחילה ב־_;
 const DRY = process.env.DRY_RUN === '1';
 const SITE_URL = process.env.SITE_URL || '';
-const SITE_FILES = ['dashboard.html', 'dashboard.css', 'dashboard.js', 'core.js', 'config.js', 'boot.js'];
+const SITE_FILES = ['dashboard.html', 'dashboard.css', 'dashboard.js', 'core.js', 'config.js', 'research/policy.mjs', 'research/transition.mjs', 'boot.js', 'research-tab.js', 'research/net-net/dashboard/index.html'];
 
 const store = {
   get: async k => { try { return JSON.parse(await fs.readFile(path.join(CACHE, `${k}.json`), 'utf8')); } catch { return null; } },
@@ -25,16 +25,14 @@ async function main() {
   if (!raw) throw new Error('חסר PORTFOLIO_JSON');
   const state = normalize(JSON.parse(raw));
 
-  // גילויים מריצות קודמות (תאריך הפעלת סטופ נגרר, נקודת התחלה של מסלול הירידה)
-  const disc = (await store.get('discoveries')) || { trail: {}, glideStartPct: null };
+  // תאריכי הפעלה של סטופ נגרר מריצות קודמות
+  const disc = (await store.get('discoveries')) || { trail: {} };
   for (const x of state.stocks) if (!x.trailDate && disc.trail[x.sym]) x.trailDate = disc.trail[x.sym];
-  if (state.settings.glideStartPct == null && disc.glideStartPct != null) state.settings.glideStartPct = disc.glideStartPct;
 
   const data = await fetchAll(state);
   const ev = evaluate(state, data);
   if (persistDiscoveries(state, ev)) {
     for (const x of state.stocks) if (x.trailDate) disc.trail[x.sym] = x.trailDate;
-    disc.glideStartPct = state.settings.glideStartPct;
     await store.set('discoveries', disc);
   }
 
@@ -52,7 +50,7 @@ async function main() {
   // --- אתר: קבצי הדשבורד + נתוני שוק בלבד ---
   await fs.rm(SITE, { recursive: true, force: true });
   await fs.mkdir(path.join(SITE, 'data'), { recursive: true });
-  for (const f of SITE_FILES) await fs.copyFile(path.join(ROOT, f), path.join(SITE, f));
+  for (const f of SITE_FILES) { await fs.mkdir(path.dirname(path.join(SITE, f)), { recursive: true }); await fs.copyFile(path.join(ROOT, f), path.join(SITE, f)); }
   await fs.cp(path.join(ROOT, 'icons'), path.join(SITE, 'icons'), { recursive: true });
   await fs.writeFile(path.join(SITE, 'index.html'), '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=dashboard.html"><title>תיק</title>');
   await fs.writeFile(path.join(SITE, '.nojekyll'), '');

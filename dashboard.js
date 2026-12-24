@@ -1,5 +1,6 @@
-import { loadState, saveState, fetchAll, evaluate, budget, applyAlerts, normalize, persistDiscoveries, recordTrade, r2, todayISO, IN_EXTENSION, isEmpty } from './core.js';
-import { DEFAULT_STATE } from './config.js';
+import { loadState, saveState, fetchAll, evaluate, applyAlerts, normalize, persistDiscoveries, recordTrade, r2, todayISO, IN_EXTENSION, isEmpty } from './core.js';
+import { POLICY } from './research/policy.mjs';
+import { isSp500, lotGaps } from './research/transition.mjs';
 
 window.__dashReady = true;
 const $ = s => document.querySelector(s);
@@ -59,8 +60,8 @@ function render() {
   $('#updated').innerHTML = `${data._static ? 'נתונים מהענן מ־' : 'עודכן '}${t} · מחיר אחרון ${esc(priceTime)} · דולר ${ev.fx ? iso(nf(3).format(ev.fx)) : '—'} ₪` +
     (errs.length ? ` · <span class="err">חסרים: ${errs.map(e => esc(e.sym)).join(', ')}</span>` : '') +
     (ev.slowErrors.length ? ` · <span class="muted" title="${esc(ev.slowErrors.join(' | '))}">נתוני דוחות/P/E חלקיים</span>` : '');
-  renderAlerts(); renderKpis(); renderPositions(); renderSold(); renderOrders(); renderGlide();
-  renderVix(); renderDiv(); renderFunds(); renderJournal(); renderSettings();
+  renderAlerts(); renderKpis(); renderPositions(); renderSold(); renderOrders(); renderTransition();
+  renderAccount(); renderFunds(); renderJournal(); renderSettings();
 }
 
 function renderAlerts() {
@@ -69,9 +70,10 @@ function renderAlerts() {
   ul.innerHTML = ev.alerts.map(a => {
     let btn = '';
     const r = a.sym && ev.rows.find(x => x.sym === a.sym);
-    if (a.key.startsWith('raise:')) btn = `<button class="btn btn--sm btn--warn" data-act="accept" data-sym="${esc(a.sym)}" type="button">עדכנתי ל־${esc(r.suggested)} בברוקר</button>`;
+    if (a.key.startsWith('raise:')) btn = `<button class="btn btn--sm btn--warn" data-act="accept" data-sym="${esc(a.sym)}" type="button">כבר עדכנתי בברוקר ל־${esc(r.suggested)}</button>`;
     else if (/^(stop|t1|t2|thesis|exitchk|gap):/.test(a.key)) btn = `<button class="btn btn--sm btn--ghost" data-act="trade" data-sym="${esc(a.sym)}" type="button">רישום מכירה</button>`;
-    else if (a.key === 'glide') btn = `<a class="btn btn--sm btn--ghost" href="#h-glide">לתוכנית</a>`;
+    else if (a.key === 'transition' || a.key === 'harvest') btn = `<a class="btn btn--sm btn--ghost" href="#h-transition">לפירוט</a>`;
+    else if (a.key === 'verify') btn = `<a class="btn btn--sm btn--ghost" href="#h-transition">מה חסר</a>`;
     else if (a.key.startsWith('fund:')) btn = `<a class="btn btn--sm btn--ghost" href="#h-idx">לקרנות</a>`;
     return `<li class="alert alert--${a.level}"><span class="alert__dot" aria-hidden="true"></span>
       <div><div class="alert__title">${esc(a.title)}</div><div class="alert__text">${esc(a.text)}</div></div>${btn}</li>`;
@@ -83,18 +85,19 @@ function kpi({ label, value, sub = '', level = '', meter = null }) {
   return `<div class="kpi ${level ? 'kpi--' + level : ''}"><span class="kpi__label">${label}</span><span class="kpi__value">${value}</span>${m}<span class="kpi__sub">${sub}</span></div>`;
 }
 function renderKpis() {
-  const S = state.settings, g = ev.glide, b = ev.bench, v = ev.vix;
+  const S = state.settings, T = ev.transition, b = ev.bench, v = ev.vix;
   const lv = (val, cap) => val == null ? '' : val > cap ? 'danger' : val > cap * 0.85 ? 'warn' : 'ok';
   $('#kpis').innerHTML = [
     kpi({ label: 'שווי תיק', value: ils(ev.pvILS), sub: `מזומן ${ils(ev.cashILS)}` }),
-    kpi({ label: 'מניות בודדות מהתיק', value: pct(ev.sleevePct), level: lv(ev.sleevePct, g.target), meter: ev.sleevePct / 35 * 100,
-      sub: `יעד לסוף החודש ${pct(g.target)} · יעד סופי ${S.sleeveCap}% עד ${dmy(S.glideEnd)}` }),
+    kpi({ label: 'S&P 500 מההון ארוך הטווח', value: T.checkOnly ? 'לא אומת' : pct(T.spPct), level: T.checkOnly ? 'warn' : '', meter: T.checkOnly ? null : T.spPct,
+      sub: `יעד ${POLICY.sp500Pct}% עד ${dmy(POLICY.targetDate)}` }),
+    kpi({ label: 'מניות בודדות מהתיק', value: pct(ev.sleevePct), sub: 'אין קניות חדשות' }),
     kpi({ label: 'סיכון מתוכנן, כל המניות', value: pct(ev.riskPct, 2), level: lv(ev.riskPct, S.riskCapTotal), meter: ev.riskPct / (S.riskCapTotal * 1.5) * 100, sub: `תקרה ${S.riskCapTotal}% · $${int(ev.riskUSD)}` }),
     kpi({ label: 'סיכון טכנולוגיה וצמיחה', value: pct(ev.techRiskPct, 2), level: lv(ev.techRiskPct, S.riskCapTech), meter: ev.techRiskPct / (S.riskCapTech * 1.5) * 100, sub: `תקרה ${S.riskCapTech}%` }),
-    kpi({ label: 'VIX (סגירה)', value: v.close != null ? iso(nf(2).format(v.close)) : '—', level: v.stale || v.mult === 0 ? 'danger' : 'ok', sub: esc(v.label) }),
-    kpi({ label: `מניות מול S&P 500 מאז ${dmy(S.baselineDate)}`, value: b ? spct(b.excess * 100) : '—', level: b ? (b.excess >= 0 ? 'ok' : b.excess * 100 < -S.killLagPct ? 'danger' : 'warn') : '',
-      sub: b ? `מניות ${spct(b.sleeve * 100)} · SPY ${spct(b.spy * 100)} · בדיקה ${dmy(S.reviewDate)}` : '' }),
-    kpi({ label: 'רווח ממומש השנה', value: sils(ev.journal.ytdRealized), sub: `מס משוער ${ils(ev.journal.ytdTax)}` }),
+    kpi({ label: 'VIX (סגירה)', value: v.close != null ? iso(nf(2).format(v.close)) : '—', level: v.stale ? 'warn' : '', sub: v.stale ? 'נתון חסר או ישן' : `סגירה ${dmy(v.date)} · מידע בלבד` }),
+    kpi({ label: `מניות מול S&P 500 מאז ${dmy(S.baselineDate)}`, value: b ? spct(b.excess * 100) : '—', level: b ? (b.excess >= 0 ? 'ok' : 'warn') : '',
+      sub: b ? `מניות ${spct(b.sleeve * 100)} · SPY ${spct(b.spy * 100)}` : '' }),
+    kpi({ label: 'רווח ממומש השנה', value: sils(T.checkOnly ? ev.journal.ytdRealized : state.account.tax.realizedGainsILS - state.account.tax.realizedLossesILS), sub: T.checkOnly ? 'לפי היומן. המס: לבדוק בדוח הברוקר' : `חבות משוערת ${ils(T.year.dueILS)} · נוכה ${ils(T.year.withheldILS)}` }),
     kpi({ label: 'נכסים אמריקאיים (מס עיזבון)', value: iso('$' + nf(0).format(ev.usUSD)), level: ev.usUSD > S.usEstateLimit ? 'warn' : 'ok', sub: `סף לתושב חוץ $${int(S.usEstateLimit)} · לבדוק עם יועץ מס` })
   ].join('');
 }
@@ -128,7 +131,7 @@ function renderPositions() {
     const trailInfo = r.trailActive ? `<span class="sub">נגרר מ־${dmy(r.trailFrom)} · שיא ${px(r.highClose)}</span>` : `<span class="sub">הפעלה מעל ${px(r.trigger)}</span>`;
     const tags = (r.volatile ? '<span class="tag">תנודתית</span>' : '') + (r.tech ? '<span class="tag">טק</span>' : '');
     const earn = r.earn ? ` · דוח ${dmy(r.earn)}` : '';
-    const actions = (raise ? `<button class="btn btn--sm btn--warn" data-act="accept" data-sym="${esc(r.sym)}" type="button">עדכנתי ${esc(r.suggested)}</button>` : '') +
+    const actions = (raise ? `<button class="btn btn--sm btn--warn" data-act="accept" data-sym="${esc(r.sym)}" type="button">כבר עדכנתי בברוקר ל־${esc(r.suggested)}</button>` : '') +
       `<button class="btn btn--sm btn--ghost" data-act="trade" data-sym="${esc(r.sym)}" type="button">מכירה/קנייה</button>
        <button class="btn btn--sm btn--ghost" data-act="edit" data-sym="${esc(r.sym)}" type="button" aria-label="עריכת ${esc(r.sym)}">עריכה</button>`;
     return `<tr class="${danger ? 'row--danger' : ''}">
@@ -141,9 +144,9 @@ function renderPositions() {
       <td class="num">${px(r.t1)}<span class="sub">${r.plan === 'split' ? (r.firstLeg ? `חצי · עוד ${pct(r.toT1)}` : 'מומש') : r.toT1 > 0 ? `הכול · עוד ${pct(r.toT1)}` : 'הושג'}</span></td>
       <td class="num">${px(r.t2)}<span class="sub">${r.plan === 'split' ? 'היתרה' : '—'}</span></td>
       <td>${track(r)}</td>
-      <td class="num ${r.gainILS < 0 ? 'down' : ''}">${sils(r.gainILS)}<span class="sub">${r.gainPct != null ? spct(r.gainPct, 0) + ' · ' : ''}מס ${ils(Math.max(0, r.taxIfSold || 0))}</span></td>
-      <td class="num ${r.trimW ? 'hl-warn' : ''}">${pct(r.weight, 2)}<span class="sub">מקס׳ ${r.maxW}%${r.trimW ? ` · צמצם ${r.trimW}` : ''}</span></td>
-      <td class="num ${r.trimR ? 'hl-warn' : ''}">${pct(r.riskPct, 2)}<span class="sub">$${int(r.riskUSD)} · מקס׳ ${r.maxRisk}%${r.trimR ? ` · צמצם ${r.trimR}` : ''}</span></td>
+      <td class="num ${r.gainILS < 0 ? 'down' : ''}">${sils(r.gainILS)}<span class="sub">${r.gainPct != null ? spct(r.gainPct, 0) : ''}</span></td>
+      <td class="num ${r.trimW ? 'hl-warn' : ''}">${pct(r.weight, 2)}<span class="sub">מקס׳ ${r.maxW}%${r.trimW && ev.verified ? ` · צמצם ${r.trimW}` : ''}</span></td>
+      <td class="num ${r.trimR ? 'hl-warn' : ''}">${pct(r.riskPct, 2)}<span class="sub">$${int(r.riskUSD)} · מקס׳ ${r.maxRisk}%${r.trimR && ev.verified ? ` · צמצם ${r.trimR}` : ''}</span></td>
       <td>${badges(r.flags)}</td>
       <td class="actions">${actions}</td></tr>`;
   }).join('');
@@ -154,86 +157,68 @@ function renderSold() {
   $('#sold-wrap').hidden = !rows.length;
   $('#sold tbody').innerHTML = rows.map(r => `<tr>
     <td><span class="sym">${esc(r.sym)}</span><span class="sym__name">${esc(r.name)}${r.soldDate ? ` · נמכרה ${dmy(r.soldDate)}` : ''}</span></td>
-    <td class="num">${px(r.price)}</td><td class="num">${px(r.reentryEff)}${r.reentryFixed ? `<span class="sub">תוקן מ־${px(r.reentry)}</span>` : ''}</td>
-    <td class="num">${r.daysSinceSale ?? '—'}</td><td>${badges(r.flags)}</td>
-    <td class="actions"><button class="btn btn--sm btn--ghost" data-act="trade" data-sym="${esc(r.sym)}" type="button">קנייה</button>
+    <td class="num">${px(r.price)}</td><td>${badges(r.flags)}</td>
+    <td class="actions"><button class="btn btn--sm btn--ghost" data-act="trade" data-sym="${esc(r.sym)}" type="button">רישום עסקה</button>
     <button class="btn btn--sm btn--ghost" data-act="edit" data-sym="${esc(r.sym)}" type="button">עריכה</button></td></tr>`).join('');
 }
 
 function renderOrders() {
-  const cell = o => o ? `<td class="num ${o.pending ? 'hl-warn' : ''}">${px(o.trigger)}</td><td class="num">${int(o.qty)}</td>` : '<td class="num muted">—</td><td></td>';
+  const cell = o => o ? `<td class="num">${px(o.trigger)}</td><td class="num">${o.kind === 'stop' || ev.verified ? int(o.qty) : '—'}</td>` : '<td class="num muted">—</td><td></td>';
   $('#orders tbody').innerHTML = ev.rows.filter(r => r.qty > 0 && r.orders).map(r => {
     const st = r.orders.find(o => o.kind === 'stop'), t1 = r.orders.find(o => o.kind === 'tp1'), t2 = r.orders.find(o => o.kind === 'tp2');
-    const plan = r.plan === 'split' ? (r.firstLeg ? `ביעד 1: מכור ${t1.qty} והצב Stop MKT על ${t2.qty}` : 'נותרה היתרה: מכירה ביעד 2') : 'ביעד 1: מכור הכול';
-    const note = st.pending ? `<span class="hl-warn">לעדכן את ה־Stop MKT מ־${px(r.stop)}</span> · ${plan}` : plan;
+    const plan = r.plan === 'split' ? (r.firstLeg ? 'ביעד 1: חצי, והיתרה עם סטופ' : 'נותרה היתרה: יעד 2') : 'ביעד 1: הכול';
+    const note = st.review ? `<span class="hl-warn">סטופ מחושב ${px(st.review)}. הקיים לא שונה</span> · ${plan}` : plan;
     return `<tr><td><span class="sym">${esc(r.sym)}</span></td>${cell(st)}${cell(t1)}${cell(t2)}<td class="small">${note}</td></tr>`;
   }).join('');
 }
 
-function renderGlide() {
-  const g = ev.glide, S = state.settings;
-  $('#glide-sub').innerHTML = `נקודת התחלה ${pct(g.startPct)} ב־${dmy(S.glideStart)}. ירידה שווה בכל חודש עד ${S.sleeveCap}% ב־${dmy(S.glideEnd)} (חודש ${g.k} מתוך ${g.total}). ` +
-    `יעד לסוף החודש (${dmy(g.monthEnd)}): ${pct(g.target)}. חסר למכור: ${ils(g.needILS)}. ` +
-    `סדר העדיפות: (1) חובה: סטופ, תזה, חריגה ממגבלת משקל, סיכון או פער לפני דוח. (2) אם עדיין חסר: מניות בהפסד, לקיזוז מס. (3) אחר כך מניות עם הרווח הנמוך באחוזים. כסף מהמכירות עובר למדדים.`;
-  const tb = $('#glide tbody');
-  if (!g.items.length) { tb.innerHTML = '<tr><td colspan="7" class="skeleton">אין מכירה נדרשת החודש.</td></tr>'; return; }
-  tb.innerHTML = g.items.map(i => `<tr>
-    <td><span class="sym">${esc(i.sym)}</span>${i.full ? '<span class="tag">כל ההחזקה</span>' : ''}</td>
-    <td class="num">${int(i.qty)}</td><td class="num">${ils(i.ils)}</td>
-    <td class="num ${i.gainILS < 0 ? 'down' : ''}">${sils(i.gainILS)}</td><td class="num">${sils(i.taxILS)}</td>
-    <td>${i.mandatory ? '<span class="badge badge--warn">חובה</span> ' : '<span class="badge">השלמה</span> '}<span class="small">${esc(i.reason)}</span></td>
-    <td><button class="btn btn--sm btn--ghost" data-act="trade" data-sym="${esc(i.sym)}" data-qty="${i.qty}" type="button">רישום מכירה</button></td></tr>`).join('') +
-    `<tr class="total"><td>סה״כ</td><td></td><td class="num">${ils(g.sum.ils)}</td><td></td><td class="num">${sils(g.sum.tax)}</td><td colspan="2" class="small muted">מס משוער ${state.settings.taxRate}% על רווח נומינלי לפי הברוקר. הפסדים מקזזים רווחים באותה שנה.</td></tr>`;
+const span = r => Math.round(r.low) === Math.round(r.high) ? sils(r.low) : `${sils(r.low)} עד ${sils(r.high)}`;
+function renderTransition() {
+  const T = ev.transition, months = T.months > 0 ? `בעוד ${iso(nf(1).format(T.months))} חודשים` : 'התאריך עבר';
+  $('#tr-policy').innerHTML = `היעד: ${POLICY.sp500Pct}% מההון ארוך הטווח ב־S&P 500 עד ${dmy(POLICY.targetDate)}, ${months}. ${POLICY.keep.join(', ')} נשאר. כסף חדש ל־${POLICY.newMoney} בלבד. אין קניות חדשות של מניות בודדות או Net-Net.`;
+  $('#tr-wrap').hidden = T.checkOnly || !T.rest.length;
+  if (T.checkOnly) {
+    $('#tr-body').innerHTML = `<p><strong>המלצת בדיקה בלבד.</strong> להשלים או לתקן לפני כל פעולה:</p><ul class="gaps">${T.gaps.map(g => `<li>${esc(g.replace(/account\.[\w.]+(, )?|cashILS|costILS/, '').replace(' ()', ''))}</li>`).join('')}</ul>`;
+    $('#tr-note').textContent = 'עד אז לא מוצגים כמויות, סכומי מכירה או אומדן מס. התראות הסטופ והיעדים ממשיכות לפעול.';
+    return;
+  }
+  $('#tr-body').innerHTML = `<dl class="kv"><dt>הון ארוך טווח</dt><dd>${ils(T.longILS)}</dd><dt>כרית חירום וצרכים קרובים, מחוץ להון הארוך</dt><dd>${ils(T.reserveILS)}</dd>
+    <dt>כבר ב־S&P 500</dt><dd>${ils(T.spILS)} (${pct(T.spPct)})</dd><dt>מזומן מסולק ל־${POLICY.newMoney}</dt><dd>${ils(T.newMoneyILS)}</dd>
+    ${T.pendingILS > 0.5 ? `<dt>מזומן שעדיין לא מסולק</dt><dd>${ils(T.pendingILS)}</dd>` : ''}${T.reserveShortILS > 0 ? `<dt class="hl-warn">חסר לכרית ולצרכים הקרובים</dt><dd>${ils(T.reserveShortILS)}</dd>` : ''}
+    <dt>מחוץ ל־S&P 500</dt><dd>${ils(T.restILS)}</dd>${T.rest.length ? `<dt>קצב ממוצע נדרש בחודש</dt><dd>${ils(T.paceILS)}</dd><dt>מס נוסף משוער אם הכול יימכר היום</dt><dd>${span(T.taxAll)}</dd>` : ''}</dl>`;
+  $('#tr-table tbody').innerHTML = T.rest.map(h => { const x = state.stocks.find(s => s.sym === h.id); return `<tr><td class="sym">${esc(h.id)}</td><td class="num">${ils(h.ils)}</td>
+    <td class="num">${span({ low: Math.min(h.gain.ils, h.gain.usd), high: Math.max(h.gain.ils, h.gain.usd) })}</td><td class="num">${span(h.tax)}</td>
+    <td>${x ? `<button class="btn btn--sm btn--ghost" data-act="trade" data-sym="${esc(h.id)}" type="button">רישום עסקה</button>` : ''}</td></tr>`; }).join('');
+  $('#tr-note').textContent = 'לא פקודות. הטווח נובע משתי שיטות: רווח בשקלים, ורווח במטבע הנייר לפי שער היום. המס מחושב אחרי קיזוז הפסדי השנה, בלי מס יסף ועמלות. הברוקר קובע את הסכום.';
 }
 
-function renderVix() {
-  const v = ev.vix;
-  const rec = v.spxDays ? v.spxDays.map(x => x ? '✓' : '✗').join(' ') : '—';
-  $('#vix').innerHTML = `<div class="vix"><span class="vix__big">${v.close != null ? iso(nf(2).format(v.close)) : '—'}</span>
-    <div><div class="${v.mult === 0 ? 'err' : ''}">${esc(v.label)}</div><div class="muted small">סגירה ${dmy(v.date)} · עכשיו ${v.live != null ? iso(nf(2).format(v.live)) : '—'}</div></div></div>
-    <dl class="kv"><dt>אישור התאוששות (2 ימים: VIX יורד ו־S&P מעל שיא אתמול)</dt><dd>${rec}</dd>
-    <dt>מדדים</dt><dd>${v.indexAccel ? '<span class="hl-warn">VIX ≥ 30: מותר להקדים קניית מדדים מהמזומן</span>' : 'קנייה רגילה'}</dd></dl>`;
-  if (document.activeElement !== $('#cash')) $('#cash').value = state.cashILS || '';
-  const b = budget(ev, state.settings, Number(state.cashILS) || 0);
-  if (!b) { $('#budget').innerHTML = '<p class="muted">אין מספיק נתונים.</p>'; return; }
-  $('#budget').innerHTML = `<dl class="kv">
-    <dt>רצפת מזומן (${state.settings.cashFloorPct}%)</dt><dd>${ils(b.floor)}</dd>
-    <dt>פנוי להשקעה אחרי הרצפה</dt><dd>${ils(b.free)}</dd>
-    <dt>מדרגת משקל המניות (${pct(ev.sleevePct)})</dt><dd>${b.tierPct}% מהפנוי × VIX ${ev.vix.mult}</dd>
-    <dt class="total">תקרה למניות בודדות</dt><dd class="total">${ils(b.stockCap)}</dd>
-    <dt>S&P 500 (${100 - b.divShare}%)</dt><dd>${ils(b.sp500)}</dd>
-    <dt>קרן דיבידנד (${b.divShare}%, לפי האות)</dt><dd>${ils(b.dividend)}</dd>
-    <dt>מנה ראשונה למניה חדשה (עד ${state.settings.firstEntryCap}%)</dt><dd>${ils(b.firstEntryILS)}</dd></dl>`;
+const ACCOUNT_FIELDS = [['cashILS', 'מזומן כולל בחשבון (₪)'], ['settledCashILS', 'מתוכו מסולק (₪)'], ['emergencyILS', 'כרית חירום בתיק הזה (₪)'], ['nearTermILS', 'צרכים קרובים (₪)'],
+  ['tax.ratePct', 'שיעור מס רווחי הון (%)'], ['tax.realizedGainsILS', 'רווח ממומש השנה (₪)'], ['tax.realizedLossesILS', 'הפסד ממומש השנה (₪, חיובי)'], ['tax.carriedLossesILS', 'הפסד מועבר משנים קודמות (₪, חיובי)'], ['tax.withheldILS', 'מס שכבר נוכה השנה (₪)']];
+const acc = k => k === 'cashILS' ? state.cashILS : k.startsWith('tax.') ? state.account?.tax?.[k.slice(4)] : state.account?.[k];
+function renderAccount() {
+  const f = $('#account-form'), A = state.account || {};
+  if (!f.contains(document.activeElement)) f.innerHTML = ACCOUNT_FIELDS.map(([k, l]) => `<div class="field"><label for="acc-${k}">${l}</label><input id="acc-${k}" data-acc="${k}" type="number" inputmode="decimal" min="0" step="any" value="${esc(acc(k) ?? '')}"></div>`).join('');
+  $('#verify-state').innerHTML = A.verifiedOn ? `אומת ב־${dmy(A.verifiedOn)}. בתוקף ${POLICY.dataMaxAgeDays} ימים.` : 'לא אומת, או שהנתונים השתנו מאז האימות.';
+  const H = [...state.stocks.filter(x => x.qty > 0), ...state.etfs, ...state.funds].filter(x => !isSp500(x));
+  $('#lots').innerHTML = H.map(x => `<li><span><bdi>${esc(x.sym || x.name)}</bdi> · <span class="muted small">${x.lots?.length ? (x.lots.length === 1 ? 'שכבה אחת' : `${iso(x.lots.length)} שכבות`) : 'חסרות'}</span></span>
+    <button class="btn btn--sm btn--ghost" data-act="lots" data-id="${esc(x.sym || x.id)}" type="button">עריכת שכבות</button></li>`).join('') || '<li class="muted small">אין אחזקות שדורשות שכבות מס.</li>';
 }
-
-function renderDiv() {
-  const d = ev.div;
-  if (!d.ok) { $('#div').innerHTML = '<p class="muted">אין מספיק היסטוריית דיבידנדים. ברירת מחדל: 20% מכסף המדדים.</p>'; return; }
-  const pos = ((d.now - d.min) / (d.max - d.min) * 100).toFixed(1);
-  $('#div').innerHTML = `<p class="small muted">המדד: פער תשואת הדיבידנד (12 חודשים) בין SCHD לבין SPY, מול ${d.months} חודשי היסטוריה. פער גבוה פירושו שמניות הדיבידנד זולות יחסית ל־S&P 500. SCHD משמש כמד בלבד. את הקרן בפועל בוחרים בנפרד (ראו ALGORITHM.md).</p>
-    <div class="vix"><span class="vix__big">${d.share}%</span><div><div>מכסף המדדים לקרן הדיבידנד</div><div class="muted small">אחוזון ${iso(nf(0).format(d.pct))} · ≥67 → 35% · 33–67 → 20% · מתחת → 10%</div></div></div>
-    <div class="track" style="margin-block:16px 4px" role="img" aria-label="אחוזון ${nf(0).format(d.pct)}"><span class="track__line"></span>
-      <span class="track__tick track__tick--t" style="left:33%;opacity:.4"></span><span class="track__tick track__tick--t" style="left:67%;opacity:.4"></span>
-      <span class="track__dot" style="left:${pos}%"></span></div>
-    <dl class="kv"><dt>תשואת דיבידנד SCHD</dt><dd>${pct(d.yDiv, 2)}</dd><dt>תשואת דיבידנד SPY</dt><dd>${pct(d.ySpy, 2)}</dd>
-    <dt>פער עכשיו (טווח ${pct(d.min, 2)} עד ${pct(d.max, 2)})</dt><dd>${pct(d.now, 2)}</dd>
-    <dt>P/E: SCHD / SPY</dt><dd>${d.pe.div ? iso(nf(1).format(d.pe.div)) : '—'} / ${d.pe.spy ? iso(nf(1).format(d.pe.spy)) : '—'}${d.relPE ? ` (יחס ${iso(nf(2).format(d.relPE))})` : ''}</dd>
-    <dt>יעד ארוך טווח</dt><dd>${state.settings.divTargetPct}% מרכיב המדדים</dd></dl>`;
-}
+function changed() { if (state.account) state.account.verifiedOn = null; }   // נתון השתנה: האימות הקודם לא תקף
 
 function renderFunds() {
   const fx = ev.fx;
   const V = { exit: '<span class="badge badge--danger">עומדת בתנאי יציאה</span>', hold: '<span class="badge badge--success">להחזיק</span>', watch: '<span class="badge">מעקב</span>', data: '<span class="badge badge--warn">חסר נתון</span>' };
-  const etf = ev.etfRows.map(e => `<tr><td><span class="sym">${esc(e.sym)}</span><span class="sym__name">${esc(e.name)} · ${int(e.qty)} יח׳ · $${px(e.price)}</span></td>
+  const NEW = `${POLICY.newMoney}.L`, etfs = ev.etfRows.some(e => e.sym === NEW) ? ev.etfRows : [...ev.etfRows, { sym: NEW, name: 'כסף חדש', qty: 0, sp500: true, valueILS: 0, price: null }];
+  const etf = etfs.map(e => `<tr><td><span class="sym">${esc(e.sym)}</span><span class="sym__name">${esc(e.name)} · ${int(e.qty)} יח׳ · $${px(e.price)}</span></td>
     <td class="num">${ils(e.valueILS)}</td><td class="num">${pct(e.valueILS / ev.pvILS * 100, 2)}</td><td class="num">${sils(e.gainILS)}</td>
-    <td class="num muted">חי</td><td></td><td></td><td><span class="badge badge--success">מדד ליבה</span></td></tr>`);
+    <td class="num"><label class="small" for="eq-${esc(e.sym)}">כמות</label> <input class="in-sm" id="eq-${esc(e.sym)}" data-etf="${esc(e.sym)}" type="number" min="0" step="any" value="${esc(e.qty)}"></td><td></td><td></td><td>${e.sp500 ? '<span class="badge badge--success">S&amp;P 500</span>' : '<span class="badge">כלול במעבר</span>'}</td></tr>`);
   const funds = ev.fundRows.map(f => `<tr><td>${esc(f.name)}<span class="sym__name">${esc(f.type)} · ${int(f.units)} יח׳${f.live ? ' · מתעדכן לפי המדד' : ` · מחיר מ־${dmy(f.priceDate)}`}</span></td>
     <td class="num">${ils(f.value)}</td><td class="num">${pct(f.weight, 2)}</td>
     <td class="num ${f.gainILS < 0 ? 'down' : ''}">${sils(f.gainILS)}<span class="sub">${f.costILS ? spct((f.value / f.costILS - 1) * 100, 0) : ''}</span></td>
     <td class="num"><label class="sr-only" for="fp-${esc(f.id)}">מחיר ${esc(f.name)} באגורות</label><input class="in-sm" id="fp-${esc(f.id)}" data-fund="${esc(f.id)}" data-k="priceILA" type="number" step="any" value="${esc(f.priceILA)}"></td>
     <td>${f.kind === 'index' ? '' : `<label class="sr-only" for="fb-${esc(f.id)}">תאריך קנייה</label><input class="in-sm" id="fb-${esc(f.id)}" data-fund="${esc(f.id)}" data-k="buyDate" type="date" value="${esc(f.buyDate || '')}">`}</td>
     <td class="num">${f.lag != null ? `${pct(f.fundAnn)} מול ${pct(f.benchAnn)}<span class="sub">${esc(f.benchName)}</span>` : '—'}</td>
-    <td>${f.kind === 'index' ? '<span class="badge badge--success">מדד</span>' : `${V[f.verdict]}<span class="sub wrap">${esc(f.why)}</span>
+    <td>${f.sp500 ? '<span class="badge badge--success">S&amp;P 500</span>' : f.kind === 'index' ? '<span class="badge">כלול במעבר</span>' : `${V[f.verdict]}<span class="sub wrap">${esc(f.why)}</span>
       <label class="check check--sm"><input type="checkbox" data-fund="${esc(f.id)}" data-k="changeFlag" ${f.changeFlag ? 'checked' : ''}> שינוי מנהל/אסטרטגיה</label>`}</td></tr>`);
   $('#funds tbody').innerHTML = [...etf, ...funds].join('');
   const F = ev.funds;
@@ -242,13 +227,11 @@ function renderFunds() {
 }
 
 function renderJournal() {
-  const j = ev.journal, b = ev.bench, S = state.settings;
-  const verdict = !b ? '—' : b.excess * 100 < -S.killLagPct ? `<span class="hl-danger">בכיוון כלל העצירה</span>` : 'בתוך הטווח';
+  const j = ev.journal;
   $('#journal-stats').innerHTML = [
     kpi({ label: 'עסקאות סגורות', value: int(j.trades), sub: 'צריך כ־30 לפני מסקנה' }),
     kpi({ label: 'אחוז הצלחה', value: j.winRate != null ? pct(j.winRate * 100, 0) : '—', sub: 'נקודת איזון ב־2:1 היא כ־33%' }),
-    kpi({ label: 'ממוצע R לעסקה', value: j.avgR != null ? iso(nf(2).format(j.avgR) + 'R') : '—', sub: 'מעל 0 אחרי עלויות = יש יתרון' }),
-    kpi({ label: 'כלל עצירה', value: verdict, sub: `ב־${dmy(S.reviewDate)}: פיגור מעל ${S.killLagPct}% מ־SPY → תקרת מניות 10%` })
+    kpi({ label: 'ממוצע R לעסקה', value: j.avgR != null ? iso(nf(2).format(j.avgR) + 'R') : '—', sub: 'מעל 0 אחרי עלויות = יש יתרון' })
   ].join('');
   const tb = $('#journal tbody');
   if (!state.journal.length) { tb.innerHTML = '<tr><td colspan="9" class="skeleton">עדיין אין עסקאות. כל מכירה או קנייה נרשמת דרך "מכירה/קנייה".</td></tr>'; return; }
@@ -259,13 +242,12 @@ function renderJournal() {
 }
 
 const SETTINGS_FIELDS = [
-  ['fee', 'עמלת מכירה ($)'], ['taxRate', 'שיעור מס רווחי הון (%)'], ['sleeveCap', 'תקרת מניות בודדות (%)'], ['glideEnd', 'מועד הגעה לתקרה', 'date'],
-  ['cashFloorPct', 'רצפת מזומן (%)'], ['riskCapTotal', 'תקרת סיכון כוללת (%)'], ['riskCapTech', 'תקרת סיכון טק (%)'],
+  ['fee', 'עמלת מכירה ($)'], ['riskCapTotal', 'תקרת סיכון כוללת (%)'], ['riskCapTech', 'תקרת סיכון טק (%)'],
   ['riskCapStock', 'סיכון למניה (%)'], ['riskCapStockVol', 'סיכון למניה תנודתית (%)'],
   ['weightCapStock', 'משקל מקס׳ למניה (%)'], ['weightCapStockVol', 'משקל מקס׳ תנודתית (%)'],
   ['splitMinUSD', 'פיצול יציאה מעל ($)'], ['gapPctVol', 'פער דוח, תנודתית (%)'], ['gapPct', 'פער דוח, רגילה (%)'], ['gapRiskCap', 'סיכון פער מקס׳ לפני דוח (%)'],
-  ['raiseMinPct', 'סף התראה להעלאת סטופ (%)'], ['nearTargetPct', 'התראה מוקדמת לפני יעד (%)'], ['cashRate', 'ריבית פיקדון להשוואה (%)'], ['divTargetPct', 'יעד דיבידנד מרכיב המדדים (%)'],
-  ['reviewDate', 'תאריך בדיקת כלל עצירה', 'date'], ['killLagPct', 'פיגור מותר מ־SPY (%)'], ['refreshMinutes', 'רענון ברקע (דקות)']
+  ['raiseMinPct', 'סף התראה להעלאת סטופ (%)'], ['nearTargetPct', 'התראה מוקדמת לפני יעד (%)'], ['cashRate', 'ריבית פיקדון להשוואה (%)'],
+  ['refreshMinutes', 'רענון ברקע (דקות)']
 ];
 function renderSettings() {
   const f = $('#settings-form');
@@ -307,7 +289,7 @@ async function saveEdit(fd) {
   let x = state.stocks.find(s => s.sym === (editing || sym));
   if (!editing && x) return toast('הסימול כבר קיים');
   if (!x) { x = { sym, qty0: 0 }; state.stocks.push(x); }
-  const oldStop = x.stop;
+  const oldStop = x.stop, was = `${x.qty}|${x.costILS}`;
   Object.assign(x, {
     name: str('name') || sym, qty: num('qty') ?? 0, costILS: num('costILS'), stop: num('stop'), t1: num('t1'), t2: num('t2'), reentry: num('reentry'),
     initialStop: num('initialStop') ?? num('stop'), ref: num('ref'), R: num('R'), earnDate: str('earnDate'),
@@ -317,6 +299,7 @@ async function saveEdit(fd) {
   if (oldStop != null && x.stop != null && x.stop < oldStop && x.qty > 0 &&
       !confirm(`הסטופ יורד מ־${oldStop} ל־${x.stop}. לפי הכללים לא מורידים סטופ פעיל. לשמור בכל זאת?`)) x.stop = oldStop;
   if (x.stop !== oldStop) x.stopUpdatedAt = todayISO();
+  if (`${x.qty}|${x.costILS}` !== was) changed();
   normalize(state);
   await saveState(state);
   toast('נשמר');
@@ -329,7 +312,7 @@ function openTrade(sym, qty) {
   const r = ev.rows.find(x => x.sym === sym);
   trading = sym;
   const side = r.qty > 0 ? 'sell' : 'buy';
-  const defQty = qty || (r.qty > 0 ? (r.firstLeg && r.price >= r.t1 ? Math.floor(r.qty / 2) : r.qty) : '');
+  const defQty = qty || (r.qty > 0 && ev.verified ? (r.firstLeg && r.price >= r.t1 ? Math.floor(r.qty / 2) : r.qty) : '');
   $('#trade-title').textContent = `רישום עסקה: ${sym}`;
   $('#trade-fields').innerHTML = `
     <div class="field"><label for="t-side">פעולה</label><select id="t-side" name="side"><option value="sell" ${side === 'sell' ? 'selected' : ''}>מכירה</option><option value="buy" ${side === 'buy' ? 'selected' : ''}>קנייה</option></select></div>
@@ -337,37 +320,23 @@ function openTrade(sym, qty) {
     <div class="field"><label for="t-price">מחיר ביצוע ($)</label><input id="t-price" name="price" type="number" step="any" value="${esc(r.price ? r2(r.price) : '')}" required></div>
     <div class="field"><label for="t-date">תאריך</label><input id="t-date" name="date" type="date" value="${todayISO()}" required></div>
     <div class="field wide"><label for="t-reason">סיבה</label><select id="t-reason" name="reason">
-      ${['סטופ', 'יעד 1', 'יעד 2', 'סטופ נגרר', 'צמצום לתקרה', 'צמצום לפני דוח', 'תזה נפגעה', 'קיזוז מס', 'כניסה מחודשת', 'אחר'].map(s => `<option>${s}</option>`).join('')}</select></div>
-    <p class="muted small wide">מכירה חלקית מפעילה סטופ נגרר ליתרה. מכירה מלאה מעבירה את המניה למעקב חזרה. העלות והרווח הממומש מחושבים בשער ${iso(nf(3).format(ev.fx))}.</p>
+      ${['סטופ', 'יעד 1', 'יעד 2', 'סטופ נגרר', 'מעבר ל־S&P 500', 'צמצום לפני דוח', 'תזה נפגעה', 'קיזוז מס', 'אחר'].map(s => `<option>${s}</option>`).join('')}</select></div>
+    <p class="muted small wide">רישום של עסקה שכבר בוצעה בברוקר. לא נשלחת פקודה. מכירה חלקית מפעילה סטופ נגרר ליתרה. השער לחישוב: ${iso(nf(3).format(ev.fx))}. אחרי הרישום צריך לאמת שוב את היתרות.</p>
     ${entryPlanHTML(r)}`;
   $('#trade').showModal();
 }
 
-// כניסה חדשה / חוזרת: סטופ = min(שפל 10 ימים − 0.5×ATR, מחיר − 2×ATR), יעדים 2R/3R, כמות לפי כל המגבלות
+// נרשמה קנייה שכבר בוצעה: סטופ = min(שפל 10 ימים − 0.5×ATR, מחיר − 2×ATR), יעדים 2R/3R. להגנה בלבד: אין כאן כמות לקנייה
 function entryPlan(r) {
-  const S = state.settings, done = r.d?.done, atr = r.atr;
-  if (!done?.length || !atr || !r.price || !ev.pvUSD) return null;
-  const low10 = Math.min(...done.slice(-10).map(b => b.l));
-  const stop = r2(Math.min(low10 - 0.5 * atr, r.price - 2 * atr));
-  const R = r.price - stop;
-  const maxRisk = r.volatile ? S.riskCapStockVol : S.riskCapStock, maxW = r.volatile ? S.weightCapStockVol : S.weightCapStock;
-  const byRisk = Math.floor((maxRisk / 100 * ev.pvUSD - S.fee) / R);
-  const byWeight = Math.floor(maxW / 100 * ev.pvUSD / r.price);
-  const byFirst = Math.floor(S.firstEntryCap / 100 * ev.pvUSD / r.price);
-  let qty = Math.max(0, Math.min(byRisk, byWeight, byFirst));
-  if (r.sold) qty = Math.floor(qty / 2);
-  return { stop, R: r2(R), ref: r2(r.price), t1: r2(r.price + 2 * R), t2: r2(r.price + 3 * R), qty, byRisk, byWeight, byFirst };
+  const done = r.d?.done, atr = r.atr;
+  if (!done?.length || !atr || !r.price) return null;
+  const stop = r2(Math.min(Math.min(...done.slice(-10).map(b => b.l)) - 0.5 * atr, r.price - 2 * atr)), R = r.price - stop;
+  return { stop, R: r2(R), ref: r2(r.price), t1: r2(r.price + 2 * R), t2: r2(r.price + 3 * R) };
 }
 function entryPlanHTML(r) {
-  const p = entryPlan(r);
-  if (!p) return '';
-  const blocked = ev.sleevePct >= state.settings.sleeveCap;
-  return `<div class="wide entry-plan"><div class="lbl">לקנייה: חישוב לפי הכללים</div>
-    <dl class="kv"><dt>סטופ התחלתי</dt><dd>${px(p.stop)}</dd><dt>יעד 1 / יעד 2</dt><dd>${px(p.t1)} / ${px(p.t2)}</dd>
-    <dt>כמות מקסימלית${r.sold ? ' (כניסה חוזרת: חצי)' : ''}</dt><dd>${int(p.qty)}</dd>
-    <dt class="muted">לפי סיכון / משקל / מנה ראשונה</dt><dd class="muted">${int(p.byRisk)} / ${int(p.byWeight)} / ${int(p.byFirst)}</dd></dl>
-    ${blocked ? `<p class="err small">המשקל במניות בודדות (${pct(ev.sleevePct)}) מעל התקרה: לפי הכללים אין קנייה כרגע.</p>` : ''}
-    <label class="check"><input type="checkbox" name="applyLevels" checked> בקנייה: להחיל סטופ ויעדים אלה על המניה</label></div>`;
+  const p = !(r.qty > 0) && entryPlan(r);   // רק לפוזיציה חדשה: תוספת למניה קיימת לא משנה סטופ או יעד
+  return `<div class="wide entry-plan"><p class="err small">לפי המדיניות אין קניות חדשות של מניות בודדות. כסף חדש נכנס ל־${POLICY.newMoney}.</p>${p ? `<dl class="kv"><dt>סטופ התחלתי מחושב</dt><dd>${px(p.stop)}</dd><dt>יעד 1 / יעד 2</dt><dd>${px(p.t1)} / ${px(p.t2)}</dd></dl>
+    <label class="check"><input type="checkbox" name="applyLevels"> אם נרשמת קנייה: להחיל סטופ ויעדים אלה</label>` : ''}</div>`;
 }
 
 /* ---------- אירועים ---------- */
@@ -376,6 +345,7 @@ document.addEventListener('click', async e => {
   if (!b) return;
   const sym = b.dataset.sym;
   if (b.dataset.act === 'edit') openEdit(sym);
+  if (b.dataset.act === 'lots') openLots(b.dataset.id);
   if (b.dataset.act === 'trade') openTrade(sym, Number(b.dataset.qty) || null);
   if (b.dataset.act === 'accept') {
     const r = ev.rows.find(x => x.sym === sym), x = state.stocks.find(s => s.sym === sym);
@@ -397,7 +367,7 @@ $('#edit-form').addEventListener('submit', async e => {
   if (v === 'delete' && editing) {
     e.preventDefault();
     if (confirm(`למחוק את ${editing} מהדשבורד?`)) {
-      state.stocks = state.stocks.filter(s => s.sym !== editing); await saveState(state); $('#edit').close(); refresh({ fetch: false });
+      state.stocks = state.stocks.filter(s => s.sym !== editing); changed(); await saveState(state); $('#edit').close(); refresh({ fetch: false });
     }
   }
 });
@@ -406,8 +376,9 @@ $('#trade-form').addEventListener('submit', async e => {
   e.preventDefault();
   const fd = new FormData(e.target);
   try {
+    const had = ev.rows.find(x => x.sym === trading)?.qty > 0;
     const t = recordTrade(state, { sym: trading, side: fd.get('side'), qty: Number(fd.get('qty')), price: Number(fd.get('price')), date: fd.get('date'), reason: fd.get('reason'), fx: ev.fx });
-    if (t.side === 'buy' && fd.get('applyLevels') === 'on') {
+    if (t.side === 'buy' && !had && fd.get('applyLevels') === 'on') {
       const r = ev.rows.find(x => x.sym === trading), p = entryPlan({ ...r, price: t.price });
       const x = state.stocks.find(s => s.sym === trading);
       if (p && x) Object.assign(x, { initialStop: p.stop, stop: p.stop, R: p.R, ref: p.ref, t1: p.t1, t2: p.t2, reentry: r2(p.ref + p.R),
@@ -418,8 +389,47 @@ $('#trade-form').addEventListener('submit', async e => {
     refresh({ fetch: false });
   } catch (err) { toast(err.message); }
 });
-$('#cash').addEventListener('change', async e => { state.cashILS = Number(e.target.value) || 0; await saveState(state); refresh({ fetch: false }); });
+$('#account-form').addEventListener('change', async e => {
+  const k = e.target.dataset.acc; if (!k) return;
+  const v = e.target.value === '' ? null : Number(e.target.value);
+  state.account ??= {}; if (k === 'cashILS') state.cashILS = v; else if (k.startsWith('tax.')) (state.account.tax ??= {})[k.slice(4)] = v; else state.account[k] = v;
+  changed(); await saveState(state); refresh({ fetch: false });
+});
+$('#account-form').addEventListener('submit', e => e.preventDefault());
+$('#verify-today').addEventListener('click', async () => {
+  const miss = ACCOUNT_FIELDS.filter(([k]) => !Number.isFinite(acc(k)));
+  if (miss.length) return toast(`חסר: ${miss[0][1]}`);
+  if (!confirm('בדקת היום מול הברוקר את כל הכמויות, המזומן ונתוני המס?')) return;
+  state.account.verifiedOn = todayISO(); state.account.tax.year = Number(todayISO().slice(0, 4));
+  await saveState(state); refresh({ fetch: false });
+});
+
+/* ---------- שכבות מס ---------- */
+let lotsFor = null;
+const holding = id => state.stocks.find(x => x.sym === id) || state.etfs.find(x => x.sym === id) || state.funds.find(x => x.id === id);
+function openLots(id) {
+  const x = holding(id); if (!x) return; lotsFor = id;
+  const fund = x.units != null;
+  $('#lots-title').textContent = `שכבות מס: ${x.sym || x.name}`;
+  $('#lots-text').value = (x.lots || []).map(l => [l.date, l.qty, l.cost, l.fx].join(', ')).join('\n');
+  $('#lots-help').textContent = `סכום הכמויות צריך להיות ${fund ? x.units : x.qty}. ${fund ? 'קרן בשקלים: השער הוא 1.' : 'השער הוא שקלים לדולר ביום הקנייה.'} העלות הכוללת בשקלים אצל הברוקר: ${x.costILS ?? 'חסרה, להשלים בעריכה'}.`;
+  $('#lots-dialog').showModal();
+}
+$('#lots-form').addEventListener('submit', async e => {
+  if (e.submitter?.value !== 'save') return;
+  e.preventDefault();
+  const x = holding(lotsFor), lots = $('#lots-text').value.split('\n').filter(l => l.trim()).map(l => { const [date, qty, cost, fx] = l.split(',').map(v => v.trim()); return { date, qty: Number(qty), cost: Number(cost), fx: Number(fx ?? (x.units != null ? 1 : NaN)) }; });
+  const g = lotGaps({ x: { ...x, lots }, id: x.sym || x.name, qty: x.units ?? x.qty, fund: x.units != null }, todayISO());
+  if (lots.length && g.length) return toast(g[0]);
+  x.lots = lots; changed(); await saveState(state); $('#lots-dialog').close(); refresh({ fetch: false });
+});
 $('#funds').addEventListener('change', async e => {
+  if (e.target.dataset.etf) {   // רישום של כמות שכבר קיימת אצל הברוקר
+    const sym = e.target.dataset.etf, q = Number(e.target.value); let x = state.etfs.find(s => s.sym === sym);
+    if (!(q >= 0)) return toast('כמות לא תקינה');
+    if (!x) { x = { sym, name: 'iShares Core S&P 500 UCITS', costILS: null }; state.etfs.push(x); }
+    x.qty = q; changed(); await saveState(state); return refresh({ fetch: !data?.[sym] });
+  }
   const id = e.target.dataset.fund, k = e.target.dataset.k; if (!id || !k) return;
   const f = state.funds.find(x => x.id === id);
   if (k === 'priceILA') { f.priceILA = Number(e.target.value); f.priceDate = todayISO(); }

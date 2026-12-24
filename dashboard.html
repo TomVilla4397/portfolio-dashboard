@@ -23,6 +23,11 @@
     </div>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="לשוניות">
+    <button class="tabs__tab" role="tab" id="tab-portfolio" aria-controls="main" aria-selected="true" type="button">תיק</button>
+    <button class="tabs__tab" role="tab" id="tab-research" aria-controls="research-panel" aria-selected="false" tabindex="-1" type="button">מחקר Net-Net</button>
+  </nav>
+
   <div class="boot-error card" id="boot-error" hidden role="alert"></div>
 
   <main id="main">
@@ -45,7 +50,7 @@
         <h2 id="h-pos">מניות בודדות: מחירי יציאה</h2>
         <button class="btn btn--ghost" id="add-stock" type="button">הוספת מניה</button>
       </div>
-      <p class="muted small">סטופ מוצע = הגבוה מבין הסטופ הפעיל לבין שיא הסגירה מאז ההפעלה פחות 2×ATR(14, Wilder). מחושב מסגירות שהושלמו בלבד. סטופ פעיל לא יורד לעולם.</p>
+      <p class="muted small">סטופ מוצע = הגבוה מבין הסטופ הפעיל לבין שיא הסגירה מאז ההפעלה פחות 2×ATR(14, Wilder). מחושב מסגירות שהושלמו בלבד. הסטופ הפעיל משתנה רק כשאתה מאשר שעדכנת אותו בברוקר. אין קניות חדשות של מניות בודדות.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="טבלת מניות">
         <table class="tbl" id="positions">
           <thead><tr>
@@ -68,10 +73,9 @@
         </table>
       </div>
       <div id="sold-wrap" hidden>
-        <h3>מניות שנמכרו: מעקב חזרה</h3>
+        <h3>מניות שנמכרו</h3>
         <div class="table-wrap"><table class="tbl" id="sold"><thead><tr>
-          <th scope="col">מניה</th><th scope="col" class="num">מחיר</th><th scope="col" class="num">רמת חזרה</th>
-          <th scope="col" class="num">ימי מסחר מאז המכירה</th><th scope="col">סטטוס</th><th scope="col"><span class="sr-only">פעולות</span></th>
+          <th scope="col">מניה</th><th scope="col" class="num">מחיר</th><th scope="col">סטטוס</th><th scope="col"><span class="sr-only">פעולות</span></th>
         </tr></thead><tbody></tbody></table></div>
       </div>
     </section>
@@ -79,7 +83,7 @@
     <section aria-labelledby="h-orders" class="card">
       <h2 id="h-orders">פקודה עומדת בברוקר ורמות מימוש</h2>
       <p class="muted small">הברוקר מאפשר פקודת מכירה אחת על אותן מניות. לכן הפקודה העומדת היא תמיד <b>Stop MKT</b> (GTC) על כל הכמות. Stop LMT עלול לא להתבצע בפער פתיחה.
-        היעדים אינם פקודות: הדשבורד מתריע כשהמחיר במרחק 2% מהיעד וכשהוא מגיע אליו. אז מבטלים את ה־Stop MKT, מוכרים, ומציבים Stop MKT חדש על היתרה. בדיקה ברקע כל 5 דקות.</p>
+        היעדים אינם פקודות: הדשבורד מתריע כשהמחיר במרחק 2% מהיעד וכשהוא מגיע אליו. ההחלטה והביצוע אצלך בברוקר. הדשבורד לא שולח ולא משנה פקודות.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="פקודות לברוקר">
         <table class="tbl" id="orders"><thead><tr>
           <th scope="col" rowspan="2">מניה</th>
@@ -94,36 +98,34 @@
       </div>
     </section>
 
-    <section aria-labelledby="h-glide" class="card">
-      <h2 id="h-glide">תוכנית ירידה ל־20% מניות בודדות</h2>
-      <p class="muted small" id="glide-sub"></p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="תוכנית ירידה">
-        <table class="tbl" id="glide"><thead><tr>
-          <th scope="col">מניה</th><th scope="col" class="num">כמות למכירה</th><th scope="col" class="num">סכום ₪</th><th scope="col" class="num">רווח ממומש ₪</th><th scope="col" class="num">מס משוער ₪</th><th scope="col">סיבה</th><th scope="col"><span class="sr-only">פעולות</span></th>
+    <section aria-labelledby="h-transition" class="card">
+      <h2 id="h-transition">מעבר ל־S&amp;P 500</h2>
+      <p class="muted small" id="tr-policy"></p>
+      <div id="tr-body"></div>
+      <div class="table-wrap" id="tr-wrap" tabindex="0" role="region" aria-label="אחזקות מחוץ ל־S&amp;P 500" hidden>
+        <table class="tbl" id="tr-table"><thead><tr>
+          <th scope="col">נייר</th><th scope="col" class="num">שווי ₪</th><th scope="col" class="num">רווח לצורכי מס ₪</th><th scope="col" class="num">מס משוער אם תימכר לבדה ₪</th><th scope="col"><span class="sr-only">פעולות</span></th>
         </tr></thead><tbody></tbody></table>
       </div>
+      <p class="muted small" id="tr-note"></p>
     </section>
 
-    <div class="grid2">
-      <section aria-labelledby="h-vix" class="card">
-        <h2 id="h-vix">VIX ותקציב לכסף פנוי</h2>
-        <div id="vix"></div>
-        <div class="field">
-          <label for="cash">מזומן זמין בחשבון (₪)</label>
-          <input id="cash" type="number" inputmode="decimal" min="0" step="100">
-        </div>
-        <div id="budget"></div>
-      </section>
-
-      <section aria-labelledby="h-div" class="card">
-        <h2 id="h-div">אות קרן דיבידנד</h2>
-        <div id="div"></div>
-      </section>
-    </div>
+    <section aria-labelledby="h-account" class="card">
+      <h2 id="h-account">נתונים מאומתים מול הברוקר</h2>
+      <p class="muted small">מעתיקים מדף החשבון ומדוח המס של הברוקר, ואז מאשרים. כל שינוי בנתונים או רישום עסקה מבטל את האימות. כרית חירום וצרכים קרובים לא נספרים בהון ארוך הטווח.</p>
+      <form id="account-form" class="settings__grid"></form>
+      <div class="settings__actions">
+        <button class="btn btn--ghost" id="verify-today" type="button">אימתתי היום מול הברוקר</button>
+        <span class="muted small" id="verify-state"></span>
+      </div>
+      <h3>שכבות מס</h3>
+      <p class="muted small">נדרשות רק לנייר שאינו S&amp;P 500: כל קנייה בנפרד.</p>
+      <ul class="lots" id="lots"></ul>
+    </section>
 
     <section aria-labelledby="h-idx" class="card">
-      <h2 id="h-idx">מדדים וקרנות: כללי יציאה</h2>
-      <p class="muted small">ת״א־35 ובנקים מתעדכנים אוטומטית לפי המדד שהם עוקבים אחריו. קרנות פעילות ולונג/שורט מתעדכנות ידנית: הזן את המחיר באגורות מדף הברוקר. ההשוואה היא לת״א־125, מדד מחיר ללא דיבידנדים, ולכן מקלה עם הקרנות.</p>
+      <h2 id="h-idx">מדדים וקרנות</h2>
+      <p class="muted small">כל מה שאינו S&amp;P 500 נכלל במעבר. ההשוואה למדד היא מידע נוסף. ת״א־35 ובנקים מתעדכנים אוטומטית לפי המדד שהם עוקבים אחריו. קרנות פעילות ולונג/שורט מתעדכנות ידנית: הזן את המחיר באגורות מדף הברוקר. ההשוואה היא לת״א־125, מדד מחיר ללא דיבידנדים, ולכן מקלה עם הקרנות.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="מדדים וקרנות">
         <table class="tbl" id="funds"><thead><tr>
           <th scope="col">נייר</th><th scope="col" class="num">שווי ₪</th><th scope="col" class="num">משקל</th><th scope="col" class="num">רווח</th>
@@ -169,6 +171,19 @@
     </form>
   </dialog>
 
+  <dialog id="lots-dialog" aria-labelledby="lots-title">
+    <form method="dialog" id="lots-form">
+      <h2 id="lots-title">שכבות מס</h2>
+      <div class="field wide"><label for="lots-text">שורה לכל קנייה: תאריך, כמות, עלות כוללת במטבע הנייר, שער דולר ביום הקנייה</label>
+        <textarea id="lots-text" name="lots" rows="7" dir="ltr" spellcheck="false" placeholder="2025-03-10, 5, 300.50, 3.65"></textarea></div>
+      <p class="muted small wide" id="lots-help"></p>
+      <div class="edit__actions">
+        <button class="btn btn--ghost" value="cancel" type="submit">ביטול</button>
+        <button class="btn btn--primary" value="save" type="submit">שמירה</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="trade" aria-labelledby="trade-title">
     <form method="dialog" id="trade-form">
       <h2 id="trade-title">רישום עסקה</h2>
@@ -180,7 +195,12 @@
     </form>
   </dialog>
 
+  <section class="research" id="research-panel" role="tabpanel" aria-labelledby="tab-research" hidden>
+    <iframe id="research-frame" title="מחקר Net-Net" loading="lazy"></iframe>
+  </section>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="research-tab.js"></script>
   <script type="module" src="dashboard.js"></script>
 </body>
 </html>

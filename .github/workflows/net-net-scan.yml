@@ -1,0 +1,52 @@
+# Runs the Net-Net research scan on GitHub's runners when research/net-net/run-request.txt changes on this branch.
+# The request file holds one line: the completed session date (YYYY-MM-DD). Results (derived only, no raw provider
+# data) are committed back under research/net-net/runs/<date>/. Needs the repo secret SEC_USER_AGENT ("Name email").
+name: net-net-scan
+on:
+  push:
+    branches: [claude/net-net-audit]
+    paths: [research/net-net/run-request.txt, .github/workflows/net-net-scan.yml]
+permissions:
+  contents: write
+concurrency: net-net-scan
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Date
+        id: d
+        run: echo "asof=$(head -1 research/net-net/run-request.txt | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+      # Raw provider data stays in the runner cache (never committed); same-date reruns reuse it.
+      - uses: actions/cache@v4
+        with:
+          path: research/net-net/.cache
+          key: net-net-cache-${{ steps.d.outputs.asof }}-${{ hashFiles('research/net-net/lib/xbrl.js') }}
+      - name: Tests
+        run: node --test research/net-net/test/*.test.mjs
+      - name: Scan
+        env: { SEC_USER_AGENT_RAW: "${{ secrets.SEC_USER_AGENT }}" }
+        run: |
+          set -o pipefail
+          # A pasted secret can carry line breaks, which are not allowed in an HTTP header: join to one line. Never echoed.
+          SEC_USER_AGENT=$(printf '%s' "$SEC_USER_AGENT_RAW" | tr '\r\n\t' '   ' | tr -s ' ' | sed 's/^ //; s/ $//')
+          export SEC_USER_AGENT; unset SEC_USER_AGENT_RAW
+          test -n "$SEC_USER_AGENT" || { echo "::error::repo secret SEC_USER_AGENT is not set"; exit 1; }
+          echo "::add-mask::$SEC_USER_AGENT"
+          ASOF=$(head -1 research/net-net/run-request.txt | tr -d '[:space:]')
+          echo "asof=$ASOF"
+          [[ "$ASOF" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::bad date in run-request.txt"; exit 1; }
+          OUT=research/net-net/runs/$ASOF; mkdir -p "$OUT"
+          node research/net-net/scan.mjs --mode snapshot --asof "$ASOF" --out "$OUT" 2>&1 | tail -200 | tee "$OUT.log"
+          mv "$OUT.log" "$OUT/scan.log"
+          ls -la "$OUT"
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f research/net-net/runs
+          git commit -m "net-net scan results $(head -1 research/net-net/run-request.txt)" || echo "nothing to commit"
+          git push

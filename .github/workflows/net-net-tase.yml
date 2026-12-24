@@ -1,0 +1,46 @@
+# Tel Aviv (TASE) Net-Net research, kept apart from the U.S. and global scans. Triggered when
+# research/net-net/tase/request.txt changes on this branch. Line 1: a date (YYYY-MM-DD).
+# No TASE API, no key, no paid data: universe from a public third-party directory, prices and fundamentals from Yahoo (.TA).
+# Only derived results are committed, under research/net-net/runs/<date>/tase/.
+name: net-net-tase
+on:
+  push:
+    branches: [claude/net-net-audit]
+    paths: [research/net-net/tase/request.txt, .github/workflows/net-net-tase.yml]
+permissions:
+  contents: write
+concurrency: net-net-tase
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Tests (all scans)
+        run: node --test research/net-net/test/*.test.mjs
+      - id: d
+        run: |
+          ASOF=$(sed -n 1p research/net-net/tase/request.txt | tr -d '[:space:]')
+          [[ "$ASOF" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::bad date in request.txt"; exit 1; }
+          echo "asof=$ASOF" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: research/net-net/.cache/tase
+          key: net-net-tase-${{ steps.d.outputs.asof }}-${{ github.run_id }}
+          restore-keys: net-net-tase-${{ steps.d.outputs.asof }}-
+      - name: Scan
+        run: |
+          set -o pipefail
+          OUT=research/net-net/runs/${{ steps.d.outputs.asof }}/tase; mkdir -p "$OUT"
+          node research/net-net/tase/scan-tase.mjs --asof "${{ steps.d.outputs.asof }}" --out "$OUT" 2>&1 | tail -300 > "$OUT.log"; ST=$?
+          mv "$OUT.log" "$OUT/scan.log"; tail -40 "$OUT/scan.log"; ls -la "$OUT"; exit $ST
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f research/net-net/runs
+          git commit -m "net-net TASE scan ${{ steps.d.outputs.asof }}" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase -X theirs -q origin claude/net-net-audit && git push && exit 0; git rebase --abort 2>/dev/null; sleep $((i*9)); done; exit 1

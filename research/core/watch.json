@@ -1,0 +1,10 @@
+{
+ "_note": "מניות ליבה שעברו את סינון האיכות אבל יקרות מדי. המספרים מ-research/reports/2026-12-21/report.he.md. הם תקפים רק עד הדוח הרבעוני הבא של החברה, ואז מחשבים מחדש עם research/core/analyze.mjs. PAYX חושבה מחדש ב-23.12.2026, אחרי הדוח מ-22.12.",
+ "asOf": "2026-12-18",
+ "companies": [
+  { "sym": "MDT", "name": "Medtronic", "cik": 1613103, "role": "דיבידנד", "maxEntry": 86.54, "stopPct": 23.4, "target": 116.95, "maxWeightPct": 3.0 },
+  { "sym": "BKNG", "name": "Booking", "cik": 1075531, "role": "איכות", "maxEntry": 148.81, "stopPct": 33.4, "target": 223.27, "maxWeightPct": 2.2 },
+  { "sym": "PAYX", "name": "Paychex", "cik": 723531, "role": "דיבידנד", "asOf": "2026-12-23", "maxEntry": 103.13, "stopPct": 27.8, "target": 146.06, "maxWeightPct": 2.7 },
+  { "sym": "MCO", "name": "Moody's", "cik": 1059556, "role": "איכות", "maxEntry": 435.30, "stopPct": 26.4, "target": 607.66, "maxWeightPct": 2.8 }
+ ]
+}
