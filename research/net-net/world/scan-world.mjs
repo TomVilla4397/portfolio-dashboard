@@ -28,9 +28,9 @@ export async function runWorld({ src, asOf, group, log = () => {}, conc = 3, uni
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const a = process.argv.slice(2), arg = k => { const i = a.indexOf(`--${k}`); return i >= 0 ? a[i + 1] : null; };
   const asOf = arg('asof'), group = arg('group'), out = arg('out');
-  if (!/^\d{4}-\d\d-\d\d$/.test(asOf || '') || !WORLD_GROUPS[group] || !out) { console.error('usage: --asof YYYY-MM-DD --group euronext|uk|west|east|israel --out DIR'); process.exit(2); }
+  if (!/^\d{4}-\d\d-\d\d$/.test(asOf || '') || !WORLD_GROUPS[group] || !out) { console.error('usage: --asof YYYY-MM-DD --group euronext|uk|west|east|israel --out DIR [--cache DIR]'); process.exit(2); }
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const src = createGlobalSources({ cacheDir: path.join(here, '..', '.cache', 'global') });
+  const src = createGlobalSources({ cacheDir: arg('cache') || path.join(here, '..', '.cache', 'global') });
   const res = await runWorld({ src, asOf, group, log: s => console.log(s) });
   writeOutputs(out, res);
   console.log(`${group}: ${JSON.stringify(res.meta.counts)}; calls ${res.meta.calls}; 429s ${res.meta.rateLimited}; stopped ${res.meta.stoppedByRateLimit}`);

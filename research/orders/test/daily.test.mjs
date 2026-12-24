@@ -31,7 +31,7 @@ test('every tracked rule file exists, and the guide states the live thresholds',
   const g = fs.readFileSync(new URL('research/DAILY-AGENT.he.md', root), 'utf8'), S = DEFAULT_STATE.settings, has = (k, v) => assert.ok(g.includes(`\`${k}\` = ${v}`), `${k} = ${v}`);
   for (const [k, v] of Object.entries(LIMITS)) has(k, k === 'capToNcavMax' ? '2/3' : v);
   for (const [k, v] of Object.entries(PARAMS)) has(k, v);
-  for (const k of ['fee', 'taxRate', 'sleeveCap', 'glideEnd', 'cashFloorPct', 'riskCapTotal', 'riskCapTech', 'riskCapStock', 'riskCapStockVol', 'weightCapStock', 'weightCapStockVol', 'firstEntryCap', 'splitMinUSD', 'gapPct', 'gapPctVol', 'gapRiskCap', 'earnWarnDays', 'nearTargetPct', 'divTargetPct', 'reviewDate', 'killLagPct']) has(k, S[k]);
-  for (const k of ['targetDate', 'sp500Pct', 'newMoney', 'newSingleStocks', 'newNetNet', 'autoStops', 'approvalMaxDays']) has(k, POLICY[k]);
-  assert.ok(g.includes(`$${FEES.us.min}`) && g.includes(`€${FEES.europe.min}`)); assert.equal(FULL_SCAN_DAYS, 7);
+  for (const k of ['fee', 'riskCapTotal', 'riskCapTech', 'riskCapStock', 'riskCapStockVol', 'weightCapStock', 'weightCapStockVol', 'splitMinUSD', 'gapPct', 'gapPctVol', 'gapRiskCap', 'earnWarnDays', 'nearTargetPct']) has(k, S[k]);
+  for (const k of ['targetDate', 'sp500Pct', 'newMoney', 'newSingleStocks', 'newNetNet', 'autoStops', 'approvalMaxDays', 'dataMaxAgeDays', 'quoteMaxAgeDays']) has(k, POLICY[k]);
+  assert.ok(g.includes(`$${FEES.us.min}`) && g.includes(`€${FEES.europe.min}`)); assert.ok(g.includes(`יותר מ-${FULL_SCAN_DAYS} ימים`));
 });

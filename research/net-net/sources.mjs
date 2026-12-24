@@ -12,7 +12,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const KEEP = new Set([...Object.values(CONCEPTS).flat().map(q => q.split(':')[1]), ...ONE_OFF_CONCEPTS.map(c => c[1]),
   'OperatingIncomeLoss', 'ProfitLossFromOperatingActivities', 'IncomeTaxExpenseBenefit']);
 
-export function createSources({ cacheDir = '.cache/net-net-research', fetchImpl = fetch, log = () => {} } = {}) {
+export function createSources({ cacheDir = '.cache/net-net-research', fetchImpl = fetch, log = () => {}, secMaxAgeDays = 3 } = {}) {
+  // SEC files are cached per company, not per date, so they expire. The age is read from inside the file: a restored cache can carry a new mtime.
+  const freshSec = c => (c?.retrievedAt && Date.now() - Date.parse(c.retrievedAt) < secMaxAgeDays * 864e5 ? c : null);
   const P = (...a) => path.join(cacheDir, ...a);
   const readJ = p => (fs.existsSync(p) ? JSON.parse(p.endsWith('.gz') ? zlib.gunzipSync(fs.readFileSync(p)) : fs.readFileSync(p, 'utf8')) : null);
   const writeJ = (p, v) => { fs.mkdirSync(path.dirname(p), { recursive: true }); const s = JSON.stringify(v); fs.writeFileSync(p, p.endsWith('.gz') ? zlib.gzipSync(s) : s); return v; };
@@ -60,7 +62,7 @@ export function createSources({ cacheDir = '.cache/net-net-research', fetchImpl 
     },
     async companyfacts(cik, { full = false } = {}) {
       const p = P('sec', full ? 'cf-full' : 'cf', `${cik}.json.gz`);
-      const c = readJ(p); if (c) return c;
+      const c = freshSec(readJ(p)); if (c) return c;
       const j = await get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${String(cik).padStart(10, '0')}.json`, { headers: { 'User-Agent': SEC_UA }, pause: 120 });
       const t = { cik, entityName: j?.entityName ?? null, facts: {}, retrievedAt: new Date().toISOString() };
       for (const [tax, byName] of Object.entries(j?.facts || {})) for (const [n, v] of Object.entries(byName)) if (full || tax === 'dei' || KEEP.has(n)) (t.facts[tax] ||= {})[n] = { units: v.units };
@@ -68,13 +70,12 @@ export function createSources({ cacheDir = '.cache/net-net-research', fetchImpl 
     },
     async submissions(cik) {
       const p = P('sec', 'subs', `${cik}.json`);
-      const c = readJ(p); if (c) return c;
+      const c = freshSec(readJ(p)); if (c) return c;
       const j = await get(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, '0')}.json`, { headers: { 'User-Agent': SEC_UA }, pause: 120 });
-      return writeJ(p, j && Object.fromEntries(['cik', 'name', 'entityType', 'sic', 'sicDescription', 'tickers', 'exchanges', 'stateOfIncorporation', 'addresses', 'category'].map(k => [k, j[k]])));
+      return writeJ(p, j && { ...Object.fromEntries(['cik', 'name', 'entityType', 'sic', 'sicDescription', 'tickers', 'exchanges', 'stateOfIncorporation', 'addresses', 'category'].map(k => [k, j[k]])), retrievedAt: new Date().toISOString() });
     },
     async warm(cik) {
-      if (!fs.existsSync(P('sec', 'subs', `${cik}.json`))) await this.submissions(cik);
-      if (!fs.existsSync(P('sec', 'cf', `${cik}.json.gz`))) await this.companyfacts(cik);
+      await this.submissions(cik); await this.companyfacts(cik);
     },
     // Daily bars + regular-session meta + splits from Yahoo's chart endpoint (cached per symbol per scan date).
     async chart(sym, date, { fresh = false } = {}) {

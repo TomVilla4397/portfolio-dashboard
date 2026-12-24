@@ -23,6 +23,7 @@ def crumb(force=False):
         return _crumb['v']
 
 class H(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, '.js': 'text/javascript', '.mjs': 'text/javascript'}
     def __init__(s, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def send(s, code, body, ctype='application/json'):
         s.send_response(code); s.send_header('Content-Type', ctype); s.send_header('Cache-Control', 'no-store'); s.end_headers(); s.wfile.write(body)

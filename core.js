@@ -1,5 +1,7 @@
-// מנוע הכללים — גרסה 2. ראה ALGORITHM.md לניסוח המלא של הכללים.
+// מנוע הכללים — גרסה 3. ראה ALGORITHM.md לניסוח המלא. היעד והחסימות: research/policy.mjs. אימות נתונים, מעבר ומס: research/transition.mjs.
 import { DEFAULT_STATE } from './config.js';
+import { POLICY, base, israelDay } from './research/policy.mjs';
+import { dataGaps, transition, isSp500, harvestText } from './research/transition.mjs';
 
 export const IN_EXTENSION = typeof chrome !== 'undefined' && !!chrome.storage?.local;
 // סביבות: ext = תוסף Chrome · local = server.py במחשב · node = GitHub Actions · static = GitHub Pages
@@ -7,7 +9,7 @@ export const ENV = IN_EXTENSION ? 'ext'
   : typeof window === 'undefined' ? 'node'
   : ['127.0.0.1', 'localhost'].includes(location.hostname) ? 'local' : 'static';
 const YF = ENV === 'local' ? ['/yf'] : ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
-export const MACRO = { vix: '^VIX', spx: '^GSPC', fx: 'ILS=X', ta125: '^TA125.TA', div: 'SCHD' };
+export const MACRO = { vix: '^VIX', spx: '^GSPC', fx: 'ILS=X', ta125: '^TA125.TA' };
 const SLOW_TTL = 12 * 3600 * 1000;
 const NODE_UA = 'Mozilla/5.0';
 
@@ -49,7 +51,7 @@ export function normalize(st) {
     if (x.ref == null && x.R != null) x.ref = r2(x.initialStop + x.R);
     x.qty0 ??= x.qty; x.exitPlan ??= 'auto'; x.costILS ??= null;
   }
-  st.funds ??= []; st.etfs ??= []; st.journal ??= []; st.cashILS ??= 0;
+  st.funds ??= []; st.etfs ??= []; st.journal ??= []; st.cashILS ??= null; st.account ??= null;   // חסר נשאר חסר: לא ממציאים יתרה
   return st;
 }
 
@@ -144,7 +146,7 @@ async function fetchSummary(sym) {
 }
 
 export function symbolsOf(st) {
-  return [...new Set([...st.stocks.map(x => x.sym), ...st.etfs.map(x => x.sym), ...st.funds.map(f => f.proxy).filter(Boolean),
+  return [...new Set(['SPY', ...st.stocks.map(x => x.sym), ...st.etfs.map(x => x.sym), ...st.funds.map(f => f.proxy).filter(Boolean),
     MACRO.vix, MACRO.spx, MACRO.fx])];
 }
 
@@ -154,9 +156,7 @@ async function slowData(st, force) {
   const out = { at: Date.now(), summary: {}, errors: [] };
   const jobs = [
     fetchChart(MACRO.ta125, { range: '10y', interval: '1mo' }).then(d => (out.ta125 = slim(d))),
-    fetchChart(MACRO.div, { range: '10y', interval: '1mo', events: 'div' }).then(d => (out.divEtf = slim(d))),
-    fetchChart('SPY', { range: '10y', interval: '1mo', events: 'div' }).then(d => (out.spyM = slim(d))),
-    ...[...st.stocks.map(x => x.sym), MACRO.div, 'SPY'].map(s => fetchSummary(s).then(v => (out.summary[s] = v)))
+    ...st.stocks.map(x => x.sym).map(s => fetchSummary(s).then(v => (out.summary[s] = v)))
   ];
   (await Promise.allSettled(jobs)).forEach(r => { if (r.status === 'rejected') out.errors.push(String(r.reason?.message || r.reason)); });
   // שמירה רק אם משהו הצליח; אחרת נשתמש במטמון הישן
@@ -198,9 +198,8 @@ export async function fetchAll(st, { forceSlow = false } = {}) {
 export const r2 = x => Math.round(x * 100) / 100;
 const floor2 = x => Math.floor(x * 100 + 1e-9) / 100;
 const ok = d => d && !d.error && d.price != null;
-export const todayISO = () => new Date().toISOString().slice(0, 10);
+export const todayISO = () => israelDay();
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
-const monthsBetween = (a, b) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7));
 
 // ATR בהחלקת Wilder (14): מגיב פחות לפער בודד מממוצע פשוט
 export function atrWilder(done, n = 14) {
@@ -221,12 +220,12 @@ export function closeOn(bars, date) {
 }
 
 /* ---------- הערכה ---------- */
-export function evaluate(st, data) {
+export function evaluate(st, data, { today = todayISO() } = {}) {
   const S = st.settings, slow = data._slow || {};
   const fxD = data[MACRO.fx];
   const fx = ok(fxD) ? fxD.price : null;
-  const today = todayISO();
-  const tax = S.taxRate / 100;
+  // פער אחד בנתונים: ההתראות נשארות, אבל בלי כמות ובלי סכום למכירה
+  const gaps = dataGaps(st, { today, quotes: data }), full = !gaps.length, NOQTY = 'הכמות לא מוצגת, כי הנתונים לא אומתו.';
   const alerts = [];
   const add = (level, key, sym, title, text, notify = true) => alerts.push({ level, key, sym, title, text, notify });
 
@@ -248,6 +247,7 @@ export function evaluate(st, data) {
     return { ...f, value, live, gainILS: f.costILS != null ? value - f.costILS : null };
   });
 
+  for (const e of etfRows) e.sp500 = isSp500(e); for (const f of fundRows) f.sp500 = isSp500(f);
   const sleeveUSD = st.stocks.reduce((a, x) => { const d = data[x.sym]; return a + (ok(d) && x.qty > 0 ? x.qty * d.price : 0); }, 0);
   const etfUSD = etfRows.reduce((a, e) => a + (e.valueUSD || 0), 0);
   const fundsILS = fundRows.reduce((a, f) => a + (f.value || 0), 0);
@@ -262,8 +262,6 @@ export function evaluate(st, data) {
   const rows = st.stocks.map(x => {
     const d = data[x.sym];
     const r = { ...x, d, flags: [] };
-    r.reentryEff = x.t1 != null && x.R != null ? Math.min(x.reentry, r2(x.t1 - x.R)) : x.reentry;
-    r.reentryFixed = r.reentryEff < x.reentry;
     if (!ok(d)) { r.error = d?.error || 'אין נתון'; r.flags.push({ level: 'muted', text: 'אין נתון' }); return r; }
     const price = d.price, done = d.done;
     r.price = price; r.prev = d.prev; r.chg = d.prev ? price / d.prev - 1 : null;
@@ -273,7 +271,6 @@ export function evaluate(st, data) {
     r.valueILS = fx ? r.valueUSD * fx : null;
     r.gainILS = r.valueILS != null && x.costILS != null && x.qty > 0 ? r.valueILS - x.costILS : null;
     r.gainPct = r.gainILS != null && x.costILS ? r.gainILS / x.costILS * 100 : null;
-    r.taxIfSold = r.gainILS != null ? r.gainILS * tax : null;
     r.weight = pvUSD ? r.valueUSD / pvUSD * 100 : null;
     r.maxW = x.volatile ? S.weightCapStockVol : S.weightCapStock;
     r.maxRisk = x.volatile ? S.riskCapStockVol : S.riskCapStock;
@@ -284,16 +281,7 @@ export function evaluate(st, data) {
     // --- מניה שנמכרה: מעקב חזרה ---
     if (!(x.qty > 0)) {
       r.sold = true;
-      if (x.soldDate) {
-        const after = done.filter(b => b.date > x.soldDate);
-        r.daysSinceSale = after.length;
-        r.reentryReady = after.length >= 3 && r.lastClose > r.reentryEff;
-        if (r.reentryReady) {
-          r.flags.push({ level: 'info', text: 'סגירה מעל רמת החזרה' });
-          add('info', `re:${x.sym}:${r.lastDate}`, x.sym, `${x.sym}: מעל רמת החזרה`,
-            `סגירה ${r2(r.lastClose)} מעל ${r.reentryEff}. החלטה חדשה: תזה, תקציב, VIX, סטופ וכמות מחדש. מתחילים בחצי כמות.`, false);
-        } else r.flags.push({ level: 'muted', text: after.length < 3 ? `המתנה (${after.length}/3 ימי מסחר)` : 'מתחת לרמת החזרה' });
-      } else r.flags.push({ level: 'muted', text: 'נמכרה' });
+      r.flags.push({ level: 'muted', text: POLICY.newSingleStocks ? 'נמכרה' : 'נמכרה · אין כניסה חוזרת' });
       return r;
     }
 
@@ -328,7 +316,8 @@ export function evaluate(st, data) {
     // --- פקודות לברוקר ---
     // הברוקר מאפשר פקודת מכירה אחת על אותן מניות: הפקודה העומדת היא תמיד Stop MKT על כל הכמות.
     // היעדים הם רמות התראה: כשמגיעים אליהן מחליפים את הפקודה ידנית.
-    r.orders = [{ kind: 'stop', type: 'Stop MKT', trigger: r.suggested > x.stop ? r.suggested : x.stop, qty: x.qty, pending: r.suggested > x.stop }];
+    // הסטופ הקיים מוצג כמו שהוא. סטופ מחושב גבוה יותר הוא הצעה בלבד.
+    r.orders = [{ kind: 'stop', type: 'Stop MKT', trigger: x.stop, qty: x.qty, review: r.suggested > x.stop ? r.suggested : null }];
     if (r.firstLeg) {
       r.orders.push({ kind: 'tp1', alert: true, trigger: x.t1, qty: half });
       r.orders.push({ kind: 'tp2', alert: true, trigger: x.t2, qty: x.qty - half });
@@ -351,9 +340,9 @@ export function evaluate(st, data) {
       r.gapRiskPct = pvUSD ? r.valueUSD * gap / pvUSD * 100 : null;
       if (r.gapRiskPct > S.gapRiskCap) {
         r.trimGap = x.qty - Math.floor(S.gapRiskCap / 100 * pvUSD / (price * gap));
-        r.flags.push({ level: 'warn', text: `דוח בעוד ${r.daysToEarn} ימים: צמצם ${r.trimGap}` });
+        r.flags.push({ level: 'warn', text: `דוח בעוד ${r.daysToEarn} ימים${full ? `: צמצם ${r.trimGap}` : ': סיכון פער'}` });
         add('warn', `gap:${x.sym}:${r.earn}`, x.sym, `${x.sym}: דוח ב־${r.earn}`,
-          `סיכון פער ${r.gapRiskPct.toFixed(2)}% מהתיק (הנחת פער ${gap * 100}%) מול ${S.gapRiskCap}%. צמצום של ${r.trimGap} מניות לפני הדוח. אין קנייה ביומיים שלפני.`);
+          `סיכון פער ${r.gapRiskPct.toFixed(2)}% מהתיק (הנחת פער ${gap * 100}%) מול ${S.gapRiskCap}%. ${full ? `לפי הכלל: צמצום של ${r.trimGap} מניות לפני הדוח.` : `לבדוק לפני הדוח. ${NOQTY}`}`);
       } else r.flags.push({ level: 'info', text: `דוח בעוד ${r.daysToEarn} ימים` });
     }
 
@@ -365,34 +354,34 @@ export function evaluate(st, data) {
     if (price <= x.stop) {
       r.stopHit = true;
       r.flags.push({ level: 'danger', text: 'הסטופ הופעל' });
-      add('danger', `stop:${x.sym}:${x.stop}`, x.sym, `${x.sym}: הסטופ הופעל`, `מחיר ${r2(price)} מתחת לסטופ ${x.stop}. יציאה מלאה (${x.qty} מניות).`);
+      add('danger', `stop:${x.sym}:${x.stop}`, x.sym, `${x.sym}: הסטופ הופעל`, `מחיר ${r2(price)} מתחת לסטופ ${x.stop}. הכלל: יציאה מלאה${full ? ` (${x.qty} מניות)` : ''}. לבדוק בברוקר אם פקודת ה־Stop MKT הקיימת בוצעה.${full ? '' : ` ${NOQTY}`}`);
     } else if (r.trailActive && r.calcStop != null && r.calcStop >= price) {
       r.flags.push({ level: 'danger', text: 'בדיקת יציאה' });
       add('danger', `exitchk:${x.sym}:${r.calcStop}`, x.sym, `${x.sym}: בדיקת יציאה`,
         `הסטופ המחושב ${r.calcStop} גבוה מהמחיר ${r2(price)}. לא להזין פקודה באופן עיוור: בדוק יציאה.`);
     }
     if (r.firstLeg && price >= x.t1) {
-      r.flags.push({ level: 'success', text: `יעד 1: מכור ${half}` });
+      r.flags.push({ level: 'success', text: full ? `יעד 1: מכור ${half}` : 'הגיע ליעד 1' });
       add('success', `t1:${x.sym}`, x.sym, `${x.sym}: הגיע ליעד הראשון`,
-        `1) בטל את ה־Stop MKT. 2) מכור ${half} מניות. 3) הצב Stop MKT חדש על ${x.qty - half} מניות ב־${r.restStop} (סטופ נגרר מהיום). יעד היתרה: ${x.t2}.`);
+        `מחיר ${r2(price)}, יעד ${x.t1}. ${full ? `לפי הכלל: א. ביטול פקודת ה־Stop MKT הקיימת. ב. מכירת ${half} מניות. ג. פקודת Stop MKT חדשה על ${x.qty - half} מניות ב־${r.restStop} (סטופ נגרר מהיום). יעד היתרה: ${x.t2}.` : `לבדוק מימוש חצי מול הברוקר. ${NOQTY}`}`);
     } else if (!r.firstLeg && r.plan === 'split' && price >= x.t2) {
-      r.flags.push({ level: 'success', text: 'יעד 2: מכור הכול' });
-      add('success', `t2:${x.sym}`, x.sym, `${x.sym}: הגיע ליעד השני`, `1) בטל את ה־Stop MKT. 2) מכור את כל ${x.qty} המניות.`);
+      r.flags.push({ level: 'success', text: full ? 'יעד 2: מכור הכול' : 'הגיע ליעד 2' });
+      add('success', `t2:${x.sym}`, x.sym, `${x.sym}: הגיע ליעד השני`, `מחיר ${r2(price)}, יעד ${x.t2}. ${full ? `לפי הכלל: א. ביטול פקודת ה־Stop MKT הקיימת. ב. מכירת כל ${x.qty} המניות.` : `לבדוק מימוש היתרה מול הברוקר. ${NOQTY}`}`);
     } else if (r.plan === 'single' && price >= x.t1) {
-      r.flags.push({ level: 'success', text: 'יעד: מכור הכול' });
-      add('success', `t1:${x.sym}`, x.sym, `${x.sym}: הגיע ליעד`, `1) בטל את ה־Stop MKT. 2) מכור את כל ${x.qty} המניות (פוזיציה קטנה מ־$${S.splitMinUSD}).`);
+      r.flags.push({ level: 'success', text: full ? 'יעד: מכור הכול' : 'הגיע ליעד' });
+      add('success', `t1:${x.sym}`, x.sym, `${x.sym}: הגיע ליעד`, `מחיר ${r2(price)}, יעד ${x.t1}. ${full ? `לפי הכלל: א. ביטול פקודת ה־Stop MKT הקיימת. ב. מכירת כל ${x.qty} המניות (פוזיציה קטנה מ־$${S.splitMinUSD}).` : `לבדוק מימוש מול הברוקר. ${NOQTY}`}`);
     } else if (r.nextTarget && price >= r.nextTarget.trigger * (1 - S.nearTargetPct / 100)) {
       // מתקרב ליעד: מאחר שאין Take Profit עומד, ההתראה המוקדמת מחליפה אותו
       const gapPct = (r.nextTarget.trigger - price) / price * 100;
       r.flags.push({ level: 'info', text: `${gapPct.toFixed(1)}% מהיעד` });
       add('info', `near:${x.sym}:${r.nextTarget.trigger}`, x.sym, `${x.sym}: מתקרב ליעד ${r.nextTarget.trigger}`,
-        `${gapPct.toFixed(1)}% מהיעד. היה זמין להחלפת ה־Stop MKT במכירה של ${r.nextTarget.qty} מניות.`);
+        `${gapPct.toFixed(1)}% מהיעד. כדאי להיות זמין.${full ? ` הכמות ביעד: ${r.nextTarget.qty}.` : ''}`);
     }
     if (r.trailActive && r.raiseBy > 0.0001 && !(r.calcStop >= price)) {
       const big = r.raiseBy >= price * S.raiseMinPct / 100;
-      r.flags.push({ level: big ? 'warn' : 'muted', text: `העלה סטופ ל־${r.suggested}` });
-      if (big) add('warn', `raise:${x.sym}:${r.suggested}`, x.sym, `${x.sym}: להעלות סטופ`,
-        `מ־${x.stop} ל־${r.suggested}: שיא סגירה ${r2(r.highClose)} פחות פעמיים ATR (${r2(r.atr)}). לעדכן את פקודת ה־Stop MKT.`);
+      r.flags.push({ level: big ? 'warn' : 'muted', text: `סטופ מחושב ${r.suggested}` });
+      if (big) add('warn', `raise:${x.sym}:${r.suggested}`, x.sym, `${x.sym}: הסטופ המחושב גבוה מהקיים`,
+        `קיים ${x.stop}, מחושב ${r.suggested}: שיא סגירה ${r2(r.highClose)} פחות פעמיים ATR (${r2(r.atr)}). הסטופ הקיים לא שונה. ההחלטה שלך.`);
     } else if (r.trailActive && !r.flags.length) r.flags.push({ level: 'muted', text: 'סטופ נגרר פעיל' });
     if (r.weight != null && r.weight > r.maxW) {
       r.trimW = x.qty - Math.floor(r.maxW / 100 * pvUSD / price);
@@ -412,85 +401,33 @@ export function evaluate(st, data) {
   const riskPct = pvUSD ? riskUSD / pvUSD * 100 : null;
   const techRiskPct = pvUSD ? techRiskUSD / pvUSD * 100 : null;
   if (riskPct > S.riskCapTotal) add('warn', 'risk:total', null, 'סיכון מצרפי מעל התקרה',
-    `${riskPct.toFixed(2)}% מול ${S.riskCapTotal}%. הצמצומים בתוכנית הירידה מטפלים בזה.`, false);
+    `${riskPct.toFixed(2)}% מול ${S.riskCapTotal}%. לבדוק את האחזקות שמעל התקרה.`, false);
   if (techRiskPct > S.riskCapTech) add('warn', 'risk:tech', null, 'סיכון טכנולוגיה/צמיחה מעל התקרה',
     `${techRiskPct.toFixed(2)}% מול ${S.riskCapTech}%.`, false);
 
-  // --- מסלול ירידה לתקרה ---
-  const glide = glidePlan(st, rows, { pvILS, sleeveILS, sleevePct, fx, today });
-  if (glide.needILS > 0) add('warn', 'glide', null, `תוכנית ירידה: למכור כ־${Math.round(glide.needILS).toLocaleString('he-IL')} ₪ עד ${glide.monthEnd}`,
-    `יעד לסוף החודש: עד ${glide.target.toFixed(1)}% במניות בודדות. פירוט בטבלת "תוכנית ירידה".`, false);
+  // --- מעבר ל-S&P 500 ---
+  const T = transition(st, { pvILS, fx, rows, etfRows, fundRows }, today, gaps);
+  const heldRest = [...rows, ...etfRows].some(r => r.qty > 0 && !isSp500(r)) || fundRows.some(r => !r.sp500);
+  if (T.checkOnly) add('warn', 'verify', null, `נתונים לאימות: ${T.gaps.length}`, 'עד שיאומתו מוצג רק מה לבדוק, בלי כמויות ובלי סכומי מכירה. הפירוט בסעיף "מעבר ל־S&P 500".', false);
+  else if (T.rest.length) add('info', 'transition', null, `${T.spPct.toFixed(1)}% ב־S&P 500. היעד ${POLICY.sp500Pct}% עד ${POLICY.targetDate}`, 'מה נשאר מחוץ ליעד ומה אומדן המס: בסעיף "מעבר ל־S&P 500". לא פקודת מכירה.', false);
 
   // --- יומן, מס ובדיקת ביצוע מול S&P 500 ---
   const journal = journalStats(st, today);
   const bench = benchmark(st, rows, data, journal);
-  if (today.slice(5, 7) === '12') {
-    const losses = rows.filter(r => r.gainILS < 0).reduce((a, r) => a + r.gainILS, 0);
-    if (journal.ytdRealized > 0 || glide.items.some(i => i.taxILS > 0))
-      add('info', 'harvest', null, 'סוף שנת מס: קיזוז הפסדים', `רווח ממומש השנה ${Math.round(journal.ytdRealized).toLocaleString('he-IL')} ₪. הפסדים פתוחים לקיזוז: ${Math.round(losses).toLocaleString('he-IL')} ₪. מכירה עד 31.12 נכנסת לשנה הזו.`, false);
-  }
-  const usUSD = sleeveUSD + etfUSD;
+  if (today.slice(5, 7) === '12' && heldRest) add('info', 'harvest', null, 'סוף שנת מס: קיזוז הפסדים', harvestText(T), false);
+  const usUSD = sleeveUSD + etfRows.reduce((a, e) => a + (base(e.sym) === POLICY.newMoney ? 0 : e.valueUSD || 0), 0);   // CSPX היא קרן אירית
 
   // --- קרנות ---
   const funds = fundVerdicts(fundRows, slow, S, pvILS, today);
   for (const f of funds.rows) if (f.verdict === 'exit') add('warn', `fund:${f.id}`, null, `${f.name}: עומדת בתנאי יציאה`, f.why, false);
 
-  const vix = vixRegime(data, S);
-  if (vix.stale) add('warn', 'vix:stale', null, 'נתון VIX חסר או ישן', 'אין תקציב לכניסה חדשה עד אימות.', false);
-  const div = dividendSignal(slow, S, etfRows);
+  const vix = vixInfo(data, today);
 
   const order = { danger: 0, warn: 1, success: 2, info: 3 };
   alerts.sort((a, b) => order[a.level] - order[b.level]);
 
   return { fx, pvILS, pvUSD, sleeveUSD, sleeveILS, sleevePct, etfRows, fundRows: funds.rows, funds, cashILS, rows, riskPct, techRiskPct,
-           riskUSD, techRiskUSD, glide, journal, bench, usUSD, vix, div, alerts, slowErrors: slow.errors || [], fetchedAt: data._fetchedAt };
-}
-
-/* ---------- מסלול ירידה ל־20% ---------- */
-function glidePlan(st, rows, { pvILS, sleeveILS, sleevePct, fx, today }) {
-  const S = st.settings, tax = S.taxRate / 100;
-  const startPct = S.glideStartPct ?? sleevePct;
-  const total = Math.max(1, monthsBetween(S.glideStart, S.glideEnd));
-  const k = Math.min(total, Math.max(0, monthsBetween(S.glideStart, today)));
-  const target = startPct == null ? S.sleeveCap : Math.max(S.sleeveCap, startPct - (startPct - S.sleeveCap) * k / total);
-  const d = new Date(today); const monthEnd = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
-  const needILS = pvILS ? Math.max(0, sleeveILS - target / 100 * pvILS) : 0;
-  const items = [];
-  const push = (r, qty, reason, mandatory) => {
-    qty = Math.min(r.qty, Math.max(0, qty));
-    if (!qty || !r.price || !fx) return;
-    const ils = qty * r.price * fx;
-    const gain = r.gainILS != null ? r.gainILS * qty / r.qty : 0;
-    items.push({ sym: r.sym, qty, ils, gainILS: gain, taxILS: gain * tax, reason, mandatory, full: qty === r.qty });
-  };
-  const held = rows.filter(r => r.qty > 0 && r.price);
-  // 1. חובה: סטופ, תזה, חריגות ממגבלות (משקל / סיכון / פער לפני דוח)
-  for (const r of held) {
-    if (r.stopHit) push(r, r.qty, 'הסטופ הופעל', true);
-    else if (r.thesisBroken) push(r, r.qty, 'תזה נפגעה', true);
-    else {
-      const q = Math.max(r.trimW || 0, r.trimR || 0, r.trimGap || 0);
-      if (q > 0) push(r, q, [r.trimW && 'משקל', r.trimR && 'סיכון', r.trimGap && 'פער לפני דוח'].filter(Boolean).join(' + ') + ' מעל המגבלה', true);
-    }
-  }
-  let covered = items.reduce((a, i) => a + i.ils, 0);
-  // 2. אם עדיין חסר: הפסדים קודם (קיזוז מס), אחר כך הרווח הנמוך ביותר באחוזים (עלות מס נמוכה)
-  const used = new Map(items.map(i => [i.sym, i.qty]));
-  const rest = held.filter(r => (used.get(r.sym) || 0) < r.qty)
-    .sort((a, b) => (a.gainPct ?? 0) - (b.gainPct ?? 0));
-  for (const r of rest) {
-    if (covered >= needILS) break;
-    const left = r.qty - (used.get(r.sym) || 0);
-    const perShare = r.price * fx;
-    const q = Math.min(left, Math.ceil((needILS - covered) / perShare));
-    const prev = items.find(i => i.sym === r.sym);
-    const reason = r.gainILS < 0 ? 'הפסד פתוח: קיזוז מס' : 'רווח נמוך: עלות מס נמוכה';
-    if (prev) { const extra = q; prev.qty += extra; prev.ils += extra * perShare; const g = (r.gainILS || 0) * extra / r.qty; prev.gainILS += g; prev.taxILS += g * tax; prev.reason += ' · ' + reason; prev.full = prev.qty === r.qty; }
-    else push(r, q, reason, false);
-    covered += q * perShare;
-  }
-  const sum = items.reduce((a, i) => ({ ils: a.ils + i.ils, tax: a.tax + i.taxILS }), { ils: 0, tax: 0 });
-  return { startPct, target, monthEnd, needILS, items, sum, k, total };
+           riskUSD, techRiskUSD, transition: T, verified: full, journal, bench, usUSD, vix, alerts, slowErrors: slow.errors || [], fetchedAt: data._fetchedAt };
 }
 
 /* ---------- יומן ---------- */
@@ -502,7 +439,7 @@ function journalStats(st, today) {
   const withR = sells.filter(j => j.rMult != null);
   const wins = withR.filter(j => j.rMult > 0).length;
   const avgR = withR.length ? withR.reduce((a, j) => a + j.rMult, 0) / withR.length : null;
-  return { ytdRealized, ytdTax: Math.max(0, ytdRealized) * st.settings.taxRate / 100, trades: withR.length,
+  return { ytdRealized, trades: withR.length,
            winRate: withR.length ? wins / withR.length : null, avgR };
 }
 
@@ -557,83 +494,19 @@ function fundVerdicts(fundRows, slow, S, pvILS, today) {
   return { rows, lsW, actW, lsCap: 10, actCap: 10 };
 }
 
-/* ---------- VIX (גרסה 2: בלי ספירה כפולה של תנודתיות) ---------- */
-export function vixRegime(data, S) {
-  const v = data[MACRO.vix], s = data[MACRO.spx];
-  if (!ok(v) || !v.done.length) return { stale: true, mult: 0, label: 'אין נתון' };
-  const vd = v.done, last = vd.at(-1);
-  const age = daysBetween(last.date, todayISO());
-  const out = { close: last.c, date: last.date, age, live: v.price, stale: age > 4, recovery: false };
-  if (ok(s) && vd.length >= 3) {
-    const idx = new Map(s.done.map((b, i) => [b.date, i]));
-    const cond = k => {
-      const vb = vd[vd.length - 1 - k], vp = vd[vd.length - 2 - k];
-      const i = idx.get(vb.date);
-      return i != null && i >= 1 && vb.c < vp.c && s.done[i].c > s.done[i - 1].h;
-    };
-    out.recovery = cond(0) && cond(1);
-    out.spxDays = [cond(1), cond(0)];
-  }
-  const c = last.c;
-  out.indexAccel = !out.stale && c >= 30;
-  if (out.stale) { out.mult = 0; out.label = 'נתון ישן: אין כניסה חדשה'; }
-  else if (c < 30) { out.mult = 1; out.label = 'מניות: התקציב המלא (גודל לפי ATR)'; }
-  else if (c < 40) { out.mult = out.recovery ? 0.5 : 0; out.label = out.recovery ? 'מניות: עד 50% (התאוששות אושרה)' : 'מניות: רק אחרי אישור התאוששות'; }
-  else { out.mult = 0; out.label = 'מניות: אין כניסה חדשה'; }
-  return out;
+/* ---------- VIX: מידע בלבד, לא משנה את המדיניות ---------- */
+export function vixInfo(data, today = todayISO()) {
+  const v = data[MACRO.vix], last = ok(v) ? v.done.at(-1) : null;
+  return last ? { close: last.c, date: last.date, live: v.price, stale: daysBetween(last.date, today) > 4 } : { stale: true };
 }
 
-/* ---------- אות דיבידנד: פער תשואת דיבידנד SCHD מול SPY, אחוזון 10 שנים ---------- */
-function ttmYields(ch) {
-  if (!ch?.bars?.length) return null;
-  const m = new Map();
-  for (const b of ch.bars) {
-    // חלון של 12 חודשים שמסתיים בסוף החודש של הנר (Yahoo מוסיף לפעמים נר חלקי של היום הנוכחי)
-    const [y, mo] = b.date.split('-').map(Number);
-    const end = Date.UTC(y, mo, 1) / 1000, lo = end - 365 * 86400;
-    const ttm = ch.divs.filter(d => d.t > lo && d.t <= end).reduce((a, d) => a + d.amount, 0);
-    m.set(b.date.slice(0, 7), ttm / b.c);
-  }
-  return m;
-}
-function dividendSignal(slow, S, etfRows) {
-  const a = ttmYields(slow.divEtf), b = ttmYields(slow.spyM);
-  const pe = { div: slow.summary?.[MACRO.div]?.pe ?? null, spy: slow.summary?.SPY?.pe ?? null };
-  if (!a || !b) return { ok: false, pe };
-  const keys = [...a.keys()].filter(k => b.has(k)).slice(12); // שנה ראשונה: אין 12 חודשי דיבידנד
-  const spread = keys.map(k => a.get(k) - b.get(k));
-  if (spread.length < 24) return { ok: false, pe };
-  const now = spread.at(-1);
-  const pct = spread.filter(x => x <= now).length / spread.length * 100;
-  const share = pct >= 67 ? 35 : pct >= 33 ? 20 : 10;
-  return { ok: true, now: now * 100, yDiv: a.get(keys.at(-1)) * 100, ySpy: b.get(keys.at(-1)) * 100, pct, share,
-           min: Math.min(...spread) * 100, max: Math.max(...spread) * 100, months: spread.length, pe,
-           relPE: pe.div && pe.spy ? pe.div / pe.spy : null };
-}
-
-/* ---------- תקציב ---------- */
-export function budget(ev, S, cashILS) {
-  if (!ev.pvILS) return null;
-  const floor = S.cashFloorPct / 100 * ev.pvILS;
-  const free = Math.max(0, cashILS - floor);
-  const w = ev.sleevePct;
-  const tierPct = w >= S.sleeveCap ? 0 : w >= 15 ? 10 : 20;
-  const stockCap = free * tierPct / 100 * ev.vix.mult;
-  const indices = free - stockCap;
-  const divShare = ev.div.ok ? ev.div.share : 20;
-  return { floor, free, tierPct, stockCap, indices, divShare,
-           sp500: indices * (100 - divShare) / 100, dividend: indices * divShare / 100,
-           firstEntryILS: S.firstEntryCap / 100 * ev.pvILS };
-}
-
-// שמירת שינויים שהמנוע גילה (תאריך הפעלת סטופ נגרר, נקודת התחלה של מסלול הירידה)
+// שמירת תאריך ההפעלה של הסטופ הנגרר. הסטופ עצמו לא משתנה כאן.
 export function persistDiscoveries(st, ev) {
   let changed = false;
   for (const r of ev.rows) if (r.newTrailDate) {
     const x = st.stocks.find(s => s.sym === r.sym);
     if (x && !x.trailDate) { x.trailDate = r.newTrailDate; changed = true; }
   }
-  if (st.settings.glideStartPct == null && ev.sleevePct != null) { st.settings.glideStartPct = r2(ev.sleevePct); changed = true; }
   return changed;
 }
 
@@ -652,6 +525,11 @@ export async function applyAlerts(ev) {
 }
 
 /* ---------- רישום עסקה ---------- */
+function takeLots(x, qty) {   // מוריד qty מהשכבות הישנות ביותר ומחזיר את עלותן בשקלים
+  let left = qty, cost = 0; const keep = [];
+  for (const l of [...x.lots].sort((a, b) => a.date.localeCompare(b.date))) { const q = Math.min(left, l.qty), c = l.cost * q / l.qty; cost += c * l.fx; left -= q; if (l.qty - q > 1e-9) keep.push({ ...l, qty: l.qty - q, cost: l.cost - c }); }
+  x.lots = keep; return cost;
+}
 export function recordTrade(st, { sym, side, qty, price, date, reason, fx }) {
   const x = st.stocks.find(s => s.sym === sym);
   if (!x || !(qty > 0) || !(price > 0)) throw new Error('נתונים חסרים');
@@ -659,7 +537,10 @@ export function recordTrade(st, { sym, side, qty, price, date, reason, fx }) {
   const e = { id: Date.now(), date, sym, side, qty, price, fee, fx, reason };
   if (side === 'sell') {
     if (qty > x.qty) throw new Error('כמות גדולה מההחזקה');
-    const costPart = x.costILS != null ? x.costILS * qty / x.qty : null;
+    // יש שכבות מס: FIFO. אין: עלות ממוצעת, כהערכה בלבד
+    const lots = Array.isArray(x.lots) && x.lots.reduce((a, l) => a + l.qty, 0) >= qty - 1e-9 ? takeLots(x, qty) : null;
+    const costPart = lots ?? (x.costILS != null ? x.costILS * qty / x.qty : null);
+    e.costBasis = lots != null ? 'fifo' : 'average';
     e.costILS = costPart;
     e.realizedILS = costPart != null ? qty * price * fx - fee * fx - costPart : null;
     e.rMult = x.R ? r2((price - x.ref) / x.R) : null;
@@ -669,9 +550,11 @@ export function recordTrade(st, { sym, side, qty, price, date, reason, fx }) {
     else if (!x.partialDate) x.partialDate = date;
   } else {
     x.costILS = (x.costILS || 0) + qty * price * fx;
+    if (x.lots || x.qty === 0) (x.lots ??= []).push({ date, qty, cost: qty * price, fx });
     if (x.qty === 0) { x.soldDate = null; x.qty0 ??= 0; }
     x.qty += qty;
   }
+  if (st.account) st.account.verifiedOn = null;   // היתרות והמס השתנו: לאמת שוב מול הברוקר
   st.journal.push(e);
   return e;
 }

@@ -222,3 +222,10 @@ body[data-tab="research"] #main, body[data-tab="research"] #boot-error { display
   .tabs__tab { flex: 1; padding: var(--s3) var(--s2); }
   .research { padding: var(--s3); }
 }
+
+/* מעבר ל־S&P 500 ואימות נתונים */
+.gaps { margin: 0 0 var(--s3); padding-inline-start: var(--s5); display: grid; gap: var(--s1); overflow-wrap: anywhere; }
+.lots { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.lots li { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+textarea { width: 100%; font: 400 var(--fs-body)/1.5 var(--font-num); color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: var(--s2) var(--s3); }
+.settings__grid { align-items: end; }

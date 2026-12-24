@@ -13,7 +13,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const a = process.argv.slice(2), arg = (k, d = null) => { const i = a.indexOf(`--${k}`); return i >= 0 ? (a[i + 1]?.startsWith('--') || a[i + 1] === undefined ? true : a[i + 1]) : d; };
 const asOf = arg('asof'), out = arg('out', path.join(here, 'out')), cache = path.join(here, '.cache');
 if (!/^\d{4}-\d\d-\d\d$/.test(asOf || '')) { console.error('--asof YYYY-MM-DD'); process.exit(2); }
-const src = createSources({ cacheDir: cache });
+const src = createSources({ cacheDir: cache, secMaxAgeDays: 0.5 });
 const tick = arg('tickers') ? arg('tickers').split(',') : arg('file') ? JSON.parse(fs.readFileSync(arg('file'))).stocks.map(s => s.sym) : JSON.parse(fs.readFileSync(path.join(here, 'universe.json'))).screen;
 const map = arg('cik-map') ? JSON.parse(fs.readFileSync(arg('cik-map'))) : { data: JSON.parse(fs.readFileSync(path.join(here, 'watch.json'))).companies.map(c => [c.cik, c.name, c.sym]) };   // בלי קובץ: רק מניות המעקב
 const cikOf = Object.fromEntries(map.data.map(r => [r[2], r[0]]));

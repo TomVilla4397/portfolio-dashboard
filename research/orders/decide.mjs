@@ -63,6 +63,7 @@ export function fee(market, qty, price, usdPer, cur, F = FEES) {   // fee in USD
 /**
  * l = { ticker, name, price, ncavPs, levels:{maxEntry,stop,target}, avgValue, cur } in the quote's MAJOR unit (shekels, not agorot).
  * budgetUSD = money for this one name. verified = the balance sheet was read from the company's own filing.
+ * status says how the name looks as research (ready = cheap and verified). action says whether an order was approved. They are independent.
  * hold = a reason that keeps the name in research whatever the approval says.
  * auth = { today, approvals, gaps, strictPass } from policy.mjs. Missing or incomplete auth = no order: buy, sell, limit and qty are null
  * and `blocked` lists every reason. ceiling, target and alert are research levels, always returned.
@@ -75,10 +76,10 @@ export function ticket(l, { budgetUSD, usdPer, verified, F = FEES, auth = null, 
   const volumeCapUSD = isNum(l.avgValue) ? l.avgValue * rate : Infinity;   // one average day, i.e. ~20% of the volume over five sessions
   const want = Math.min(Math.floor(budgetUSD / (limit * rate)), ok ? ok.maxQty : Infinity), qty = Math.max(0, Math.min(want, Math.floor(volumeCapUSD / (limit * rate))));
   const status = !verified ? 'verify' : inRange ? 'ready' : 'wait', target = roundUp(l.levels.target, m);
-  const g = gate({ side: 'buy', kind: 'netnet', ticker: l.ticker, qty, limit }, auth, policy);
+  const g = gate({ side: 'buy', kind: 'netnet', ticker: l.ticker, qty, limit }, auth && { ...auth, quoteDate: l.date }, policy);
   const blocked = [...(hold ? [hold] : []), ...(verified ? [] : ['המאזן לא אומת מול הדוח המקורי']), ...(inRange ? [] : ['מעל מחיר המחקר המרבי']), ...g.reasons], go = g.ok && !blocked.length;
   const one = go ? fee(m, qty, limit, usdPer, cur, F) : null, valueUSD = go ? qty * limit * rate : null;
-  return { ticker: l.ticker, name: l.name, market: m, cur, status, blocked, last: l.price, ceiling: fix(ceiling), target, alert: roundDown(l.levels.stop, m), avgDayUSD: volumeCapUSD, date: l.date,
+  return { ticker: l.ticker, name: l.name, market: m, cur, status, action: go ? 'approved' : 'research', blocked, last: l.price, ceiling: fix(ceiling), target, alert: roundDown(l.levels.stop, m), avgDayUSD: volumeCapUSD, date: l.date,
     limit: go ? limit : null, qty: go ? qty : null, valueUSD, feeUSD: one, feePct: go ? (2 * one) / valueUSD : null, cutByVolume: go && qty < want,
     buy: go ? { side: 'קנייה', type: 'LMT', tif: 'DAY', price: limit, qty } : null, sell: go ? { side: 'מכירה', type: 'LMT', tif: 'GTC', price: target, qty } : null };
 }

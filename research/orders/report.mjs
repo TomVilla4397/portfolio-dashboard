@@ -20,15 +20,16 @@ const row = t => `<tr><td><b>${e(t.name)}</b><br>${b(e(t.ticker))}</td><td>${px(
 const table = (L, last) => `<div class="scroll"><table><tr><th>חברה</th><th>שער</th><th>מחיר/NCAV</th><th>כניסה עד (מחקר)</th><th>ערך יעד</th><th>מחזור יומי</th><th>${last}</th></tr>${L.map(row).join('')}</table></div>`;
 
 export function html(D) {
-  const by = s => D.items.filter(t => t.status === s), F = D.funnel, R = by('ready'), O = D.items.filter(t => t.buy);
+  const by = s => D.items.filter(t => t.status === s), F = D.funnel, R = by('ready').filter(t => !t.buy), O = D.items.filter(t => t.buy);
   return `<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Net-Net ${D.asOf}</title><style>
 :root{color-scheme:light dark;--bg:#fff;--fg:#1a1c1f;--mut:#5d636b;--line:#dcdfe3;--ok:#19703f;--no:#b3261e}@media(prefers-color-scheme:dark){:root{--bg:#0f1011;--fg:#e4e7eb;--mut:#9aa0a8;--line:#2b2e33;--ok:#4cc38a;--no:#ff7b7f}}
 *{box-sizing:border-box}body{margin:0 auto;max-width:860px;padding:20px 16px 60px;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,"Heebo",Arial,sans-serif}h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:36px 0 8px}h3{font-size:17px;margin:0}
 article{border-top:1px solid var(--line);padding:18px 0}table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}.scroll{overflow-x:auto}.scroll table{min-width:640px}.mut{color:var(--mut);font-size:14px}.ok{color:var(--ok)}.no{color:var(--no)}.un{color:var(--mut)}a{color:inherit}bdi{unicode-bidi:isolate;white-space:nowrap}</style>
 <h1>Net-Net: מחקר ומועמדות</h1><p class="mut">מחירי סגירה ${D.asOf} · שערי ECB ${D.fxDate} · מחקר, לא ייעוץ.</p>
 <p><b>${O.length ? `${O.length} פקודות אושרו במפורש.` : 'אין פקודות קנייה.'}</b> היעד: ${b(POLICY.sp500Pct + '%')} S&amp;P 500 מההון ארוך הטווח עד ${b(POLICY.targetDate)}. כסף חדש ל-${b(POLICY.newMoney)} בלבד.</p>
-<h2>זולות לפי גרהם, מאזן מאומת (${R.length})</h2>${R.map(card).join('') || '<p>אין כרגע.</p>'}
-${O.length ? `<h2>איך מזינים</h2><ul><li>${b('LMT')} בלבד, ולא מעל הלימיט שאושר.</li><li>${b('DAY')}: מה שלא בוצע מתבטל בסוף היום. האישור תקף עד ${POLICY.approvalMaxDays} ימים.</li><li>פקודת המכירה נכנסת רק אחרי שהקנייה בוצעה, ועל הכמות שנקנתה בפועל.</li></ul>` : ''}
+<h2>פעולות שאושרו (${O.length})</h2>${O.map(card).join('') || '<p>אין. כל מה שמתחת הוא מחקר בלבד.</p>'}
+${R.length || !O.length ? `<h2>מועמדות למחקר: זולות לפי גרהם, מאזן מאומת (${R.length})</h2>` : ''}${R.map(card).join('') || '<p>אין כרגע.</p>'}
+${O.length ? `<h2>איך מזינים את מה שאושר</h2><ul><li>${b('LMT')} בלבד, ולא מעל הלימיט שאושר.</li><li>${b('DAY')}: מה שלא בוצע מתבטל בסוף היום. האישור תקף עד ${POLICY.approvalMaxDays} ימים.</li><li>פקודת המכירה נכנסת רק אחרי שהקנייה בוצעה, ועל הכמות שנקנתה בפועל.</li></ul>` : ''}
 <h2>ממתינות למחיר (${by('wait').length})</h2>${table(by('wait'), 'מצב')}
 <h2>עברו את הסינון, עוד לא אומתו (${by('verify').length})</h2><p>הנתונים אוטומטיים. הדוח המקורי לא נקרא.</p>${table(by('verify'), 'לשים לב')}
 <h2>שתי השיטות על אותן חברות</h2><div class="scroll"><table><tr><th>שלב</th><th>כמה</th></tr>${[['נבדקו', F.checked], ['שווי מאומת מתחת ל-$200M', F.universe], ['תזרים מנוטרל גדול משווי השוק', F.fcf], ['מכפיל בין 0 ל-10', F.pe], ['שווי מתחת ל-NCAV', F.ncav], ['שווי + מכפיל + NCAV, בלי מבחן התזרים', F.three], ['הסינון המחמיר: כל ארבעת הכללים', F.strict.length], ['גרהם: עד ⅔ NCAV', F.classic], ['גרהם אחרי מסנני מלכודות', F.graham]].map(([k, v]) => `<tr><td>${k}</td><td>${b(n(v, 0))}</td></tr>`).join('')}</table></div>
