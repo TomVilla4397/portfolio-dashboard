@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// בדיקה יומית: מחירים, מצב כל מועמדת, דוחות חדשים, ומה השתנה באסטרטגיה. המדריך המלא: research/DAILY-AGENT.he.md
-// שימוש: node research/daily.mjs [--budget 1000 | --portfolio-ils N] [--us-fee 5] [--asof YYYY-MM-DD] [--since YYYY-MM-DD] [--portfolio portfolio.json]
+// בדיקה יומית: התקדמות ליעד, מחירים, מחקר מניות, דוחות חדשים ומה השתנה באסטרטגיה. מחקר בלבד: הקובץ הזה לא מייצר פקודות. המדריך המלא: research/DAILY-AGENT.he.md
+// שימוש: node research/daily.mjs [--asof YYYY-MM-DD] [--since YYYY-MM-DD] [--portfolio portfolio.json] [--out DIR]
 // לא מתחבר לברוקר, לא שולח פקודות ולא משנה קבצים במאגר. הפלט ב-research/net-net/out/daily/ (מוחרג מ-Git).
 import fs from 'node:fs';
 import os from 'node:os';
@@ -9,12 +9,13 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sessions } from './netnet.mjs';
 import { createGlobalSources } from './net-net/global/sources.mjs';
-import { LIMITS, FEES, ticket } from './orders/decide.mjs';
+import { LIMITS, ticket } from './orders/decide.mjs';
+import { POLICY } from './policy.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(here, '..'), N = path.join(here, 'net-net'), OUT = path.join(N, 'out'), DAY = path.join(OUT, 'daily');
+const here = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(here, '..'), N = path.join(here, 'net-net'), argOut = process.argv.indexOf('--out'), OUT = argOut > 0 ? path.resolve(process.argv[argOut + 1]) : path.join(N, 'out'), DAY = path.join(OUT, 'daily'), CACHE = argOut > 0 ? path.join(OUT, 'cache') : path.join(N, '.cache', 'global');
 const readJ = f => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null), isNum = Number.isFinite;
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5), n = (v, d = 2) => (isNum(v) ? v.toLocaleString('en-US', { maximumFractionDigits: d }) : '-'), sg = v => (isNum(v) ? `${v >= 0 ? '+' : ''}${(100 * v).toFixed(1)}%` : '-');
-export const STATUS = { ready: 'במחיר קנייה', wait: 'יקרה מהכניסה', verify: 'לא מאומתת', stale: 'מאזן ישן', none: 'אין מחיר' };
+export const STATUS = { ready: 'זולה, מאזן מאומת', wait: 'יקרה ממחיר המחקר', verify: 'לא מאומתת', stale: 'מאזן ישן', none: 'אין מחיר' };
 export const FULL_SCAN_DAYS = 7;
 
 // ---------- פונקציות טהורות (נבדקות ב-test/daily.test.mjs) ----------
@@ -34,20 +35,20 @@ export function statusOf(t, bsDate, asOf, status) { return !t ? 'none' : status 
 export function positionAlerts(p, last, ncavPs, asOf) {
   const a = [];
   if (!isNum(last)) return [`${p.ticker}: אין מחיר. לבדוק ידנית`];
-  if (last >= p.target) a.push(`${p.ticker}: הגיעה ליעד ${p.target}. לבדוק שפקודת המכירה LMT GTC התבצעה`);
+  if (last >= p.target) a.push(`${p.ticker}: הגיעה ליעד ${p.target}. לבדוק אם פקודת המכירה הקיימת התבצעה`);
   else if (last >= p.target * 0.98) a.push(`${p.ticker}: עד 2% מהיעד ${p.target}`);
-  if (last <= p.alert) a.push(`${p.ticker}: ירדה להתראה ${p.alert}. לקרוא את המאזן האחרון ולהחליט, בלי פקודת שוק`);
-  if (isNum(ncavPs) && isNum(p.ncavPsAtBuy) && ncavPs < 0.85 * p.ncavPsAtBuy) a.push(`${p.ticker}: ה-NCAV למניה ירד ביותר מ-15% מאז הקנייה. התזה נשברה: יציאה ב-LMT`);
-  if (p.buyDate && days(p.buyDate, asOf) > 3 * 365) a.push(`${p.ticker}: 3 שנים מאז הקנייה. אם אין התקדמות, יציאה`);
+  if (last <= p.alert) a.push(`${p.ticker}: ירדה להתראה ${p.alert}. לקרוא את המאזן האחרון ולהחליט`);
+  if (isNum(ncavPs) && isNum(p.ncavPsAtBuy) && ncavPs < 0.85 * p.ncavPsAtBuy) a.push(`${p.ticker}: ה-NCAV למניה ירד ביותר מ-15% מאז הקנייה. לבדוק אם התזה נשברה`);
+  if (p.buyDate && days(p.buyDate, asOf) > 3 * 365) a.push(`${p.ticker}: 3 שנים מאז הקנייה. לבדוק אם יש התקדמות`);
   return a;
 }
-export function vixRule(v, s = { vixOk: 30, vixStop: 40 }) { return !isNum(v) ? 'אין נתון: אין כניסה חדשה' : v >= s.vixStop ? 'אין כניסה חדשה למניות. מותר להקדים קניית מדדים' : v >= s.vixOk ? 'עד 50% מהתקציב, רק אחרי התאוששות. מותר להקדים קניית מדדים' : 'תקציב מלא'; }
 
 // ---------- אסטרטגיה: מה השתנה ב-Git ----------
 const git = (...x) => { const r = spawnSync('git', x, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64e6 }); return r.status === 0 ? r.stdout : null; };
-export const RULE_FILES = ['ALGORITHM.md', 'config.js', 'core.js', 'research/core/METHOD.md', 'research/core/levels.mjs', 'research/core/watch.json', 'research/orders/decide.mjs', 'research/net-net/lib/rules.js', 'research/net-net/shortlist.json', 'research/DAILY-AGENT.he.md'];
+export const RULE_FILES = ['research/policy.mjs', 'ALGORITHM.md', 'config.js', 'core.js', 'research/core/METHOD.md', 'research/core/levels.mjs', 'research/core/watch.json', 'research/orders/decide.mjs', 'research/net-net/lib/rules.js', 'research/net-net/shortlist.json', 'research/DAILY-AGENT.he.md'];
+// השוואת ספים בין גרסאות: טוענים את הקובץ בלי ה-import שלו, כי צריך רק את הקבועים
 const load = async src => import(`data:text/javascript;base64,${Buffer.from(src.replace(/^import .*?;\s*$/gm, '')).toString('base64')}`);
-const PARAMS = [['config.js', m => m.DEFAULT_STATE.settings], ['research/orders/decide.mjs', m => ({ LIMITS: m.LIMITS, FEES: m.FEES })], ['research/core/levels.mjs', m => m.PARAMS], ['research/net-net/lib/rules.js', m => m.RULES]];
+const PARAMS = [['research/policy.mjs', m => m.POLICY], ['config.js', m => m.DEFAULT_STATE.settings], ['research/orders/decide.mjs', m => ({ LIMITS: m.LIMITS, FEES: m.FEES })], ['research/core/levels.mjs', m => m.PARAMS], ['research/net-net/lib/rules.js', m => m.RULES]];
 async function strategy(base, sinceDate) {
   const from = (base && git('cat-file', '-t', base)?.trim() === 'commit' && base) || git('rev-list', '-1', `--before=${sinceDate}T23:59:59Z`, 'HEAD')?.trim();
   if (!from) return { ok: false, lines: ['אין היסטוריית Git לתאריך הבסיס. להריץ git fetch --unshallow ואז שוב'] };
@@ -99,22 +100,21 @@ async function main() {
 
   // 2. net-net: רשימה מאומתת + מה שעבר את הסריקה המלאה האחרונה
   const scans = fullScans(), last = scans.at(-1), scanAge = last ? days(last.d, asOf) : null, short = readJ(path.join(N, 'shortlist.json')).companies, meta = new Map(short.map(c => [c.ticker, c]));
-  const src = createGlobalSources({ cacheDir: path.join(N, '.cache', 'global') }), fx = await src.fx(asOf), usdPer = c => fx.usdPer(c);
+  const src = createGlobalSources({ cacheDir: CACHE }), fx = await src.fx(asOf), usdPer = c => fx.usdPer(c);
   const list = short.filter(c => c.bs).map(c => ({ ...c, ...(c.fxToPrice ? { fxToPrice: usdPer(c.reportCurrency) / usdPer(c.priceUnit) } : {}) }));
   const extra = (readJ(path.join(OUT, last?.d || '-', 'levels-input.json'))?.companies || []).filter(c => c.status === 'verify' && !meta.get(c.ticker)?.bs && meta.get(c.ticker)?.status !== 'rejected');
   const L1 = levelsAt([...list, ...extra], asOf, path.join(DAY, 'now')), L0 = levelsAt([...list, ...extra], base, path.join(DAY, 'base'));
-  const F = { ...FEES, us: { ...FEES.us, min: Number(arg('us-fee', FEES.us.min)) } }, pILS = Number(arg('portfolio-ils', 0)), fixed = Number(arg('budget', 1000)), pctOf = c => Number(String(c?.size || '').match(/([\d.]+)%/)?.[1] || 0.5);
-  const budget = c => (pILS > 0 ? (pILS * usdPer('ILS') * pctOf(c)) / 100 : (fixed * pctOf(c)) / 0.5), names = new Map((last?.j.items || []).map(i => [i.ticker, i.name]));
-  const tk = (l, c) => l && ticket({ ...l, cur: { GBp: 'GBP' }[l.cur] || l.cur, name: c.name }, { budgetUSD: budget(c), usdPer, verified: c.status !== 'verify', F });
+  const names = new Map((last?.j.items || []).map(i => [i.ticker, i.name])), strictOf = new Map((last?.j.items || []).map(i => [i.ticker, !i.strict ? null : i.strict.pass ? 'עברה' : Object.values(i.strict.rules).includes(false) ? 'לא עברה' : 'חסר נתון']));
+  const tk = (l, c) => l && ticket({ ...l, cur: { GBp: 'GBP' }[l.cur] || l.cur, name: c.name }, { budgetUSD: 0, usdPer, verified: c.status !== 'verify' });   // בלי הרשאה, ולכן תמיד חסום
   const rows = [...list, ...extra].map(c => { const now = tk(L1.get(c.ticker), c), was = tk(L0.get(c.ticker), c);
     return { ticker: c.ticker, name: c.name || names.get(c.ticker) || c.ticker, c, now, was, s: statusOf(now, c.bsDate, asOf, c.status), s0: statusOf(was, c.bsDate, base, c.status), chg: now && was ? now.last / was.last - 1 : null, l: L1.get(c.ticker) }; });
   for (const r of rows) {
     if (r.s === 'none') { errors.push(`${r.ticker}: אין מחיר`); continue; }
     if (r.s !== r.s0) changed.push(`${r.ticker}: המצב היה "${STATUS[r.s0]}", עכשיו "${STATUS[r.s]}"`);
     if (Math.abs(r.chg) >= 0.05) changed.push(`${r.ticker}: ${sg(r.chg)} מאז ${base}. לחפש הודעת חברה`);
-    if (r.s === 'stale') todo.push(`${r.ticker}: המאזן מ-${r.c.bsDate} ישן מ-${LIMITS.bsMaxAgeDays} ימים. למצוא דוח חדש לפני כל קנייה`);
+    if (r.s === 'stale') todo.push(`${r.ticker}: המאזן מ-${r.c.bsDate} ישן מ-${LIMITS.bsMaxAgeDays} ימים. למצוא דוח חדש`);
     if (days(r.now.date, asOf) > 7) todo.push(`${r.ticker}: לא נסחרה מאז ${r.now.date}. לבדוק השעיה או מחיקה מהמסחר`);
-    if (r.s === 'wait' && r.now.last <= r.now.ceiling * 1.05) changed.push(`${r.ticker}: עד 5% מעל מחיר הכניסה ${n(r.now.ceiling)}`);
+    if (r.s === 'wait' && r.now.last <= r.now.ceiling * 1.05) changed.push(`${r.ticker}: עד 5% מעל מחיר המחקר ${n(r.now.ceiling)}`);
   }
   if (last && scans.length > 1) { const P = new Set(scans.at(-2).j.items.map(i => i.ticker)), Q = new Set(last.j.items.map(i => i.ticker)); if (last.d > base) { for (const t of Q) if (!P.has(t)) changed.push(`${t}: חדשה בסריקה המלאה של ${last.d}`); for (const t of P) if (!Q.has(t)) changed.push(`${t}: יצאה מהסריקה המלאה של ${last.d}`); } }
   if (scanAge == null || scanAge >= FULL_SCAN_DAYS) todo.push(`סריקה מלאה: ${last ? `האחרונה מ-${last.d}` : 'אין על המכונה הזו'}. להריץ node research/netnet.mjs, ואז שוב את הבדיקה היומית`);
@@ -126,8 +126,8 @@ async function main() {
   // 4. מניות ליבה במעקב
   const W = readJ(path.join(here, 'core/watch.json')), core = [];
   for (const c of W.companies) { try { const q = await closes(c.sym, asOf, base), f = await filings(c.cik, c.asOf || W.asOf), rep = f.find(x => /^10-[QK]$/.test(x.form)); const r = { ...c, ...q, f, rep, in: q.last <= c.maxEntry }; core.push(r);
-    if (rep) todo.push(`${c.sym}: הוגש דוח ${rep.form} ב-${rep.date}. מחיר הכניסה ישן: לחשב מחדש: node research/core/analyze.mjs --tickers ${c.sym} --asof ${asOf}. ${rep.url}`);
-    else if (r.in) { todo.push(`${c.sym}: ${n(q.last)} מתחת למחיר הכניסה ${c.maxEntry}. לבדוק תאריך דוח, תקרת מניות ו-VIX לפני הכול`); }
+    if (rep) todo.push(`${c.sym}: הוגש דוח ${rep.form} ב-${rep.date}. מחיר המחקר ישן: לחשב מחדש: node research/core/analyze.mjs --tickers ${c.sym} --asof ${asOf}. ${rep.url}`);
+    else if (r.in) changed.push(`${c.sym}: ${n(q.last)} מתחת למחיר המחקר ${c.maxEntry}. מחקר בלבד`);
     if (q.prev && (q.prev <= c.maxEntry) !== r.in) changed.push(`${c.sym}: ${r.in ? 'ירדה אל' : 'עלתה מעל'} מחיר הכניסה ${c.maxEntry}`);
   } catch (e) { errors.push(`${c.sym}: ${e.message}`); } }
 
@@ -137,10 +137,10 @@ async function main() {
   for (const [t, cik] of CIK) { try { if (!cik) throw new Error('אין CIK בקישורי המקור'); news.push(...(await filings(cik, base)).map(f => ({ t, ...f }))); } catch (e) { errors.push(`${t}: דוחות SEC: ${e.message}`); } }
   for (const f of news) changed.push(`${f.t}: דוח חדש ${f.form} מ-${f.date}. ${f.url}`);
 
-  // 6. VIX ודולר
-  let vix = {}, ils = {}; try { [vix, ils] = await Promise.all(['^VIX', 'ILS=X'].map(s => closes(s, asOf, base))); } catch (e) { errors.push(`VIX/דולר: ${e.message}`); }
+  // 6. מדד, VIX ודולר
+  let vix = {}, ils = {}, spy = {}, cspx = {}; try { [vix, ils, spy, cspx] = await Promise.all(['^VIX', 'ILS=X', 'SPY', 'CSPX.L'].map(s => closes(s, asOf, base))); } catch (e) { errors.push(`שוק: ${e.message}`); }
 
-  // 7. התיק האישי, אם נטען
+  // 7. התיק האישי, אם נטען. בלי --fill: הקובץ נקרא בלבד
   let pf = null; const pFile = arg('portfolio', path.join(ROOT, 'portfolio.json'));
   if (process.env.PORTFOLIO_JSON || fs.existsSync(pFile)) {
     let f = pFile, tmp = null; if (process.env.PORTFOLIO_JSON) { tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pf-')); f = path.join(tmp, 'p.json'); fs.writeFileSync(f, process.env.PORTFOLIO_JSON, { mode: 0o600 }); }
@@ -151,10 +151,16 @@ async function main() {
   // ---------- דוח ----------
   const li = (x, none) => (x.length ? x.map(s => `- ${s}`).join('\n') : `- ${none}`), order = Object.keys(STATUS), px = (r, v) => (r.now ? `${n(v)} ${r.now.cur}` : '-');
   rows.sort((p, q) => order.indexOf(p.s) - order.indexOf(q.s) || (p.l?.pNcav ?? 9) - (q.l?.pNcav ?? 9));
-  const ready = rows.filter(r => r.s === 'ready');
+  const F = last?.j.funnel, left = Math.max(0, days(new Date().toISOString().slice(0, 10), POLICY.targetDate));
   const md = `# בדיקה יומית ${asOf}
 
-השוואה מול ${base}${same ? '. **הרצה חוזרת: אין יום מסחר חדש מאז הריצה הקודמת**' : ''}. מחירי Yahoo (מקור משני), שערי ECB מ-${fx.date}. מחקר, לא ייעוץ. שום פקודה לא נשלחה.
+השוואה מול ${base}${same ? '. **הרצה חוזרת: אין יום מסחר חדש מאז הריצה הקודמת**' : ''}. מחירי Yahoo (מקור משני), שערי ECB מ-${fx.date}. מחקר, לא ייעוץ.
+
+**אין פקודות קנייה.** היעד: ${POLICY.sp500Pct}% S&P 500 מההון ארוך הטווח עד ${POLICY.targetDate}, בעוד ${left} ימים. ${POLICY.keep.join(', ')} נשאר, כסף חדש ל-${POLICY.newMoney} בלבד. אין קניות חדשות של מניות בודדות או Net-Net. סטופים קיימים לא משתנים.
+
+## התיק והמעבר ליעד
+
+${pf ? '```\n' + pf + '\n```' : '**המלצת בדיקה בלבד.** לא נטען תיק: אין יתרות ואין נתוני מס, ולכן אין המלצה על סכום, מכירה או קנייה.'}
 
 ## מה השתנה
 
@@ -164,35 +170,30 @@ ${li(changed, 'אין שינוי')}
 
 ${li(strat.lines, 'הכללים והרשימה לא השתנו')}
 
-## מה לעשות
+## מה לבדוק
 
 ${li(todo, 'אין פעולה נדרשת')}
 
-## פקודות למועמדות במחיר קנייה
+## מחקר Net-Net
 
-${ready.length ? `| חברה | קנייה LMT DAY | כמות | לא מעל | אחרי שנקנתה: מכירה LMT GTC | התראה | עמלות |\n|---|---:|---:|---:|---:|---:|---:|\n${ready.map(r => `| ${r.name} (${r.ticker}) | ${px(r, r.now.limit)} | ${r.now.qty} | ${px(r, r.now.ceiling)} | ${px(r, r.now.target)} | ${px(r, r.now.alert)} | ${sg(r.now.feePct).replace('+', '')} |`).join('\n')}\n\nתל אביב: להזין באגורות (פי 100). לונדון: בפני (פי 100). לא להזין אם מניות בודדות מעל 20% מהתיק (ALGORITHM.md סעיף 1).` : 'אין.'}
+הסינון המחמיר (תזרים חופשי מעל שווי השוק, מכפיל 0–10, מתחת ל-NCAV, שווי מתחת ל-$200M): ${F ? `**${F.strict.length} חברות**${F.strict.length ? ` (${F.strict.join(', ')})` : ''} מתוך ${n(F.universe, 0)}, בסריקה של ${last.d}. גרהם אחרי מסנני מלכודות: ${F.graham}` : 'אין סריקה מלאה על המכונה הזו'}.
 
-## כל המעקב
+| חברה | מצב | מחיר | שינוי | מחיר מחקר מרבי | מחיר/NCAV | סינון מחמיר | תאריך מחיר | מאזן |
+|---|---|---:|---:|---:|---:|---|---|---|
+${rows.map(r => `| ${r.name} (${r.ticker}) | ${STATUS[r.s]} | ${px(r, r.now?.last)} | ${sg(r.chg)} | ${px(r, r.now?.ceiling)} | ${n(r.l?.pNcav)} | ${strictOf.get(r.ticker) || 'לא נבדק'} | ${r.now?.date || '-'} | ${r.c.bsDate} |`).join('\n')}
 
-| חברה | מצב | מחיר | שינוי | כניסה עד | מחיר/NCAV | תאריך מחיר | מאזן |
-|---|---|---:|---:|---:|---:|---|---|
-${rows.map(r => `| ${r.name} (${r.ticker}) | ${STATUS[r.s]} | ${px(r, r.now?.last)} | ${sg(r.chg)} | ${px(r, r.now?.ceiling)} | ${n(r.l?.pNcav)} | ${r.now?.date || '-'} | ${r.c.bsDate} |`).join('\n')}
+## מחקר מניות ליבה
 
-## מניות ליבה במעקב
-
-| מניה | מחיר | שינוי | כניסה עד | מרחק | מצב |
+| מניה | מחיר | שינוי | מחיר מחקר מרבי | מרחק | מצב |
 |---|---:|---:|---:|---:|---|
-${core.map(c => `| ${c.name} (${c.sym}) | ${n(c.last)} | ${sg(c.last / c.prev - 1)} | ${c.maxEntry} | ${sg(c.last / c.maxEntry - 1)} | ${c.rep ? 'לחשב מחדש: יש דוח חדש' : c.in ? 'במחיר' : 'יקרה מהכניסה'} |`).join('\n')}
+${core.map(c => `| ${c.name} (${c.sym}) | ${n(c.last)} | ${sg(c.last / c.prev - 1)} | ${c.maxEntry} | ${sg(c.last / c.maxEntry - 1)} | ${c.rep ? 'לחשב מחדש: יש דוח חדש' : c.in ? 'מתחת למחיר המחקר' : 'מעל מחיר המחקר'} |`).join('\n')}
 
 ## שוק
 
-- VIX: ${n(vix.last)} (${sg(vix.last / vix.prev - 1)}). ${vixRule(vix.last)}
+- SPY: ${n(spy.last)} USD (${sg(spy.last / spy.prev - 1)}). CSPX בלונדון: ${n(cspx.last)} USD (${sg(cspx.last / cspx.prev - 1)})
+- VIX: ${n(vix.last)} (${sg(vix.last / vix.prev - 1)}). לא משנה את המדיניות
 - דולר: ₪${n(ils.last, 3)} (${sg(ils.last / ils.prev - 1)})
 - סריקה מלאה אחרונה: ${last ? `${last.d}, לפני ${scanAge} ימים` : 'אין'}
-
-## התיק האישי
-
-${pf ? '```\n' + pf + '\n```' : 'לא נטען portfolio.json. סטופים, יעדים, משקלים ותקרת 20% לא נבדקו.'}
 
 ## מה לא נבדק
 

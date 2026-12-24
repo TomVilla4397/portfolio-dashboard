@@ -1,7 +1,9 @@
 // Net-net selection and order tickets. Pure functions, no network. Nothing here contacts a broker.
+// Research by default: ticket() returns an order only when research/policy.mjs allows it.
 // Two methods, side by side:
 //   strict = the other agent's four hard rules: cap < $200M, normalized FCF > cap, 0 < P/E < 10, cap < NCAV (the loosest NCAV reading)
 //   graham = cap ≤ ⅔ NCAV, then filters that remove the usual traps
+import { gate, approvalFor } from '../policy.mjs';
 export const LIMITS = Object.freeze({ capMaxUSD: 200e6, capMinUSD: 5e6, capToNcavMax: 2 / 3, tooCheap: 0.2, minBurnYears: 5, dilutionMax: 0.10, minAvgDailyUSD: 1000, minNnwcShare: 0.05, bsMaxAgeDays: 200, bsMaxAgeDaysUS: 430 });
 export const FEES = Object.freeze({   // psagot.co.il fee schedule, page updated 2026-08-09; europe = 0.15%, at least €15 PER ORDER
   us: { cur: 'USD', perShare: 0.01, min: 6.5 }, europe: { cur: 'EUR', pct: 0.0015, min: 15 }, israel: { cur: 'ILS', pct: 0.0007, min: 2 } });
@@ -61,18 +63,22 @@ export function fee(market, qty, price, usdPer, cur, F = FEES) {   // fee in USD
 /**
  * l = { ticker, name, price, ncavPs, levels:{maxEntry,stop,target}, avgValue, cur } in the quote's MAJOR unit (shekels, not agorot).
  * budgetUSD = money for this one name. verified = the balance sheet was read from the company's own filing.
+ * hold = a reason that keeps the name in research whatever the approval says.
+ * auth = { today, approvals, gaps, strictPass } from policy.mjs. Missing or incomplete auth = no order: buy, sell, limit and qty are null
+ * and `blocked` lists every reason. ceiling, target and alert are research levels, always returned.
  */
-export function ticket(l, { budgetUSD, usdPer, verified, F = FEES }) {
-  const m = marketOf(l.ticker), cur = l.cur === 'ILA' ? 'ILS' : l.cur, rate = usdPer(cur);
+export function ticket(l, { budgetUSD, usdPer, verified, F = FEES, auth = null, policy, hold = null }) {
+  const m = marketOf(l.ticker), cur = l.cur === 'ILA' ? 'ILS' : l.cur, rate = usdPer(cur), ok = auth && approvalFor(l.ticker, auth.approvals, auth.today);
   const ceiling = Math.min(l.levels.maxEntry, LIMITS.capToNcavMax * l.ncavPs), inRange = l.price <= ceiling;
-  // Up to 1% above the last price so the order can meet a seller; never above the ceiling. Out of range: the ceiling itself.
-  const limit = roundDown(Math.min(ceiling, inRange ? l.price * 1.01 : ceiling), m);
+  // Up to 1% above the last price so the order can meet a seller; never above the ceiling or the approved price.
+  const limit = roundDown(Math.min(ceiling, l.price * 1.01, ok ? ok.maxLimit : Infinity), m);
   const volumeCapUSD = isNum(l.avgValue) ? l.avgValue * rate : Infinity;   // one average day, i.e. ~20% of the volume over five sessions
-  const want = Math.floor(budgetUSD / (limit * rate)), qty = Math.max(0, Math.min(want, Math.floor(volumeCapUSD / (limit * rate))));
-  const one = qty ? fee(m, qty, limit, usdPer, cur, F) : 0, valueUSD = qty * limit * rate;
-  const feePct = qty ? (2 * one) / valueUSD : null, minFee = F[m].min * usdPer(F[m].cur);
-  const status = !verified ? 'verify' : inRange ? 'ready' : 'wait';
-  return { ticker: l.ticker, name: l.name, market: m, cur, status, last: l.price, ceiling: fix(ceiling), limit, qty, valueUSD, feeUSD: one, feePct, minValueFor2pct: Math.ceil(minFee * 2 / 0.02),
-    target: roundUp(l.levels.target, m), alert: roundDown(l.levels.stop, m), cutByVolume: qty < want, avgDayUSD: volumeCapUSD, date: l.date,
-    buy: { side: 'קנייה', type: 'LMT', tif: 'DAY', price: limit, qty }, sell: { side: 'מכירה', type: 'LMT', tif: 'GTC', price: roundUp(l.levels.target, m), qty } };
+  const want = Math.min(Math.floor(budgetUSD / (limit * rate)), ok ? ok.maxQty : Infinity), qty = Math.max(0, Math.min(want, Math.floor(volumeCapUSD / (limit * rate))));
+  const status = !verified ? 'verify' : inRange ? 'ready' : 'wait', target = roundUp(l.levels.target, m);
+  const g = gate({ side: 'buy', kind: 'netnet', ticker: l.ticker, qty, limit }, auth, policy);
+  const blocked = [...(hold ? [hold] : []), ...(verified ? [] : ['המאזן לא אומת מול הדוח המקורי']), ...(inRange ? [] : ['מעל מחיר המחקר המרבי']), ...g.reasons], go = g.ok && !blocked.length;
+  const one = go ? fee(m, qty, limit, usdPer, cur, F) : null, valueUSD = go ? qty * limit * rate : null;
+  return { ticker: l.ticker, name: l.name, market: m, cur, status, blocked, last: l.price, ceiling: fix(ceiling), target, alert: roundDown(l.levels.stop, m), avgDayUSD: volumeCapUSD, date: l.date,
+    limit: go ? limit : null, qty: go ? qty : null, valueUSD, feeUSD: one, feePct: go ? (2 * one) / valueUSD : null, cutByVolume: go && qty < want,
+    buy: go ? { side: 'קנייה', type: 'LMT', tif: 'DAY', price: limit, qty } : null, sell: go ? { side: 'מכירה', type: 'LMT', tif: 'GTC', price: target, qty } : null };
 }

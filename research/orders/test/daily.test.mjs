@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { paramDiff, shortlistDiff, statusOf, positionAlerts, vixRule, RULE_FILES, FULL_SCAN_DAYS } from '../../daily.mjs';
+import { paramDiff, shortlistDiff, statusOf, positionAlerts, RULE_FILES, FULL_SCAN_DAYS } from '../../daily.mjs';
+import { POLICY } from '../../policy.mjs';
 import { LIMITS, FEES } from '../decide.mjs';
 import { PARAMS } from '../../core/levels.mjs';
 import { DEFAULT_STATE } from '../../../config.js';
@@ -25,12 +26,12 @@ test('a bought position keeps its own target and alert', () => {
   assert.deepEqual(positionAlerts(p, 7, 12, on), []); assert.match(positionAlerts(p, 10, 12, on)[0], /ליעד/); assert.match(positionAlerts(p, 9.9, 12, on)[0], /2%/); assert.match(positionAlerts(p, 4.9, 12, on)[0], /להתראה/);
   assert.match(positionAlerts(p, 7, 10, on)[0], /15%/); assert.match(positionAlerts(p, 7, 12, '2030-01-10')[0], /3 שנים/); assert.match(positionAlerts(p, null, 12, on)[0], /אין מחיר/);
 });
-test('VIX bands match ALGORITHM.md section 7', () => { assert.equal(vixRule(29.9), 'תקציב מלא'); assert.match(vixRule(30), /50%/); assert.match(vixRule(40), /אין כניסה/); assert.match(vixRule(undefined), /אין נתון/); });
 test('every tracked rule file exists, and the guide states the live thresholds', () => {
   for (const f of RULE_FILES) assert.ok(fs.existsSync(new URL(f, root)), f);
   const g = fs.readFileSync(new URL('research/DAILY-AGENT.he.md', root), 'utf8'), S = DEFAULT_STATE.settings, has = (k, v) => assert.ok(g.includes(`\`${k}\` = ${v}`), `${k} = ${v}`);
   for (const [k, v] of Object.entries(LIMITS)) has(k, k === 'capToNcavMax' ? '2/3' : v);
   for (const [k, v] of Object.entries(PARAMS)) has(k, v);
   for (const k of ['fee', 'taxRate', 'sleeveCap', 'glideEnd', 'cashFloorPct', 'riskCapTotal', 'riskCapTech', 'riskCapStock', 'riskCapStockVol', 'weightCapStock', 'weightCapStockVol', 'firstEntryCap', 'splitMinUSD', 'gapPct', 'gapPctVol', 'gapRiskCap', 'earnWarnDays', 'nearTargetPct', 'divTargetPct', 'reviewDate', 'killLagPct']) has(k, S[k]);
+  for (const k of ['targetDate', 'sp500Pct', 'newMoney', 'newSingleStocks', 'newNetNet', 'autoStops', 'approvalMaxDays']) has(k, POLICY[k]);
   assert.ok(g.includes(`$${FEES.us.min}`) && g.includes(`€${FEES.europe.min}`)); assert.equal(FULL_SCAN_DAYS, 7);
 });

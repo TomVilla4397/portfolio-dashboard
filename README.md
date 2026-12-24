@@ -55,8 +55,9 @@
 node research/netnet.mjs --budget 1000
 ```
 
-- סורק את ארה"ב, 18 מדינות באירופה וישראל, משווה שתי שיטות, ופותח דוח עם פקודות. לא מתחבר לברוקר.
+- סורק את ארה"ב, 18 מדינות באירופה וישראל, משווה שתי שיטות, ופותח דוח מחקר. לא מתחבר לברוקר.
+- **מחקר בלבד.** הקוד חוסם פקודות קנייה לפי [`research/policy.mjs`](research/policy.mjs): היעד הוא 100% S&P 500 עד 30.06.2027, וכסף חדש נכנס ל-CSPX.
 - בהרצה הראשונה ה-SEC דורש שם ואימייל. הם נשמרים רק במחשב.
-- `--portfolio-ils 500000` מחשב סכום לפי גודל התיק (0.5% לחברה). `--us-fee 5` מתקן את העמלה בארה"ב. `--skip-scan` מחשב פקודות מחדש בלי סריקה.
-- **בדיקה יומית** (מחירים, דוחות חדשים ושינויי אסטרטגיה, כ-20 שניות): `node research/daily.mjs --us-fee 5`. המדריך המלא לסוכן שמריץ אותה: [`research/DAILY-AGENT.he.md`](research/DAILY-AGENT.he.md).
+- `--skip-scan` מחשב מחדש בלי סריקה. `--budget`, `--portfolio-ils` ו-`--us-fee` משפיעים רק על פקודה שאושרה.
+- **בדיקה יומית** (מחירים, דוחות חדשים ושינויי אסטרטגיה, כ-20 שניות): `node research/daily.mjs`. המדריך המלא לסוכן שמריץ אותה: [`research/DAILY-AGENT.he.md`](research/DAILY-AGENT.he.md).
 - השיטה והספים: [`research/orders/decide.mjs`](research/orders/decide.mjs). פרומפט להפעלה על תיק של אדם אחר: [`research/AGENT-PROMPT.he.md`](research/AGENT-PROMPT.he.md).

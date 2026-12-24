@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// לחיצה אחת: סריקת net-net בארה"ב, אירופה וישראל → סינון בשתי שיטות → פקודות מדויקות לברוקר → דוח בעברית.
-// שימוש: node research/netnet.mjs [--budget 1000 | --portfolio-ils 500000] [--us-fee 6.5] [--asof YYYY-MM-DD] [--skip-scan]
+// לחיצה אחת: סריקת net-net בארה"ב, אירופה וישראל → סינון בשתי שיטות → דוח מחקר בעברית. פקודה מופיעה רק אם policy.mjs מאשר אותה.
+// שימוש: node research/netnet.mjs [--budget 1000 | --portfolio-ils 500000] [--us-fee 6.5] [--asof YYYY-MM-DD] [--skip-scan] [--out DIR]
 // הכול מקומי, ב-research/net-net/out/<תאריך>/. הסקריפט לא מתחבר לברוקר ולא שולח פקודות.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,6 +9,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createGlobalSources } from './net-net/global/sources.mjs';
 import { LIMITS, FEES, strict, graham, ticket } from './orders/decide.mjs';
+import { context } from './policy.mjs';
 import { html, csv } from './orders/report.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), N = path.join(here, 'net-net');
@@ -38,7 +39,7 @@ function run(name, file, args, out, env) {
 const readJ = f => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null);
 
 async function main() {
-  const asOf = arg('asof') || (await sessions()).at(-1), out = path.join(N, 'out', asOf), map = arg('cik-map');
+  const asOf = arg('asof') || (await sessions()).at(-1), root = arg('out') ? path.resolve(arg('out')) : path.join(N, 'out'), out = path.join(root, asOf), map = arg('cik-map');
   if (!/^\d{4}-\d\d-\d\d$/.test(asOf)) throw new Error('--asof YYYY-MM-DD');
   fs.mkdirSync(out, { recursive: true }); say(`סגירה: ${asOf}. תוצאות: ${out}`);
   if (!a.includes('--skip-scan')) {
@@ -63,7 +64,7 @@ async function main() {
     classic: count(z => z.x.ncavLoUSD > 0 && z.x.capUSD <= LIMITS.capToNcavMax * z.x.ncavLoUSD), graham: count(z => z.g.pass), why };
 
   // ---- רמות מחיר: רשימה מאומתת + מועמדות חדשות ----
-  const src = createGlobalSources({ cacheDir: path.join(N, '.cache', 'global') }), fx = await src.fx(asOf), usdPer = c => fx.usdPer(c);
+  const src = createGlobalSources({ cacheDir: arg('out') ? path.join(root, 'cache') : path.join(N, '.cache', 'global') }), fx = await src.fx(asOf), usdPer = c => fx.usdPer(c);
   const short = readJ(path.join(N, 'shortlist.json')).companies, known = new Map(short.map(c => [c.ticker, c]));
   for (const c of short) if (c.bs && c.fxToPrice) c.fxToPrice = usdPer(c.reportCurrency) / usdPer(c.priceUnit);   // שער עדכני במקום השער ששמור בקובץ
   const fresh = S.filter(z => z.g.pass && !(known.get(z.x.ticker)?.bs || known.get(z.x.ticker)?.status === 'rejected')).map(z => z);
@@ -76,19 +77,20 @@ async function main() {
 
   const F = { ...FEES, us: { ...FEES.us, min: Number(arg('us-fee', FEES.us.min)) } }, portfolioILS = Number(arg('portfolio-ils', 0)), fixed = Number(arg('budget', 1000));
   const pctOf = c => Number(String(c?.size || '').match(/([\d.]+)%/)?.[1] || 0.5), budget = c => (portfolioILS > 0 ? (portfolioILS * usdPer('ILS') * pctOf(c)) / 100 : (fixed * pctOf(c)) / 0.5);
-  const byRow = new Map(rows.map(x => [x.ticker, x])), items = [];
+  const auth = context(new Date().toISOString().slice(0, 10)), byRow = new Map(rows.map(x => [x.ticker, x])), items = [];
   const cur = l => ({ GBp: 'GBP', ILA: 'ILA' }[l.cur] || l.cur), add = (l, c, x, verified, extra = {}) => {
-    const t = ticket({ ...l, cur: cur(l), name: c?.name || x?.company }, { budgetUSD: budget(c), usdPer, verified, F });
+    const t = ticket({ ...l, cur: cur(l), name: c?.name || x?.company }, { budgetUSD: budget(c), usdPer, verified, F, auth: { ...auth, strictPass: x ? strict(x).pass : false }, hold: extra.hold });
     items.push({ ...t, ...extra, c, x, ncavPs: l.ncavPs, nnwcPs: l.nnwcPs, pNcav: l.pNcav, div: l.divTTM / l.price, strict: x ? strict(x) : null, sizePct: pctOf(c) }); };
   for (const c of short.filter(c => c.bs)) { const l = levels.get(c.ticker); if (!l) { say(`${c.ticker}: אין מחיר`); continue; }
-    const stale = (Date.parse(asOf) - Date.parse(c.bsDate)) / 864e5 > LIMITS.bsMaxAgeDays; add(l, c, byRow.get(c.ticker), !stale, c.status === 'watch' ? { status: 'wait' } : stale ? { note: 'המאזן ישן: לקרוא דוח חדש לפני הכול' } : {}); }
+    const stale = (Date.parse(asOf) - Date.parse(c.bsDate)) / 864e5 > LIMITS.bsMaxAgeDays; add(l, c, byRow.get(c.ticker), !stale, c.status === 'watch' ? { status: 'wait', hold: 'במעקב בלבד' } : stale ? { note: 'המאזן ישן: לקרוא דוח חדש לפני הכול' } : {}); }
   for (const { x, g } of fresh) { const l = levels.get(x.ticker); if (l) add(l, known.get(x.ticker), x, false, { flags: g.flags }); }
   const order = { ready: 0, wait: 1, verify: 2 }; items.sort((p, q) => order[p.status] - order[q.status] || p.pNcav - q.pNcav);
   const D = { asOf, fxDate: fx.date, items, funnel, coverage, fixed, portfolioILS, fees: F };
-  fs.writeFileSync(path.join(out, 'netnet-report.html'), html(D)); fs.writeFileSync(path.join(out, 'orders.csv'), csv(D)); fs.writeFileSync(path.join(out, 'decisions.json'), JSON.stringify(D, null, 1));
+  fs.writeFileSync(path.join(out, 'netnet-report.html'), html(D)); fs.writeFileSync(path.join(out, 'research.csv'), csv(D)); fs.writeFileSync(path.join(out, 'decisions.json'), JSON.stringify(D, null, 1));
   say(`נבדקו ${funnel.checked}, מתחת ל-$200M עם שווי מאומת: ${funnel.universe}`);
   say(`השיטה המחמירה: ${funnel.strict.length} (${funnel.strict.join(' ') || '-'}). גרהם קלאסי: ${funnel.classic}, אחרי מסנני מלכודות: ${funnel.graham}`);
-  for (const t of items) if (t.status === 'ready') say(`${t.ticker}: קנייה LMT DAY ${t.limit} ${t.cur} × ${t.qty} | אחרי הקנייה: מכירה LMT GTC ${t.target} | התראה ${t.alert} | עמלות ${(100 * t.feePct).toFixed(1)}%`);
+  for (const t of items) if (t.status === 'ready') say(t.buy ? `${t.ticker}: אושרה קנייה LMT DAY ${t.limit} ${t.cur} × ${t.qty}` : `${t.ticker}: מחקר בלבד. שער ${Number(t.last.toFixed(4))} ${t.cur}, כניסה עד ${t.ceiling}`);
+  say(`פקודות קנייה: ${items.filter(t => t.buy).length}`);
   say(`דוח: ${path.join(out, 'netnet-report.html')}`);
   if (coverage.some(c => c.failed)) process.exitCode = 1;
 }
