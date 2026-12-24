@@ -47,7 +47,8 @@ function run(name, file, args, out, env) {
   return new Promise(ok => { const t = Date.now(), log = fs.openSync(path.join(out, `${name}.log`), 'w');
     spawn(process.execPath, [path.join(here, file), ...args], { stdio: ['ignore', log, log], env: { ...process.env, ...env } }).on('close', c => { say(`${name}: ${c === 0 ? 'הסתיים' : `נכשל, ראה ${name}.log`} (${Math.round((Date.now() - t) / 60000)} דק׳)`); ok(c); }); });
 }
-export const incomplete = c => !!(c.failed || c.rateLimited);   // שוק שנכשל, או שנעצר באמצע בגלל הגבלת קצב
+// שוק שנכשל, שנעצר בגלל הגבלת קצב, או שלרוב החברות בו חסרים נתונים (בסריקה תקינה יש שווי מאומת ל-40%–80%). סריקה כזו לא נחשבת מלאה
+export const MIN_PRICED = 0.25, incomplete = c => !!(c.failed || c.rateLimited || c.checked === 0 || c.priced < MIN_PRICED * c.checked);
 const readJ = f => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null);
 
 async function main() {

@@ -27,7 +27,8 @@ test('the full scan is reported on its own: never, ok, overdue, partial', () => 
   const o = path.join(tmp, 'out'); assert.equal(scanStatus(o, '2026-12-24').state, 'never'); scan('2026-12-11', [{ ticker: 'A', status: 'wait' }, { ticker: 'B', status: 'wait' }]); scan('2026-12-18', [{ ticker: 'A', status: 'ready' }, { ticker: 'C', status: 'verify' }], undefined, ['C']);
   const s = scanStatus(o, '2026-12-24'); assert.equal(s.state, 'ok'); assert.equal(s.age, 6); assert.equal(s.prev.d, '2026-12-11'); assert.equal(scanStatus(o, '2026-12-26').state, 'ok'); assert.equal(scanStatus(o, '2026-12-27').state, 'overdue');
   scan('2026-12-23', [], [{ g: 'us' }, { g: 'uk', rateLimited: 3 }, { g: 'east', failed: true }]); const p = scanStatus(o, '2026-12-24'); assert.equal(p.last.d, '2026-12-18'); assert.deepEqual(p.attempt, { d: '2026-12-23', missing: ['uk', 'east'] }); assert.equal(scanStatus(o, '2026-12-17').last.d, '2026-12-11');
-  const d = scanDiff(s.prev, s.last).join('\n'); for (const re of [/C: עברה את הסינון המחמיר.*לא פעולה מאושרת/, /C: חדשה/, /B: יצאה/, /A: המצב היה wait, עכשיו ready/]) assert.match(d, re); assert.equal(incomplete({}), false);
+  const d = scanDiff(s.prev, s.last).join('\n'); for (const re of [/C: עברה את הסינון המחמיר.*לא פעולה מאושרת/, /C: חדשה/, /B: יצאה/, /A: המצב היה wait, עכשיו ready/]) assert.match(d, re); assert.equal(incomplete({ checked: 2172, priced: 864 }), false);
+  for (const c of [{ checked: 2177, priced: 0 }, { checked: 0, priced: 0 }, { checked: 100, priced: 20 }]) assert.equal(incomplete(c), true);
 });
 test('exit codes separate a missing check from a missing full scan', () => { assert.equal(exitCode([], { state: 'ok' }), 0); assert.equal(exitCode([], { state: 'overdue' }), 3); assert.equal(exitCode([], { state: 'never' }), 3); assert.equal(exitCode(['x'], { state: 'never' }), 1); assert.equal(new Set(Object.values(EXIT)).size, 6); });
 test('SEC filings and prices after the as-of date are never used', () => {
