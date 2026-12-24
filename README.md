@@ -58,4 +58,5 @@ node research/netnet.mjs --budget 1000
 - סורק את ארה"ב, 18 מדינות באירופה וישראל, משווה שתי שיטות, ופותח דוח עם פקודות. לא מתחבר לברוקר.
 - בהרצה הראשונה ה-SEC דורש שם ואימייל. הם נשמרים רק במחשב.
 - `--portfolio-ils 500000` מחשב סכום לפי גודל התיק (0.5% לחברה). `--us-fee 5` מתקן את העמלה בארה"ב. `--skip-scan` מחשב פקודות מחדש בלי סריקה.
+- **בדיקה יומית** (מחירים, דוחות חדשים ושינויי אסטרטגיה, כ-20 שניות): `node research/daily.mjs --us-fee 5`. המדריך המלא לסוכן שמריץ אותה: [`research/DAILY-AGENT.he.md`](research/DAILY-AGENT.he.md).
 - השיטה והספים: [`research/orders/decide.mjs`](research/orders/decide.mjs). פרומפט להפעלה על תיק של אדם אחר: [`research/AGENT-PROMPT.he.md`](research/AGENT-PROMPT.he.md).

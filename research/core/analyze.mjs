@@ -15,7 +15,7 @@ const asOf = arg('asof'), out = arg('out', path.join(here, 'out')), cache = path
 if (!/^\d{4}-\d\d-\d\d$/.test(asOf || '')) { console.error('--asof YYYY-MM-DD'); process.exit(2); }
 const src = createSources({ cacheDir: cache });
 const tick = arg('tickers') ? arg('tickers').split(',') : arg('file') ? JSON.parse(fs.readFileSync(arg('file'))).stocks.map(s => s.sym) : JSON.parse(fs.readFileSync(path.join(here, 'universe.json'))).screen;
-const map = JSON.parse(fs.readFileSync(arg('cik-map')));
+const map = arg('cik-map') ? JSON.parse(fs.readFileSync(arg('cik-map'))) : { data: JSON.parse(fs.readFileSync(path.join(here, 'watch.json'))).companies.map(c => [c.cik, c.name, c.sym]) };   // בלי קובץ: רק מניות המעקב
 const cikOf = Object.fromEntries(map.data.map(r => [r[2], r[0]]));
 const adjust = JSON.parse(fs.readFileSync(path.join(here, 'universe.json'))).adjust || {};
 const isNum = Number.isFinite, sleep = ms => new Promise(r => setTimeout(r, ms));

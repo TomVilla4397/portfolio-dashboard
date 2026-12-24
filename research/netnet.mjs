@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createGlobalSources } from './net-net/global/sources.mjs';
 import { LIMITS, FEES, strict, graham, ticket } from './orders/decide.mjs';
 import { html, csv } from './orders/report.mjs';
@@ -16,11 +16,11 @@ const a = process.argv.slice(2), arg = (k, d = null) => { const i = a.indexOf(`-
 const say = s => console.log(`[netnet ${new Date().toTimeString().slice(0, 8)}] ${s}`);
 const WORLD = ['euronext', 'uk', 'west', 'east', 'israel'];
 
-async function lastSession() {   // הסגירה האחרונה שהושלמה בניו יורק
-  const r = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=10d&interval=1d', { headers: { 'User-Agent': 'Mozilla/5.0' } });
+export async function sessions() {   // ימי המסחר שהושלמו בניו יורק, מהישן לחדש
+  const r = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=1mo&interval=1d', { headers: { 'User-Agent': 'Mozilla/5.0' } });
   if (!r.ok) throw new Error(`Yahoo HTTP ${r.status}: לנסות שוב בעוד כמה דקות, או להוסיף --asof YYYY-MM-DD`);
   const x = (await r.json()).chart.result[0], end = x.meta.currentTradingPeriod.regular.end, ny = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(t * 1000));
-  return x.timestamp.map(ny).filter(d => d < ny(end) || Date.now() / 1000 > end + 1800).at(-1);
+  return x.timestamp.map(ny).filter(d => d < ny(end) || Date.now() / 1000 > end + 1800);
 }
 async function secContact() {    // ה-SEC דורש שם ואימייל. נשאל פעם אחת ונשמר רק במחשב הזה (מוחרג מ-Git)
   const f = path.join(N, '.sec-contact.local.txt');
@@ -38,7 +38,7 @@ function run(name, file, args, out, env) {
 const readJ = f => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null);
 
 async function main() {
-  const asOf = arg('asof') || await lastSession(), out = path.join(N, 'out', asOf), map = arg('cik-map');
+  const asOf = arg('asof') || (await sessions()).at(-1), out = path.join(N, 'out', asOf), map = arg('cik-map');
   if (!/^\d{4}-\d\d-\d\d$/.test(asOf)) throw new Error('--asof YYYY-MM-DD');
   fs.mkdirSync(out, { recursive: true }); say(`סגירה: ${asOf}. תוצאות: ${out}`);
   if (!a.includes('--skip-scan')) {
@@ -92,4 +92,4 @@ async function main() {
   say(`דוח: ${path.join(out, 'netnet-report.html')}`);
   if (coverage.some(c => c.failed)) process.exitCode = 1;
 }
-main().catch(e => { console.error('[netnet]', e.message); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch(e => { console.error('[netnet]', e.message); process.exit(1); });
